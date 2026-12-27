@@ -197,3 +197,24 @@ def test_feedback_scope():
     assert "numeric_help" not in n
     text = "Solve 2x=4\nStep 1 - x=3\nExplain the first incorrect step only."
     assert "first mismatch" in first_error_reply(text)
+
+
+def test_staged_arithmetic_and_distance_bound():
+    q = {"display_text": CUBIC}
+    assert "中线" in numeric_feedback(q, CHECK.format(54), "hint")
+    numeric_feedback(q, CHECK.format(54), "hint")
+    assert "71" in numeric_feedback(q, CHECK.format(54), "hint")
+    assert "-37" in numeric_feedback(q, CHECK.format(54), "hint")
+    n = {"display_text": BOX, "numeric_help": 3}
+    reply = numeric_feedback(n, CHECK.format(12), "hint")
+    assert "都长" in reply and "169" in reply and "13" not in reply
+
+
+def test_partition_reaches_the_ungraded_ws(tmp_path):
+    db = tmp_path / "cuts.db"
+    text = ("A convex pentagon has vertices ABCDE. Cut along diagonals AC and BD. "
+            "How many triangular pieces result? Write your answer in bold.")
+    with client_at(db) as client, client.websocket_connect(WS) as ws:
+        reply = _send(ws, "cut", text)["payload"]["final_text"]
+        assert "**3**" in reply and "Ω" in reply
+        assert count(db, "learning_events") == count(db, "attempt_assessments") == 0

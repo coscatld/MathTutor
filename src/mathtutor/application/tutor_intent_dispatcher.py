@@ -181,6 +181,14 @@ class TutorIntentDispatcher:
             from mathtutor.application.choice_math import is_choice_request, solve_choice
             from mathtutor.application.v3_pedagogy import STEP_REVIEW_PROMPT, review_steps
 
+            if len(text) <= 2400 and re.search(r'polygon|gon\b|rectangle|square|cuts?\b|边形|矩形|长方形|正方形|三角形', text, re.I):
+                from mathtutor.application.polygon_cuts import polygon_reply
+
+                partition = polygon_reply(text)
+                if partition:
+                    await self.dialogue(stream, session, partition, "TUTOR_CHAT")
+                    return
+
             review = review_steps(text)
             if review or is_choice_request(text):
                 reply = review.reply if review else solve_choice(text)
