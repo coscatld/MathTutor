@@ -1,18 +1,31 @@
 {
   "version": 4,
   "dataset": "coscatld/mathtutor@bcaebc448135fcc215603628a297e00820e7dca5/benchmark_v3",
-  "model": "Qwen/Qwen3-4B",
-  "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
-  "weights": "fp16",
+  "backend": "cuda",
+  "model": "Qwen/Qwen3-4B-GGUF",
+  "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+  "weights": "Q4_K_M",
+  "cuda": {
+    "file": "Qwen3-4B-Q4_K_M.gguf",
+    "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+    "build": "b13733-fa786e7e9", "context_per_slot": 2560, "kv": "q8_0",
+    "samplers": ["top_k", "top_p", "temperature"],
+    "seed_rule": "wave seed plus 100000 per arm index plus 1000 per slot index",
+    "peak": "device-wide NVML used bytes sampled every 100 ms and at wave boundaries"
+  },
+  "mlx": {
+    "model": "Qwen/Qwen3-4B", "weights": "fp16", "concurrency": 16,
+    "revision": "3101254bbe4169895668a0e7653c3fd1f313576e"
+  },
   "temperature": 0.6, "top_p": 0.95, "top_k": 20,
   "fast_tokens": 512, "think_tokens": 2048,
   "seed": 27122026,
-  "concurrency": 16, "prefill": 4,
+  "concurrency": 8, "prefill": 4,
   "dev": {
-    "arms": ["fast", "think"], "n": 3456, "wave": 16,
+    "arms": ["fast", "think"], "n": 3456, "wave": 8,
     "blinded_sha256": "a0755dde2d2d622b72304dcbd0ff8e9f63f81589134422226c5f87ef2dba0c49"
   },
-  "test": {"arms": ["fast", "think", "adaptive"], "n": 1152, "wave": 16},
+  "test": {"arms": ["fast", "think", "adaptive"], "n": 1152, "wave": 8},
   "selection": {
     "groups": 36, "outer_folds": 6, "inner_folds": 5,
     "model": "regularized linear fit to per-question correctness gain on solver misses",

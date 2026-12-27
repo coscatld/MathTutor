@@ -55,7 +55,7 @@ class LocalQwen:
         mx.set_cache_limit(512 * 1024**2)
         self.model, self.plan = model, plan
         self.sampler = make_sampler(temp=TEMP, top_k=TOP_K, top_p=TOP_P)
-        self.env = dict(device=mx.device_info()["device_name"], os=platform.mac_ver()[0],
+        self.env = dict(backend="mlx", device=mx.device_info()["device_name"], os=platform.mac_ver()[0],
                         python=platform.python_version(), packages={p:importlib.metadata.version(p)
                         for p in ("mlx","mlx-lm","transformers","tokenizers")})
 

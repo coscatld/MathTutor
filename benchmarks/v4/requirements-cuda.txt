@@ -1,0 +1,2 @@
+nvidia-ml-py==13.620.70
+matplotlib>=3.8,<4

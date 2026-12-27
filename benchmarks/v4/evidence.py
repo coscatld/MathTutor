@@ -8,7 +8,7 @@ from benchmarks.v4.data import (
     PLAN, POLICY, PUBLIC, WORK, blinded, canonical, corpus, dev_pairs, digest, lines, read_lines,
 )
 from benchmarks.v4.run import (
-    BASE_SOURCES, ROUTER, atomic, jobs, normalized_hash, validate_wave, verify_inputs,
+    BASE_SOURCES, ROUTER, atomic, jobs, load_plan, source_files, normalized_hash, validate_wave, verify_inputs,
 )
 from benchmarks.v4.runtime import choose
 
@@ -22,17 +22,20 @@ def read(path):
     return json.loads(Path(path).read_text(encoding="utf8"))
 
 
-def source_files(split):
-    return [*BASE_SOURCES, str(PLAN)] + (
-        [ROUTER, str(POLICY), str(PUBLIC/"freeze.json")] if split == "test" else [])
-
-
 def check_manifest(meta, split, questions):
     require(meta["split"] == split, "Wrong split")
     require(meta["sources"] == {p:normalized_hash(p) for p in source_files(split)},
             "Inference source fingerprint mismatch")
     require(meta["input_sha256"] == digest(lines(questions)), "Input fingerprint mismatch")
-    verify_inputs(split, questions, read(PLAN))
+    env = meta["environment"]
+    plan = load_plan(env["backend"])
+    if env["backend"] == "cuda":
+        require(env["build"] == plan["cuda"]["build"] and env["gpu_layers"] == 37 and
+                env["weights_sha256"] == plan["cuda"]["sha256"] and
+                env["slots"] == plan["concurrency"], "Unrecognized CUDA environment")
+    if split == "test":
+        require(env == read(PUBLIC/"dev_manifest.json")["environment"], "Mixed inference environments")
+    verify_inputs(split, questions, plan)
 
 
 def check_routes(records, cohort, policy):
@@ -54,7 +57,7 @@ def archive(split):
     folder = WORK/split
     meta = read(folder/"manifest.json")
     check_manifest(meta, split, questions)
-    plan = read(PLAN)
+    plan = load_plan(meta["environment"]["backend"])
     expected, records, peaks = {"manifest.json"}, [], []
     for b, arm, part, seed in jobs(split, len(cohort), plan):
         batch = f"{split}-{b:03d}"
@@ -91,8 +94,8 @@ def freeze_record():
     policy = read(POLICY)
     require(calibration["status"] == "frozen" and policy == calibration["policy"],
             "No validated calibration")
-    names = [*BASE_SOURCES, ROUTER, str(PLAN), str(POLICY), "benchmarks/v4/calibrate.py",
-             *(str(PUBLIC/file) for file in ("calibration.json", "calibration_oof.jsonl",
+    names = [*BASE_SOURCES, "benchmarks/v4/evidence.py", ROUTER, PLAN.as_posix(), POLICY.as_posix(), "benchmarks/v4/calibrate.py",
+             *((PUBLIC/file).as_posix() for file in ("calibration.json", "calibration_oof.jsonl",
                                              "dev_predictions.jsonl", "dev_manifest.json"))]
     return dict(files={p:normalized_hash(p) for p in names}, threshold=policy["threshold"],
                 test_blinded_sha256=digest(lines(blinded(q) for q in corpus("test"))))
@@ -106,7 +109,8 @@ def check_ledger(split):
     check_manifest(meta, split, questions)
     require(digest(lines(records)) == meta["ledger_sha256"], "Modified trial records")
     offset = 0
-    schedule = list(jobs(split, len(questions), read(PLAN)))
+    plan = load_plan(meta["environment"]["backend"])
+    schedule = list(jobs(split, len(questions), plan))
     for b,arm,part,_ in schedule:
         size = part.stop-part.start
         block = records[offset:offset+size]

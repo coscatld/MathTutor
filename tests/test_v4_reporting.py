@@ -39,6 +39,11 @@ def test_rescore_preserves_failures_and_uses_each_wall_clock_once(example):
     assert fast["items_per_second"] == 50 and fast["output_tokens_per_second"] == 150
     assert think["correct"] == 2 and think["invalid"] == think["capped"] == 1
     assert adaptive["correct"] == 3
+    assert adaptive["cot_rate"] == .25 and adaptive["tool_rate"] == .5
+    assert think["truncation_rate"] == .25
+    assert adaptive["accuracy_ci95_pct"] == [50., 100.]
+    assert sum(d["adaptive"]["shared_items_per_second"]
+               for d in result["by_domain"].values()) == adaptive["items_per_second"]
     assert adaptive["mean_latency_ms"] == 12.5 and adaptive["p95_latency_ms"] == 30
     assert adaptive["mode_counts"] == dict(tool=2, fast=1, think=1)
     assert (adaptive["input_tokens"], adaptive["output_tokens"], adaptive["total_tokens"]) == (14, 16, 30)
@@ -107,3 +112,25 @@ def test_check_mode_detects_changed_measurements_without_overwriting(example, tm
     with pytest.raises(SystemExit, match="Scores differ"):
         main()
     assert target.read_text(encoding="utf8") == "{}"
+
+
+def test_chinese_report_and_readme_are_derived_from_scores(example):
+    from benchmarks.v4.analysis import DOMAINS, overview, render, update_readme
+    questions, rows = example
+    for index, subject in enumerate(DOMAINS):
+        questions[index]["domain"] = subject
+        for r in rows:
+            if r["id"] == str(index):
+                r["domain"] = subject
+    scores = score(rows, questions)
+    cal = dict(policy=dict(threshold=.25, fit_n=2, intercept=0, features=["a"], weights=[1]),
+               selected=dict(mean_output_tokens=1), nested=dict(correct=2, accuracy=.5),
+               n=4, families=2, sweep=[dict(feasible=True)], references=dict(think=dict(mean_output_tokens=4)),
+               calibration_token_cap=8, refit=dict(mean_output_tokens=1))
+    meta = dict(environment=dict(device="Test", backend="cuda", slots=2, build="test", driver="test"),
+                peak_memory_bytes=42, n_predictions=len(rows))
+    text = render(scores, cal, meta, meta)
+    assert "75.00%" in text and "0.25" in text and "DO_NOT_PUBLISH" not in text
+    summary = overview(scores, cal)
+    doc = update_readme("## MathTutor Bench V3", summary)
+    assert update_readme(doc, summary) == doc and doc.count("## MathTutor Bench V3") == 1

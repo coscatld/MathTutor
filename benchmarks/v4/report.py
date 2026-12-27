@@ -100,6 +100,8 @@ def _metrics(rows, *, measured=True, batches=None):
         n=n, correct=correct, accuracy=round(correct / n, 8),
         invalid=sum(not r["valid"] for r in rows), capped=sum(r["capped"] for r in rows),
         mode_counts={k: modes[k] for k in MODES},
+        cot_rate=round(modes["think"] / n, 8), tool_rate=round(modes["tool"] / n, 8),
+        truncation_rate=round(sum(r["capped"] for r in rows) / n, 8),
         input_tokens=inputs, output_tokens=outputs, total_tokens=inputs + outputs,
         mean_input_tokens=round(inputs / n, 4), mean_output_tokens=round(outputs / n, 4),
         mean_total_tokens=round((inputs + outputs) / n, 4),
@@ -144,6 +146,12 @@ def _stratify(observed, field):
     }
 
 
+def _accuracy_interval(rows):
+    # A paired contrast against constant zero gives the family-bootstrap
+    # interval for the absolute success percentage, using the same draw rule.
+    return paired(sorted((r["group"], r["correct"], False) for r in rows))["ci95_pp"]
+
+
 def score(rows, corpus=None):
     """Grade three complete arms. Tests can supply a small synthetic corpus."""
     questions = _corpus(corpus)
@@ -164,11 +172,24 @@ def score(rows, corpus=None):
     # Bind the score to all graded fields, independently of ledger order or platform line endings.
     records = [[observed[arm][k][field] for field in FIELDS] for arm in ARMS for k in keys]
     fingerprint = sha256(json.dumps(records, separators=(",", ":")).encode()).hexdigest()
+    arms = {arm: _metrics(list(values.values()), batches=batches[arm])
+            for arm, values in observed.items()}
+    domains = _stratify(observed, "domain")
+    for arm, values in observed.items():
+        arms[arm]["accuracy_ci95_pct"] = _accuracy_interval(values.values())
+        wall = math.fsum(batches[arm].values())
+        for domain, by_arm in domains.items():
+            part = by_arm[arm]
+            part["accuracy_ci95_pct"] = _accuracy_interval(
+                r for r in values.values() if r["domain"] == domain)
+            # Mixed-domain waves have no standalone subject time. Contributions
+            # share the measured arm clock and add up to its actual throughput.
+            part["shared_items_per_second"] = round(part["n"] * 1000 / wall, 8)
+            part["shared_output_tokens_per_second"] = round(part["output_tokens"] * 1000 / wall, 8)
     return dict(
         n=len(keys), families=len({q["family"] for q in questions.values()}),
         records_sha256=fingerprint,
-        arms={arm: _metrics(list(values.values()), batches=batches[arm]) for arm, values in observed.items()},
-        by_domain=_stratify(observed, "domain"),
+        arms=arms, by_domain=domains,
         by_route=_stratify(observed, "mode"),
         paired=contrasts,
         offline={arm: _metrics(list(values.values()), measured=False) for arm, values in replays.items()},
