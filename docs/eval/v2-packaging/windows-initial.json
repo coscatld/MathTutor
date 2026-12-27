@@ -1,0 +1,898 @@
+{
+  "run": 52078206044,
+  "artifact": 17963919585,
+  "archive_sha256": "a9620859202c2ffa733874532fa6b7a833849ccbc55f76b1e4bb617e63df9cdc",
+  "smoke": "FAIL clean-shutdown, WinError 32 during temporary directory removal",
+  "versions": {
+    "P0": {
+      "download": {
+        "platform": "Windows",
+        "format": "exe",
+        "bytes_per_mb": 1000000,
+        "artifact": {
+          "name": "MathTutor-0.8.0-win-x64.exe",
+          "bytes": 143322929,
+          "mb": 143.322929,
+          "sha256": "5b357b8bc6d24484324c79976ef7e39eeb877eb9f4bf369d7858c99533d97928"
+        }
+      },
+      "build": {
+        "source": "648c2ff7485daf7dead28cecf21af71e2c9d8710",
+        "packaging": "648c2ff7485daf7dead28cecf21af71e2c9d8710",
+        "hashes": {
+          "desktop/package-lock.json": "6aa6552b7149de22639ce7444808b250cf1b1fb50b0254c2ade3d7e33a18f86d",
+          "desktop/package_allowlist.json": "2eaae0e4fac57cd7ae892149ca5415b64697b2eb5ee23e8b04be85686d65b205",
+          "desktop/electron-builder.config.cjs": "bc3b7f433d75899442bbdad12b2155ea4ff89dd156c680edc7d1be8eefd41f1e",
+          "desktop/scripts/before-pack.cjs": "bf15267bc9eeec04b06657c7e5cf2375f2bd6e543e6eed424654db8a357acf7d",
+          "desktop/scripts/after-pack-macos.cjs": "b8c65d3c8e19051e3f07309e7d37f5b40b8c5de1f46ab1c5797c6626f93d0185",
+          "web/package-lock.json": "c01210b85333b935c49bc584cae3601bfc3f24067945bac037f1110c7c8a8bef"
+        },
+        "build_seconds": 75.61,
+        "node": "v24.24.0"
+      },
+      "inventory": {
+        "arch": "AMD64",
+        "host": "Windows",
+        "inventory": {
+          "bytes": 520621448,
+          "files": 4952,
+          "groups": {
+            "bank_and_models": {
+              "bytes": 1492734,
+              "files": 8,
+              "largest": [
+                [
+                  924184,
+                  "resources/python-app/mathtutor/learning/knowledge_tracing/assets/assist2009-source-v2-seed29/model.json"
+                ],
+                [
+                  343270,
+                  "resources/python-app/mathtutor/question_bank/curriculum_questions_v2.json"
+                ],
+                [
+                  123111,
+                  "resources/python-app/mathtutor/question_bank/catalog_k12_v1.json"
+                ]
+              ]
+            },
+            "electron": {
+              "bytes": 325228448,
+              "files": 18,
+              "largest": [
+                [
+                  235533824,
+                  "MathTutor.exe"
+                ],
+                [
+                  25609728,
+                  "dxcompiler.dll"
+                ],
+                [
+                  20313957,
+                  "LICENSES.chromium.html"
+                ]
+              ]
+            },
+            "electron_locales": {
+              "bytes": 48911697,
+              "files": 55,
+              "largest": [
+                [
+                  1705542,
+                  "locales/ml.pak"
+                ],
+                [
+                  1696711,
+                  "locales/ta.pak"
+                ],
+                [
+                  1661701,
+                  "locales/kn.pak"
+                ]
+              ]
+            },
+            "media_and_fonts": {
+              "bytes": 1118495,
+              "files": 64,
+              "largest": [
+                [
+                  63632,
+                  "resources/web/.next-mathtutor/static/media/KaTeX_AMS-Regular.418dr7cz3fo2x.ttf"
+                ],
+                [
+                  53580,
+                  "resources/web/.next-mathtutor/static/media/KaTeX_Main-Regular.0symfa7dqj6jd.ttf"
+                ],
+                [
+                  51336,
+                  "resources/web/.next-mathtutor/static/media/KaTeX_Main-Bold.0us_n0tnxlxu7.ttf"
+                ]
+              ]
+            },
+            "native_extensions": {
+              "bytes": 71565520,
+              "files": 73,
+              "largest": [
+                [
+                  20589568,
+                  "resources/python-runtime/Lib/site-packages/numpy.libs/libscipy_openblas64_-4e39871015dc1470c682dc512497ee22.dll"
+                ],
+                [
+                  10275328,
+                  "resources/python-runtime/Lib/site-packages/cryptography/hazmat/bindings/_rust.pyd"
+                ],
+                [
+                  6945272,
+                  "resources/python-runtime/python312.dll"
+                ]
+              ]
+            },
+            "next_server_and_dependencies": {
+              "bytes": 22939700,
+              "files": 1786,
+              "largest": [
+                [
+                  4301622,
+                  "resources/web/vendor_modules/next/dist/server/capsize-font-metrics.json"
+                ],
+                [
+                  800754,
+                  "resources/web/vendor_modules/next/dist/compiled/@edge-runtime/primitives/load.js"
+                ],
+                [
+                  718593,
+                  "resources/web/vendor_modules/next/dist/compiled/next-server/app-page-turbo-experimental.runtime.prod.js"
+                ]
+              ]
+            },
+            "next_static": {
+              "bytes": 2248259,
+              "files": 39,
+              "largest": [
+                [
+                  420524,
+                  "resources/web/.next-mathtutor/static/chunks/3srdowmgi8uhl.js"
+                ],
+                [
+                  264315,
+                  "resources/web/.next-mathtutor/static/chunks/3kn9acf3o1z10.js"
+                ],
+                [
+                  229288,
+                  "resources/web/.next-mathtutor/static/chunks/0hztniv_ldvvz.js"
+                ]
+              ]
+            },
+            "other": {
+              "bytes": 237508,
+              "files": 4,
+              "largest": [
+                [
+                  114216,
+                  "resources/app.asar"
+                ],
+                [
+                  107520,
+                  "resources/elevate.exe"
+                ],
+                [
+                  11610,
+                  "resources/licenses/LICENSE"
+                ]
+              ]
+            },
+            "product_python": {
+              "bytes": 3229171,
+              "files": 322,
+              "largest": [
+                [
+                  118958,
+                  "resources/python-app/mathtutor/application/controller.py"
+                ],
+                [
+                  97996,
+                  "resources/python-app/mathtutor/community_assets/zhihu_catalog.json"
+                ],
+                [
+                  55168,
+                  "resources/python-app/mathtutor/application/tutor_intent_dispatcher.py"
+                ]
+              ]
+            },
+            "python_runtime": {
+              "bytes": 43649916,
+              "files": 2583,
+              "largest": [
+                [
+                  3835482,
+                  "resources/python-runtime/python312.zip"
+                ],
+                [
+                  577665,
+                  "resources/python-runtime/Lib/site-packages/pypdf/_codecs/adobe_glyphs.py"
+                ],
+                [
+                  574231,
+                  "resources/python-runtime/python.cat"
+                ]
+              ]
+            }
+          },
+          "skipped": {
+            "hardlinks": 0,
+            "symlinks": 0
+          }
+        },
+        "isolated_path": false
+      }
+    },
+    "P1": {
+      "download": {
+        "platform": "Windows",
+        "format": "exe",
+        "bytes_per_mb": 1000000,
+        "artifact": {
+          "name": "MathTutor-0.8.0-win-x64.exe",
+          "bytes": 133796098,
+          "mb": 133.796098,
+          "sha256": "e4b89286bee78835862d28f41258ac136a799c660480a8d34e497525a8e97fa4"
+        }
+      },
+      "build": {
+        "source": "12a79eb48c0cce3569c2438056be54be7a50055e",
+        "packaging": "12a79eb48c0cce3569c2438056be54be7a50055e",
+        "hashes": {
+          "desktop/package-lock.json": "6aa6552b7149de22639ce7444808b250cf1b1fb50b0254c2ade3d7e33a18f86d",
+          "desktop/package_allowlist.json": "df23c46c240fbfd5978a3e261cfde36109f5cdecfb70b0b88a033f9786f02d25",
+          "desktop/electron-builder.config.cjs": "39d5e55070cf7ed534b34fc9118f34bdcdc857c1e2d1a8036bfeacc8232983bc",
+          "desktop/scripts/before-pack.cjs": "bf15267bc9eeec04b06657c7e5cf2375f2bd6e543e6eed424654db8a357acf7d",
+          "desktop/scripts/after-pack-macos.cjs": "ebb2ac8396ffa83464a1928eb8751343f8a13bf760b9cdd5c3843f6b1119c66b",
+          "web/package-lock.json": "c01210b85333b935c49bc584cae3601bfc3f24067945bac037f1110c7c8a8bef"
+        },
+        "build_seconds": 71.21,
+        "node": "v24.24.0"
+      },
+      "inventory": {
+        "arch": "AMD64",
+        "host": "Windows",
+        "inventory": {
+          "bytes": 466902367,
+          "files": 4388,
+          "groups": {
+            "bank_and_models": {
+              "bytes": 1492734,
+              "files": 8,
+              "largest": [
+                [
+                  924184,
+                  "resources/python-app/mathtutor/learning/knowledge_tracing/assets/assist2009-source-v2-seed29/model.json"
+                ],
+                [
+                  343270,
+                  "resources/python-app/mathtutor/question_bank/curriculum_questions_v2.json"
+                ],
+                [
+                  123111,
+                  "resources/python-app/mathtutor/question_bank/catalog_k12_v1.json"
+                ]
+              ]
+            },
+            "electron": {
+              "bytes": 325228448,
+              "files": 18,
+              "largest": [
+                [
+                  235533824,
+                  "MathTutor.exe"
+                ],
+                [
+                  25609728,
+                  "dxcompiler.dll"
+                ],
+                [
+                  20313957,
+                  "LICENSES.chromium.html"
+                ]
+              ]
+            },
+            "electron_locales": {
+              "bytes": 2262132,
+              "files": 4,
+              "largest": [
+                [
+                  571748,
+                  "locales/zh-CN.pak"
+                ],
+                [
+                  566095,
+                  "locales/en-US.pak"
+                ],
+                [
+                  564377,
+                  "locales/zh-TW.pak"
+                ]
+              ]
+            },
+            "media_and_fonts": {
+              "bytes": 1118495,
+              "files": 64,
+              "largest": [
+                [
+                  63632,
+                  "resources/web/.next-mathtutor/static/media/KaTeX_AMS-Regular.418dr7cz3fo2x.ttf"
+                ],
+                [
+                  53580,
+                  "resources/web/.next-mathtutor/static/media/KaTeX_Main-Regular.0symfa7dqj6jd.ttf"
+                ],
+                [
+                  51336,
+                  "resources/web/.next-mathtutor/static/media/KaTeX_Main-Bold.0us_n0tnxlxu7.ttf"
+                ]
+              ]
+            },
+            "native_extensions": {
+              "bytes": 71565520,
+              "files": 73,
+              "largest": [
+                [
+                  20589568,
+                  "resources/python-runtime/Lib/site-packages/numpy.libs/libscipy_openblas64_-4e39871015dc1470c682dc512497ee22.dll"
+                ],
+                [
+                  10275328,
+                  "resources/python-runtime/Lib/site-packages/cryptography/hazmat/bindings/_rust.pyd"
+                ],
+                [
+                  6945272,
+                  "resources/python-runtime/python312.dll"
+                ]
+              ]
+            },
+            "next_server_and_dependencies": {
+              "bytes": 22938640,
+              "files": 1766,
+              "largest": [
+                [
+                  4301622,
+                  "resources/web/vendor_modules/next/dist/server/capsize-font-metrics.json"
+                ],
+                [
+                  800754,
+                  "resources/web/vendor_modules/next/dist/compiled/@edge-runtime/primitives/load.js"
+                ],
+                [
+                  718593,
+                  "resources/web/vendor_modules/next/dist/compiled/next-server/app-page-turbo-experimental.runtime.prod.js"
+                ]
+              ]
+            },
+            "next_static": {
+              "bytes": 2248259,
+              "files": 39,
+              "largest": [
+                [
+                  420524,
+                  "resources/web/.next-mathtutor/static/chunks/3srdowmgi8uhl.js"
+                ],
+                [
+                  264315,
+                  "resources/web/.next-mathtutor/static/chunks/3kn9acf3o1z10.js"
+                ],
+                [
+                  229288,
+                  "resources/web/.next-mathtutor/static/chunks/0hztniv_ldvvz.js"
+                ]
+              ]
+            },
+            "other": {
+              "bytes": 237508,
+              "files": 4,
+              "largest": [
+                [
+                  114216,
+                  "resources/app.asar"
+                ],
+                [
+                  107520,
+                  "resources/elevate.exe"
+                ],
+                [
+                  11610,
+                  "resources/licenses/LICENSE"
+                ]
+              ]
+            },
+            "product_python": {
+              "bytes": 3228927,
+              "files": 322,
+              "largest": [
+                [
+                  118958,
+                  "resources/python-app/mathtutor/application/controller.py"
+                ],
+                [
+                  97996,
+                  "resources/python-app/mathtutor/community_assets/zhihu_catalog.json"
+                ],
+                [
+                  55168,
+                  "resources/python-app/mathtutor/application/tutor_intent_dispatcher.py"
+                ]
+              ]
+            },
+            "python_runtime": {
+              "bytes": 36581704,
+              "files": 2090,
+              "largest": [
+                [
+                  3835482,
+                  "resources/python-runtime/python312.zip"
+                ],
+                [
+                  577665,
+                  "resources/python-runtime/Lib/site-packages/pypdf/_codecs/adobe_glyphs.py"
+                ],
+                [
+                  574231,
+                  "resources/python-runtime/python.cat"
+                ]
+              ]
+            }
+          },
+          "skipped": {
+            "hardlinks": 0,
+            "symlinks": 0
+          }
+        },
+        "isolated_path": false
+      }
+    },
+    "P1R": {
+      "download": {
+        "platform": "Windows",
+        "format": "exe",
+        "bytes_per_mb": 1000000,
+        "artifact": {
+          "name": "MathTutor-0.8.0-win-x64.exe",
+          "bytes": 133796114,
+          "mb": 133.796114,
+          "sha256": "91e767ac801fea15b2592c409a8e3faea01399433fee6cc607932e9bccb44851"
+        }
+      },
+      "build": {
+        "source": "648c2ff7485daf7dead28cecf21af71e2c9d8710",
+        "packaging": "e32bd03a858d7e734a09ef7e2ad41f1cf89fbbec",
+        "hashes": {
+          "desktop/package-lock.json": "6aa6552b7149de22639ce7444808b250cf1b1fb50b0254c2ade3d7e33a18f86d",
+          "desktop/package_allowlist.json": "85b4217633179e1a1bc81e71bdeef180b3b4b3c3a672dc6f4c6278f88665a2be",
+          "desktop/electron-builder.config.cjs": "39d5e55070cf7ed534b34fc9118f34bdcdc857c1e2d1a8036bfeacc8232983bc",
+          "desktop/scripts/before-pack.cjs": "ce8ce9aec7c1315ba3920770b43e5b1d75f6223e177f577354972fa7cd17195c",
+          "desktop/scripts/after-pack-macos.cjs": "0a2ab48af173d89f1292b51206bb4752e2462f58524754e4029959dabf0f8cee",
+          "desktop/scripts/native-image-codec.cjs": "e40af20b5caf4ed6826c1f864d3a1d0d469257979cee9d847f36f297efda7b41",
+          "web/package-lock.json": "c01210b85333b935c49bc584cae3601bfc3f24067945bac037f1110c7c8a8bef"
+        },
+        "build_seconds": 69.9,
+        "node": "v24.24.0"
+      },
+      "inventory": {
+        "arch": "AMD64",
+        "host": "Windows",
+        "inventory": {
+          "bytes": 466902611,
+          "files": 4388,
+          "groups": {
+            "bank_and_models": {
+              "bytes": 1492734,
+              "files": 8,
+              "largest": [
+                [
+                  924184,
+                  "resources/python-app/mathtutor/learning/knowledge_tracing/assets/assist2009-source-v2-seed29/model.json"
+                ],
+                [
+                  343270,
+                  "resources/python-app/mathtutor/question_bank/curriculum_questions_v2.json"
+                ],
+                [
+                  123111,
+                  "resources/python-app/mathtutor/question_bank/catalog_k12_v1.json"
+                ]
+              ]
+            },
+            "electron": {
+              "bytes": 325228448,
+              "files": 18,
+              "largest": [
+                [
+                  235533824,
+                  "MathTutor.exe"
+                ],
+                [
+                  25609728,
+                  "dxcompiler.dll"
+                ],
+                [
+                  20313957,
+                  "LICENSES.chromium.html"
+                ]
+              ]
+            },
+            "electron_locales": {
+              "bytes": 2262132,
+              "files": 4,
+              "largest": [
+                [
+                  571748,
+                  "locales/zh-CN.pak"
+                ],
+                [
+                  566095,
+                  "locales/en-US.pak"
+                ],
+                [
+                  564377,
+                  "locales/zh-TW.pak"
+                ]
+              ]
+            },
+            "media_and_fonts": {
+              "bytes": 1118495,
+              "files": 64,
+              "largest": [
+                [
+                  63632,
+                  "resources/web/.next-mathtutor/static/media/KaTeX_AMS-Regular.418dr7cz3fo2x.ttf"
+                ],
+                [
+                  53580,
+                  "resources/web/.next-mathtutor/static/media/KaTeX_Main-Regular.0symfa7dqj6jd.ttf"
+                ],
+                [
+                  51336,
+                  "resources/web/.next-mathtutor/static/media/KaTeX_Main-Bold.0us_n0tnxlxu7.ttf"
+                ]
+              ]
+            },
+            "native_extensions": {
+              "bytes": 71565520,
+              "files": 73,
+              "largest": [
+                [
+                  20589568,
+                  "resources/python-runtime/Lib/site-packages/numpy.libs/libscipy_openblas64_-4e39871015dc1470c682dc512497ee22.dll"
+                ],
+                [
+                  10275328,
+                  "resources/python-runtime/Lib/site-packages/cryptography/hazmat/bindings/_rust.pyd"
+                ],
+                [
+                  6945272,
+                  "resources/python-runtime/python312.dll"
+                ]
+              ]
+            },
+            "next_server_and_dependencies": {
+              "bytes": 22938640,
+              "files": 1766,
+              "largest": [
+                [
+                  4301622,
+                  "resources/web/vendor_modules/next/dist/server/capsize-font-metrics.json"
+                ],
+                [
+                  800754,
+                  "resources/web/vendor_modules/next/dist/compiled/@edge-runtime/primitives/load.js"
+                ],
+                [
+                  718593,
+                  "resources/web/vendor_modules/next/dist/compiled/next-server/app-page-turbo-experimental.runtime.prod.js"
+                ]
+              ]
+            },
+            "next_static": {
+              "bytes": 2248259,
+              "files": 39,
+              "largest": [
+                [
+                  420524,
+                  "resources/web/.next-mathtutor/static/chunks/3srdowmgi8uhl.js"
+                ],
+                [
+                  264315,
+                  "resources/web/.next-mathtutor/static/chunks/3kn9acf3o1z10.js"
+                ],
+                [
+                  229288,
+                  "resources/web/.next-mathtutor/static/chunks/0hztniv_ldvvz.js"
+                ]
+              ]
+            },
+            "other": {
+              "bytes": 237508,
+              "files": 4,
+              "largest": [
+                [
+                  114216,
+                  "resources/app.asar"
+                ],
+                [
+                  107520,
+                  "resources/elevate.exe"
+                ],
+                [
+                  11610,
+                  "resources/licenses/LICENSE"
+                ]
+              ]
+            },
+            "product_python": {
+              "bytes": 3229171,
+              "files": 322,
+              "largest": [
+                [
+                  118958,
+                  "resources/python-app/mathtutor/application/controller.py"
+                ],
+                [
+                  97996,
+                  "resources/python-app/mathtutor/community_assets/zhihu_catalog.json"
+                ],
+                [
+                  55168,
+                  "resources/python-app/mathtutor/application/tutor_intent_dispatcher.py"
+                ]
+              ]
+            },
+            "python_runtime": {
+              "bytes": 36581704,
+              "files": 2090,
+              "largest": [
+                [
+                  3835482,
+                  "resources/python-runtime/python312.zip"
+                ],
+                [
+                  577665,
+                  "resources/python-runtime/Lib/site-packages/pypdf/_codecs/adobe_glyphs.py"
+                ],
+                [
+                  574231,
+                  "resources/python-runtime/python.cat"
+                ]
+              ]
+            }
+          },
+          "skipped": {
+            "hardlinks": 0,
+            "symlinks": 0
+          }
+        },
+        "isolated_path": false
+      }
+    },
+    "P2": {
+      "download": {
+        "platform": "Windows",
+        "format": "exe",
+        "bytes_per_mb": 1000000,
+        "artifact": {
+          "name": "MathTutor-0.8.0-win-x64.exe",
+          "bytes": 134116152,
+          "mb": 134.116152,
+          "sha256": "46a5a06c923292d306b5e66f0a734ce64c1b0e6451ed6bfc7bb41e4162981095"
+        }
+      },
+      "build": {
+        "source": "e32bd03a858d7e734a09ef7e2ad41f1cf89fbbec",
+        "packaging": "e32bd03a858d7e734a09ef7e2ad41f1cf89fbbec",
+        "hashes": {
+          "desktop/package-lock.json": "6aa6552b7149de22639ce7444808b250cf1b1fb50b0254c2ade3d7e33a18f86d",
+          "desktop/package_allowlist.json": "85b4217633179e1a1bc81e71bdeef180b3b4b3c3a672dc6f4c6278f88665a2be",
+          "desktop/electron-builder.config.cjs": "39d5e55070cf7ed534b34fc9118f34bdcdc857c1e2d1a8036bfeacc8232983bc",
+          "desktop/scripts/before-pack.cjs": "ce8ce9aec7c1315ba3920770b43e5b1d75f6223e177f577354972fa7cd17195c",
+          "desktop/scripts/after-pack-macos.cjs": "0a2ab48af173d89f1292b51206bb4752e2462f58524754e4029959dabf0f8cee",
+          "desktop/scripts/native-image-codec.cjs": "e40af20b5caf4ed6826c1f864d3a1d0d469257979cee9d847f36f297efda7b41",
+          "web/package-lock.json": "52643f1bf27e7992c69978d6abfb7aa5ed51c3252d441df68bfd617098d3f73f"
+        },
+        "build_seconds": 70.76,
+        "node": "v24.24.0"
+      },
+      "inventory": {
+        "arch": "AMD64",
+        "host": "Windows",
+        "inventory": {
+          "bytes": 468144799,
+          "files": 4411,
+          "groups": {
+            "bank_and_models": {
+              "bytes": 1539711,
+              "files": 13,
+              "largest": [
+                [
+                  924184,
+                  "resources/python-app/mathtutor/learning/knowledge_tracing/assets/assist2009-source-v2-seed29/model.json"
+                ],
+                [
+                  343270,
+                  "resources/python-app/mathtutor/question_bank/curriculum_questions_v2.json"
+                ],
+                [
+                  123111,
+                  "resources/python-app/mathtutor/question_bank/catalog_k12_v1.json"
+                ]
+              ]
+            },
+            "electron": {
+              "bytes": 325228448,
+              "files": 18,
+              "largest": [
+                [
+                  235533824,
+                  "MathTutor.exe"
+                ],
+                [
+                  25609728,
+                  "dxcompiler.dll"
+                ],
+                [
+                  20313957,
+                  "LICENSES.chromium.html"
+                ]
+              ]
+            },
+            "electron_locales": {
+              "bytes": 2262132,
+              "files": 4,
+              "largest": [
+                [
+                  571748,
+                  "locales/zh-CN.pak"
+                ],
+                [
+                  566095,
+                  "locales/en-US.pak"
+                ],
+                [
+                  564377,
+                  "locales/zh-TW.pak"
+                ]
+              ]
+            },
+            "media_and_fonts": {
+              "bytes": 1118495,
+              "files": 64,
+              "largest": [
+                [
+                  63632,
+                  "resources/web/.next-mathtutor/static/media/KaTeX_AMS-Regular.418dr7cz3fo2x.ttf"
+                ],
+                [
+                  53580,
+                  "resources/web/.next-mathtutor/static/media/KaTeX_Main-Regular.0symfa7dqj6jd.ttf"
+                ],
+                [
+                  51336,
+                  "resources/web/.next-mathtutor/static/media/KaTeX_Main-Bold.0us_n0tnxlxu7.ttf"
+                ]
+              ]
+            },
+            "native_extensions": {
+              "bytes": 71565520,
+              "files": 73,
+              "largest": [
+                [
+                  20589568,
+                  "resources/python-runtime/Lib/site-packages/numpy.libs/libscipy_openblas64_-4e39871015dc1470c682dc512497ee22.dll"
+                ],
+                [
+                  10275328,
+                  "resources/python-runtime/Lib/site-packages/cryptography/hazmat/bindings/_rust.pyd"
+                ],
+                [
+                  6945272,
+                  "resources/python-runtime/python312.dll"
+                ]
+              ]
+            },
+            "next_server_and_dependencies": {
+              "bytes": 22995276,
+              "files": 1768,
+              "largest": [
+                [
+                  4301622,
+                  "resources/web/vendor_modules/next/dist/server/capsize-font-metrics.json"
+                ],
+                [
+                  800754,
+                  "resources/web/vendor_modules/next/dist/compiled/@edge-runtime/primitives/load.js"
+                ],
+                [
+                  718593,
+                  "resources/web/vendor_modules/next/dist/compiled/next-server/app-page-turbo-experimental.runtime.prod.js"
+                ]
+              ]
+            },
+            "next_static": {
+              "bytes": 3325412,
+              "files": 50,
+              "largest": [
+                [
+                  817497,
+                  "resources/web/.next-mathtutor/static/chunks/1rt3oqekgf3ky.js"
+                ],
+                [
+                  420524,
+                  "resources/web/.next-mathtutor/static/chunks/3srdowmgi8uhl.js"
+                ],
+                [
+                  264315,
+                  "resources/web/.next-mathtutor/static/chunks/3kn9acf3o1z10.js"
+                ]
+              ]
+            },
+            "other": {
+              "bytes": 239910,
+              "files": 4,
+              "largest": [
+                [
+                  114216,
+                  "resources/app.asar"
+                ],
+                [
+                  107520,
+                  "resources/elevate.exe"
+                ],
+                [
+                  11610,
+                  "resources/licenses/LICENSE"
+                ]
+              ]
+            },
+            "product_python": {
+              "bytes": 3288191,
+              "files": 327,
+              "largest": [
+                [
+                  119793,
+                  "resources/python-app/mathtutor/application/controller.py"
+                ],
+                [
+                  97996,
+                  "resources/python-app/mathtutor/community_assets/zhihu_catalog.json"
+                ],
+                [
+                  61633,
+                  "resources/python-app/mathtutor/application/tutor_intent_dispatcher.py"
+                ]
+              ]
+            },
+            "python_runtime": {
+              "bytes": 36581704,
+              "files": 2090,
+              "largest": [
+                [
+                  3835482,
+                  "resources/python-runtime/python312.zip"
+                ],
+                [
+                  577665,
+                  "resources/python-runtime/Lib/site-packages/pypdf/_codecs/adobe_glyphs.py"
+                ],
+                [
+                  574231,
+                  "resources/python-runtime/python.cat"
+                ]
+              ]
+            }
+          },
+          "skipped": {
+            "hardlinks": 0,
+            "symlinks": 0
+          }
+        },
+        "isolated_path": false
+      }
+    }
+  }
+}
