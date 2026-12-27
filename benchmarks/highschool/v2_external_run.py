@@ -18,25 +18,31 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 
 
+def verify_log(log, expected):
+    if (not log.exists() or not log.with_suffix(".json").exists() or
+            Counter(json.loads(line)["id"] for line in log.read_text().splitlines()) != expected):
+        raise ValueError(f"Incomplete {log.stem}. Finish development before holdout.")
+
+
 def run(work, phase, output):
     inputs = work/"private"/"inputs.json"
     records = work/"records"
     expected = {s: Counter(q["id"] for q in score.read(inputs) if q["split"] == s) for s in score.SPLITS}
     if not all(expected.values()):
         raise ValueError("Expected distinct development and holdout partitions")
-    if httpx.get("http://127.0.0.1:18767/v1/chat/completions", trust_env=False).status_code != 405:
+    if httpx.get("http://127.0.0.1:18767/v1/chat/completions", timeout=60, trust_env=False).status_code != 405:
         raise RuntimeError("Start the dedicated local classifier first")
     for split in score.SPLITS:
         for system in score.SYSTEMS:
-            if phase in (split, "all"):
-                product = work/("b0" if system == "B0" else "m")/"src"
-                env = {**os.environ, "PYTHONPATH": str(product.resolve())}
-                subprocess.run([sys.executable, str(HERE/"v2_external.py"), str(inputs),
-                                system, split, str(records)], check=True, env=env)
             log = records/f"{system}-{split}.jsonl"
-            if (not log.exists() or
-                    Counter(json.loads(line)["id"] for line in log.read_text().splitlines()) != expected[split]):
-                raise ValueError(f"Incomplete {system}-{split}. Finish development before holdout.")
+            if phase == "holdout" and split == "dev":
+                verify_log(log, expected[split])
+            # Also check fingerprints of completed development runs before starting any held-out calls.
+            product = work/("b0" if system == "B0" else "m")/"src"
+            env = {**os.environ, "PYTHONPATH": str(product.resolve())}
+            subprocess.run([sys.executable, str(HERE/"v2_external.py"), str(inputs),
+                            system, split, str(records)], check=True, env=env)
+            verify_log(log, expected[split])
         if phase == "dev":
             return
     subprocess.run([sys.executable, str(HERE/"v2_external_score.py"), str(inputs.parent),

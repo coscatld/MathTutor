@@ -149,3 +149,52 @@ def test_public_calculus_annotations_are_label_free_and_regressions_stay_separat
         assert not ({"question", "answer", "target", "prediction"} & row.keys())
         if row["quarantine"] or row["route_regression"]:
             assert not row["model_group"]
+
+
+def test_incomplete_development_blocks_holdout_without_inference(tmp_path, monkeypatch):
+    from benchmarks.highschool import v2_external_run as runner
+    from types import SimpleNamespace
+
+    (tmp_path/"private").mkdir()
+    score.write(tmp_path/"private"/"inputs.json", [sample("1"), sample("2", split="holdout", family="b")])
+    monkeypatch.setattr(runner.httpx, "get", lambda *a, **kw: SimpleNamespace(status_code=405))
+    monkeypatch.setattr(runner.subprocess, "run", lambda *a, **kw: pytest.fail("Issued a model command"))
+    with pytest.raises(ValueError, match="Incomplete B0-dev"):
+        runner.run(tmp_path, "holdout", tmp_path/"report")
+
+
+def test_recorded_model_output_is_unavailable_after_prompt_change():
+    import asyncio
+    from benchmarks.highschool.v2_external_replay import Replay
+
+    original = [{"role": "user", "content": "first"}]
+    call = dict(messages_sha256=digest(original), text="B", output_tokens=1)
+    config = dict(model="Qwen3-4B", expected=[call])
+    replay = Replay(config, [])
+    replay.remaining = 1
+    with pytest.raises(ValueError, match="prompt"):
+        asyncio.run(replay.ask([{"role": "user", "content": "second"}]))
+    assert replay.calls != [call]
+    aligned = Replay(config, [])
+    aligned.remaining = 1
+    assert asyncio.run(aligned.ask(original)) == "B"
+    with pytest.raises(ValueError, match="sequence"):
+        asyncio.run(aligned.ask(original))
+
+
+def test_tool_control_preserves_original_prompt_and_has_no_key():
+    from benchmarks.highschool.v2_external_tools import augment
+
+    item = sample("x", task="solid")
+    unchanged, used = augment(item, lambda question, request, mode: None)
+    assert not used and unchanged == item
+
+    def tool(question, request, mode):
+        assert question == request == item["text"]
+        assert mode == "solution"
+        return "tool observation"
+
+    changed, used = augment(item, tool)
+    assert used and changed.keys() == item.keys()
+    assert "tool observation" in changed["text"] and changed["text"].endswith(item["text"])
+    assert "tool observation" not in item["text"]
