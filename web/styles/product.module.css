@@ -200,6 +200,8 @@ button.mt-brand-mark:hover { transform: scale(1.06); }
   .mt-scene-param-controls button { justify-self: end; }
 }
 
+.mt-student-message :where(p) { white-space: pre-wrap; }
+
 .mt-student-message { max-width: min(80%, 560px); min-width: 0; padding: 10px 16px; border-radius: 20px 20px 6px 20px; background: var(--user-bubble); color: var(--foreground); font-size: 15px; line-height: 1.7; animation: var(--motion-rise) var(--dur-slow) var(--ease-out) both; }
 
 .mt-thinking { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted-foreground); animation: var(--motion-fade) var(--dur) ease both; }

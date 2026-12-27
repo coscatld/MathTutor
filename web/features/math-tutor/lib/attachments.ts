@@ -19,9 +19,9 @@ export function ingestPaste(data: Pick<DataTransfer, "items" | "getData">, addFi
   const files = clipboardImages(data.items);
   if (files.length) { addFiles(files); if (!data.getData("text/plain")) preventDefault(); }
 }
-export async function deliverDraft(text: string, attachments: ChatAttachment[], send: (text: string, files: ChatAttachment[]) => Promise<boolean>, clear: () => void): Promise<boolean> {
+export async function deliverDraft(text: string, attachments: ChatAttachment[], send: (text: string, files: ChatAttachment[]) => Promise<boolean>, clear: () => void, preserveLines=false): Promise<boolean> {
   if (!text.trim() && !attachments.length) return false;
-  const success = await send(text.trim(), attachments);
+  const success = await send(preserveLines ? text : text.trim(), attachments);
   if (success) clear();
   return success;
 }

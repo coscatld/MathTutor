@@ -51,6 +51,7 @@ class TutorIntentDispatcher:
     offer_after_solved: Callable[..., Awaitable[Any]]
     personal_memory_context: Callable[..., Awaitable[Any]]
     realize_utterance: Callable[..., Awaitable[Any]]
+    record_explanation_help: Callable[..., Awaitable[Any]]
     redraw_on_canvas: Callable[..., Awaitable[Any]]
     remember_recovery: Callable[..., Awaitable[Any]]
     run_explicit: Callable[..., Awaitable[Any]]
@@ -171,17 +172,33 @@ class TutorIntentDispatcher:
             if session
             else None
         )
-        if session and not verified:
+        from mathtutor.application.discussion_notebook import school_task
+        from mathtutor.question_bank.highschool import lookup
+
+        if verified and text.lstrip().startswith("第"):
+            from mathtutor.application.discussion_notebook import line_explanation
+
+            current = await self.sessions.teaching.load(request.owner.student_id, session.cycle.cycle_id)
+            explanation = line_explanation((current or {}).get("working_feedback", {}), text)
+            if explanation:
+                if current and current.get("working_feedback") and session.state in {
+                    CycleState.AWAITING_ATTEMPT, CycleState.AWAITING_RETRY, CycleState.AWAITING_ATTEMPT_CLARIFICATION,
+                }:
+                    await self.record_explanation_help(request.owner.student_id, session, verified, source="worksheet")
+                await self.dialogue(stream, session, explanation, "TUTOR_CHAT")
+                return
+        if lookup(text) or (school_task(text) and not re.match(r"^(?:换题|新题|下一题|检查我的步骤)", text)):
+            await self.begin_or_replace_problem(request, session, text, envelope, stream)
+            return
+        if session and not verified and session.state != CycleState.CLOSED:
             from mathtutor.application.discussion_notebook import FOLLOWUP, public_discussion, starts_new_question
             from mathtutor.application.message_intent import is_concrete_math_input, _requested_action
 
             notebook = await self.sessions.teaching.load(request.owner.student_id, session.cycle.cycle_id)
-            if public_discussion(notebook) and notebook.get("capability_boundary") and not starts_new_question(text):
+            if public_discussion(notebook) and not starts_new_question(text):
                 action = _requested_action(text)
-                if action == "request_solution":
-                    await self.dialogue(stream, session, "原题尚无可核验的完整解答。可以点击解释讨论概念，或选择一题能够逐步核验的练习。", "ASK_STUDENT")
-                    return
-                if action or FOLLOWUP.match(text.strip()) or is_concrete_math_input(text):
+                if (action or FOLLOWUP.match(text.strip()) or is_concrete_math_input(text)
+                        or re.search(r"画图探索|跳过|检查|变号|垂直|⊥|相交|极值|驻点|对吗|^[+−-]?\d", text)):
                     await self.chat_message(session, text, request.conversation_messages, stream,
                         owner_id=request.owner.student_id, client_session_id=request.session_id,
                         unstructured_math=True, follow_up=True, agent_discussion=True)
@@ -419,6 +436,19 @@ class TutorIntentDispatcher:
             )
             return
         if routed.intent is ConversationIntent.TEACHING_REQUEST:
+            if session is None:
+                from mathtutor.application.discussion_notebook import initial_exercise_request
+
+                exercise = initial_exercise_request(text, routed.command)
+                if exercise:
+                    await self.begin_or_replace_problem(request, session, exercise, envelope, stream)
+                    started = await self.sessions.load(request.owner.student_id, request.session_id)
+                    if started and started.state == CycleState.AWAITING_ATTEMPT:
+                        metadata = {**envelope, "expected_state_version": started.version,
+                                    "idempotency_key": str(envelope.get("idempotency_key", "")) + ":help"}
+                        await self.run_explicit(request, started, routed.command, {"student_request": text},
+                                                metadata, stream)
+                    return
             if not verified_binding(verified):
                 # A conceptual follow-up does not require a structured algebra
                 # binding. Keep the actual high-school question in its history.
@@ -524,6 +554,11 @@ class TutorIntentDispatcher:
         plugin_context: dict | None = None,
     ) -> None:
         request_text = text if response_request is None else response_request
+        # Keep the student-visible annotation in history, never offer its
+        # rejected formula as a premise to the next model request.
+        history = tuple({**m, "content": "此前给出的算式未通过核验；请从原题重新推导。"}
+                        if m.get("role") == "tutor" and "⚠️ 核验未通过" in str(m.get("content"))
+                        else m for m in history)
         recovery = None
         if (
             plugin_context is None
@@ -540,9 +575,13 @@ class TutorIntentDispatcher:
                 mathematical=unstructured_math,
             )
         from mathtutor.application.discussion_notebook import (
-            SCHEMA,
+            correction_probe,
             model_context,
+            new_notebook,
+            offline_step,
+            safe_hint,
             starts_new_question,
+            teaching_mode,
         )
 
         notebook = (
@@ -556,6 +595,7 @@ class TutorIntentDispatcher:
             and not follow_up
             and owner_id
             and not recovery
+            and not agent_discussion
             and (images or not saved_discussion or starts_new_question(text))
         ):
             if session is None and client_session_id:
@@ -565,31 +605,57 @@ class TutorIntentDispatcher:
                     owner_id, session.cycle.cycle_id
                 )
                 if bound is None:
-                    notebook = {
-                        "schema_version": SCHEMA,
-                        "problem_id": f"discussion-{uuid4()}",
-                        "display_text": text or "图片中的数学题（原图已保存在本会话）",
-                        "skill_ids": [],
-                        "lifecycle": "discussion",
-                        "original_image_ids": [image["id"] for image in images or []],
-                        "student_focus": "",
-                        "discussed": [],
-                        "assessments": [],
-                    }
+                    notebook = new_notebook(text, images=images)
                     await self.sessions.teaching.save(
                         owner_id, session.cycle.cycle_id, notebook
                     )
                     saved_discussion = model_context(notebook)
-        if saved_discussion and text != saved_discussion["original_question"]:
+        if saved_discussion and text != saved_discussion["original_question"] and (agent_discussion or unstructured_math or follow_up):
             notebook["student_focus"] = text
             await self.sessions.teaching.save(
                 owner_id, session.cycle.cycle_id, notebook
             )
             saved_discussion = model_context(notebook)
         responder = self.chat_responder
+        mode = teaching_mode(request_text, follow_up=follow_up)
+        local_message = None
+        is_problem_turn = saved_discussion and (agent_discussion or unstructured_math or follow_up)
+        if is_problem_turn and not images and not notebook.get("original_image_ids") and text.strip() != "继续":
+            from mathtutor.application.highschool import teach
+            from mathtutor.question_bank.highschool import check_answer, lookup
+
+            problem = notebook["display_text"]
+            item = lookup(problem)
+            if not follow_up and item and item["scope"] == "numeric" and mode == "explore":
+                local_message = "可以直接提交数值答案，或写出你的思路。需要帮助时，可以随时要提示或查看解答。"
+                mode = "practice"
+            elif mode == "check" and item and item["scope"] == "numeric":
+                result = check_answer(problem, request_text)
+                local_message = {"verified": "数值答案与参考结果一致。整条推导尚未核验。",
+                                 "refuted": "数值答案与参考结果不一致。请检查题设条件和计算过程。"}.get(result)
+            probe = correction_probe(notebook, request_text) if follow_up and mode not in {"solution", "explore"} else None
+            if not local_message:
+                hint_index = notebook.get("hint_count", 0)
+                if mode == "hint" and item and item.get("hints"):
+                    local_message = item["hints"][min(hint_index, len(item["hints"]) - 1)]
+                elif not (follow_up and mode == "hint" and "同类示例" in request_text):
+                    local_message = teach(problem, request_text, mode)
+                local_message = local_message or probe
+            if local_message is None and not getattr(responder, "is_configured", responder is not None):
+                if mode == "solution" and notebook.get("math_receipt"):
+                    from mathtutor.application.bounded_rational_equation import render_rational_receipt
+                    receipt = notebook["math_receipt"]
+                    if receipt["scope"] == "bounded_rational_equation":
+                        local_message = render_rational_receipt(receipt)
+                    elif receipt["scope"] == "polynomial_derivative":
+                        local_message = rf"把多项式展开，各项按幂法则逐项求导并合并同类项。已核验导数为 \( {receipt['display_latex']} \)。"
+                if not local_message:
+                    local_message = offline_step(problem, mode)
+                    if local_message and notebook.get("recovery_problem") and not follow_up:
+                        local_message += " 原题已保留，也可单独练习下方的基础题。"
         document_context = None
         document_source = getattr(self, "chat_documents", None)
-        if document_source is not None and plugin_context is None:
+        if document_source is not None and plugin_context is None and not local_message:
             try:
                 document_context = await document_source.build(owner_id, text, history)
             except Exception:
@@ -624,7 +690,7 @@ class TutorIntentDispatcher:
                 ),
                 None,
             )
-            if previous and images is None:
+            if previous and images is None and not agent_discussion:
                 try:
                     images = await self.image_repository.resolve(
                         owner_id, [a["id"] for a in previous["attachments"]]
@@ -650,7 +716,10 @@ class TutorIntentDispatcher:
         learner_context = None
         personal_memory = None
         execution_context = None
-        if responder is None:
+        if local_message:
+            message = local_message
+            provider_result = "local"
+        elif responder is None:
             if images:
                 raise ValueError("当前模型不支持图片输入，请切换到支持视觉输入的模型。")
             if plugin_context is not None:
@@ -684,7 +753,7 @@ class TutorIntentDispatcher:
                     from mathtutor.skills.canvas_drawing.enforce import sanitize_figures
 
                     verified_text = sanitize_figures(verified_text)[0]
-                    if verified_text:
+                    if verified_text and mode != "hint":
                         await stream.content(
                             verified_text,
                             source="math_tutor",
@@ -806,7 +875,7 @@ class TutorIntentDispatcher:
                         )
 
                     extra = {**extra, "math_verify": math_verify}
-                    if takes_figures and drawing_relevant:
+                    if takes_figures and drawing_relevant and mode != "hint":
                         draw_offered = True
                         extra["draw_figures"] = True
                 try:
@@ -843,6 +912,8 @@ class TutorIntentDispatcher:
             session.state.value if session is not None else "",
         )
         visible = project_assistant_message(message) or fallback_tutor_reply(text)
+        if mode == "hint" and not local_message:
+            visible = safe_hint(visible)
         using_fallback = visible == fallback_tutor_reply(text)
         if recovery and using_fallback:
             visible = "这道题的完整过程还不能逐步核验。你可以写出下一步的想法，或先练下面的相关基础题。"
@@ -883,6 +954,7 @@ class TutorIntentDispatcher:
         from mathtutor.application.math_claims import strip_notice
         from mathtutor.application.problem_recovery import simple_greeting
 
+        checked = None
         if not simple_greeting(text, visible):
             # Each formula goes through verify_math; prose stays unverified.
             from mathtutor.application.math_claims import (
@@ -956,7 +1028,11 @@ class TutorIntentDispatcher:
                 anchor=anchor_for(bound[0]) if bound else None,
                 regenerate=regenerate,
             )
-            raw_visible = strip_notice(visible) if not checked.refuted else raw_visible
+            if mode == "hint" and not local_message and safe_hint(visible) != visible:
+                visible, checked = await certify_and_annotate(safe_hint(visible), self.service.verification_backend)
+            # A rejected calculation must not be injected as an unmarked
+            # premise on the next turn or during continuation.
+            raw_visible = strip_notice(visible) if not checked.refuted else ""
             if not checked.refuted:
                 # The same public receipt remains visible in the UI, replay
                 # and restored history, without becoming an unsolicited
@@ -979,7 +1055,7 @@ class TutorIntentDispatcher:
             )
         action = "TUTOR_CHAT"
         figures = list(getattr(turn, "figures", None) or []) if turn is not None else []
-        if figures:
+        if figures and mode != "hint":
             # Scenes the application built from draw_scene calls, appended only
             # to the final message (never to the streamed preview).
             from mathtutor.application.scene import render_scene
@@ -989,11 +1065,22 @@ class TutorIntentDispatcher:
             note_turn(figures={"delivered": len(figures)})
         if recovery and using_fallback:
             visible += f"\n\n原题还保留在对话里。可以先练一道相关基础题：\\( {recovery['text']} \\)。{recovery['relation']}"
-        if saved_discussion and session is not None and provider_result == "success":
-            notebook["discussed"] = [
-                *notebook.get("discussed", []),
-                raw_visible[:1200],
-            ][-6:]
+        if is_problem_turn and session is not None:
+            from mathtutor.application.discussion_notebook import retain_checks
+            from mathtutor.question_bank.progress import note_exposure
+
+            if checked is not None:
+                retain_checks(notebook, checked, mode, getattr(turn, "turn_id", ""), request_text)
+            notebook["help_mode"] = mode
+            if raw_visible and not using_fallback and mode != "practice":
+                notebook["discussed"] = [*notebook.get("discussed", []), raw_visible[:1200]][-6:]
+                if mode == "hint":
+                    notebook["hint_count"] = notebook.get("hint_count", 0) + 1
+                if mode == "solution" and "尚无离线解答" not in raw_visible:
+                    notebook["solution_seen"] = True
+                    notebook.pop("diagnostic_probe", None)
+                await note_exposure(getattr(getattr(self.sessions, "uow", None), "engine", None),
+                                    owner_id, notebook["display_text"])
             await self.sessions.teaching.save(
                 owner_id, session.cycle.cycle_id, notebook
             )

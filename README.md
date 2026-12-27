@@ -4,6 +4,16 @@ MathTutor 是一款桌面数学学习软件。写下自己的一步推导，看�
 
 **[在线试一道方程](https://coscatld.github.io/MathTutor/zh/demo/)** · [产品官网](https://coscatld.github.io/MathTutor/zh/) · [第一次使用](https://coscatld.github.io/MathTutor/zh/docs/user/quick-start/) · [Try it in English](https://coscatld.github.io/MathTutor/en/demo/)
 
+## 高中数学工作台 · 本地开发版
+
+[84 秒真实操作录屏](docs/eval/assets/highschool/workbench.mp4) · [专题题库与复核范围](docs/HIGHSCHOOL_BANK.md) · [评测卡与原始记录](docs/eval/HIGHSCHOOL.md) · [复现命令](benchmarks/highschool/README.md)
+
+- **探索极值点**　输入 `讨论 f(x)=x³−3ax 的极值点个数，a 是实数`。拖动参数和切点，在 `a=0` 时对照导数符号表，检查驻点两侧的符号。
+- **作出正投影**　在首页选正方体示例，或粘贴题图后点「裁剪与转写」。核对点标，仅插入文字。选择 AC₁ 和底面，观察 AC 与直角三角形，再改高度做长方体变式。
+- **订正与复测**　输入 `2x+3=7`，点「我来写」，分两行输入 `2x=10` 和 `x=2`。按 Ctrl / ⌘ + Enter 提交，订正首行，再点「重新核验」。从「题库 → 高中 → 专题练习」可练习 120 道新增题的指定中间量和最终数值。
+
+先按下方开发者入口启动。新功能仅在本地源码中，下列已发布安装包和在线试用页仍是历史版本。
+
 ## 下载与安装
 
 | 平台 | 安装包 | 首次使用 |
@@ -32,8 +42,13 @@ MathTutor 是一款桌面数学学习软件。写下自己的一步推导，看�
 ```mermaid
 flowchart LR
     E[Electron 桌面] --> W[Next.js / React 工作台]
+    W --> F[MathLive · 本机图像转写]
+    W --> G[函数与切线 · Three.js 相机与 SVG 图形]
+    F -->|核对后的题目| W
     W -->|WebSocket 对话 · HTTP 资料与设置| API[FastAPI 本机服务]
     API --> T[教学状态与提示策略]
+    T --> Q[专题题库 · 讨论与分项反馈]
+    Q -->|按题目修订隔离首答与帮助| DB
     T --> V[解析器 · 精确有理运算 · 步骤核验]
     V --> L[学习证据 · 复习调度]
     L --> DB[(SQLite)]
@@ -67,7 +82,11 @@ npm --prefix web run dev
 
 另有一项独立的[高考数学输入路由诊断](docs/eval/GAOKAO_ROUTE.md)。在 844 条原始题干中，815 条进入数学题路径，29 条进入普通对话。它用于查找输入处理问题，不能衡量解题正确率。
 
-### 评测结果
+本机文字识别优先使用 macOS Vision（需安装 Xcode 或命令行工具）。其他环境可安装带 `chi_sim` 和 `eng` 的 Tesseract，或直接对照图片录入。识别结果需本人核对，选区仅送本机服务。若选择将原图用于模型提问，需在输入区明确勾选同意。模型可能使用云端服务。函数符号表和空间示意图可用于探索，图上读数不直接计入掌握度。
+
+本地开发环境中运行 `python scripts/check_highschool.py --baseline` 复跑改造前后的离线校验。完整检查还需先运行 `npm --prefix desktop ci`。该命令安装桌面端依赖，`python scripts/check.py` 运行源代码检查。
+
+### 历史评测结果
 
 | 项目 | 数据与比较 | 结果 |
 | --- | --- | --- |

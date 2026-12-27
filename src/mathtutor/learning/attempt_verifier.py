@@ -648,6 +648,7 @@ def _verify_working(steps: tuple[dict[str, Any], ...], problem: MathProblem,
             unknown = verdict.correctness is Correctness.UNDETERMINED
             location = f"第 {line} 行与{anchor}之间暂时无法核验。" if unknown else f"第 {line} 行未通过与{anchor}的核对。"
             reason = location + reason
+            last_is_correct = False
             if not final:
                 last_answer = interpret_step(steps[-1])
                 try:
@@ -657,6 +658,8 @@ def _verify_working(steps: tuple[dict[str, Any], ...], problem: MathProblem,
                 if last_is_correct:
                     reason += "末行的答案单独通过了原题检验，请补正这里的推导。"
             failure = {"line": line, "previous_line": previous_line, "reason": reason}
+            if last_is_correct:
+                failure["final_verified"] = True
             return verdict.model_copy(update={
                 "verified_claims": tuple(prefix), "reason": reason,
                 "invalid_claims": ({"claim": "equation_step", **failure},) if not unknown else (),

@@ -71,7 +71,8 @@ def evaluate_constraints(text: str) -> ConstraintResult:
             reason="empty_input",
         )
 
-    if requires_unstructured_math(normalized.raw):
+    from mathtutor.application.discussion_notebook import school_task
+    if requires_unstructured_math(normalized.raw) or school_task(normalized.raw):
         return ConstraintResult(
             status=ConstraintStatus.SOFT_FAIL,
             raw_text=normalized.raw,
@@ -162,8 +163,8 @@ def boundary_response(constraint: ConstraintResult) -> str:
     if constraint.reason in {"rectangle_area_underdetermined", "rectangle_area_infeasible"}:
         return constraint.clarification_prompt
     if boundary_discussion_allowed(constraint):
-        return ("这道题超出当前可逐步核验的求解范围，不能把其中一小段式子的结果当作整题答案。"
-                "原题已保留，可以点击解释讨论相关概念；这类讲解会标明尚未逐句核验。")
+        # Local parser coverage is not an answer-disclosure or teaching gate.
+        return ""
     return ("这条输入还不能可靠地解析为完整题目。请补充已知条件、要求和完整表达式，"
             "并检查括号、运算符和等号两边；我不会猜测缺失的条件或直接给出数值答案。")
 
@@ -173,9 +174,13 @@ def boundary_discussion_allowed(constraint: ConstraintResult) -> bool:
     text = constraint.raw_text.strip().rstrip("。？?.")
     if not text or re.search(r"[=+*/^<>≤≥−-]$|猜猜|猜测|\bguess\b", text, re.I):
         return False
-    if any(text.count(left) != text.count(right) for left, right in (("(", ")"), ("[", "]"), ("{", "}"))):
+    # A half-open interval deliberately uses unlike delimiters.
+    grouped = re.sub(r"[\[(]\s*[-+−a-zA-Z0-9∞.]+\s*[,，]\s*[-+−a-zA-Z0-9∞.]+\s*[)\]]", "", text)
+    if any(grouped.count(left) != grouped.count(right) for left, right in (("(", ")"), ("[", "]"), ("{", "}"))):
         return False
-    return bool((constraint.parse and constraint.parse.kind == "unsupported")
+    from mathtutor.application.discussion_notebook import school_task
+    return bool(school_task(text) or (constraint.parse and constraint.parse.kind == "unsupported")
+                or (len(re.findall(r"\d+", text)) >= 2 and re.search("长方形|正方形|求面积|求体积", text))
                 or (constraint.reason == "unsupported_operation" and re.search(r"\d|[xyz]|\\frac", text))
                 or re.search(r"[0-9A-Za-z)]\s*=\s*[-+0-9A-Za-z(]", text))
 

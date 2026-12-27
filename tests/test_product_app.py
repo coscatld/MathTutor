@@ -29,7 +29,11 @@ def _flatten_routes(routes: list) -> list:
     """
     flat: list = []
     for route in routes:
-        if hasattr(route, "effective_candidates"):
+        if hasattr(route, "effective_route_contexts"):
+            # Recent FastAPI versions keep the full prefixed path on the context,
+            # while effective_candidates() can also return lazy candidates.
+            flat.extend(_flatten_routes(list(route.effective_route_contexts())))
+        elif hasattr(route, "effective_candidates"):
             flat.extend(_flatten_routes(list(route.effective_candidates())))
             flat.extend(_flatten_routes(list(route.effective_low_priority_routes())))
         elif hasattr(route, "path"):
@@ -151,6 +155,7 @@ class TestPositiveAllowlist:
                 "['POST'] /api/v2/math-tutor/desktop/privacy/recompute-profile",
                 "['GET'] /api/v2/math-tutor/image-capabilities",
                 "['POST'] /api/v2/math-tutor/images",
+                "['POST'] /api/v2/math-tutor/image-transcription",
                 "['GET'] /api/v2/math-tutor/images/{image_id}",
                 "['DELETE'] /api/v2/math-tutor/images/{image_id}",
                 "['GET'] /api/v2/math-tutor/desktop/backups",
@@ -160,6 +165,9 @@ class TestPositiveAllowlist:
                 "['GET'] /api/v2/math-tutor/desktop/diagnostics/turns",
                 "['GET'] /api/v2/math-tutor/desktop/exercise-bank",
                 "['GET'] /api/v2/math-tutor/desktop/exercise-bank/points/{code}",
+                "['GET'] /api/v2/math-tutor/desktop/exercise-bank/high-school",
+                "['GET'] /api/v2/math-tutor/desktop/exercise-bank/questions/{question_id}",
+                "['POST'] /api/v2/math-tutor/desktop/exercise-bank/questions/{question_id}",
                 "['GET'] /api/v2/math-tutor/desktop/settings/learner",
                 "['PUT'] /api/v2/math-tutor/desktop/settings/learner",
                 "['GET'] /api/v2/math-tutor/desktop/settings/cost",

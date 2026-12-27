@@ -57,7 +57,7 @@ def test_saved_discussion_support_buttons_answer_same_question_without_grading(t
         available = {a['command']: a for a in before['allowed_actions']}
         assert all(available[c]['enabled'] for c in (
             'request_hint', 'request_explanation', 'request_example'))
-        assert not available['request_solution']['enabled'] and not teacher.seen
+        assert available['request_solution']['enabled'] and len(teacher.seen) == 1
         events = count(db, 'learning_events')
         frames = send(ws, command, 'help', {}, cycle_id=before['cycle_id'],
                       problem_revision=before['problem_revision'], expected_state_version=before['state_version'])

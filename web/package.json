@@ -13,18 +13,21 @@
   "dependencies": {
     "katex": "^0.18.7",
     "lucide-react": "^0.562.0",
+    "mathlive": "^0.111.4",
     "next": "16.4.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-markdown": "^10.1.0",
     "rehype-katex": "^7.0.1",
     "remark-gfm": "^4.0.0",
-    "remark-math": "^6.0.0"
+    "remark-math": "^6.0.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@types/node": "^25",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
     "autoprefixer": "^10.4.20",
     "openapi-typescript": "7.13.0",
     "postcss": "^8",

@@ -151,7 +151,8 @@ def explicit_solution_request(text: str) -> bool:
     unquoted = _QUOTED.sub(" ", current_request_text(text))
     chinese_request = any(not re.match(r"\s*(?:为什么|为何|怎么|是怎么|如何)", unquoted[match.end():])
                           for match in _EXPLICIT_SOLUTION.finditer(unquoted))
-    return bool(chinese_request or _EN_EXPLICIT_SOLUTION.search(unquoted)) and not negates_solution(text)
+    standalone = re.fullmatch(r"\s*(?:完整(?:解答|解析|解法|答案)|(?:full|complete) solution)[。！.!]?\s*", unquoted, re.I)
+    return bool(standalone or chinese_request or _EN_EXPLICIT_SOLUTION.search(unquoted)) and not negates_solution(text)
 
 
 def response_scope_instruction(text: str) -> str:

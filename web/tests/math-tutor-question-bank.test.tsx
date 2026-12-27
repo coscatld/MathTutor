@@ -177,3 +177,34 @@ test("grade filtering respects cross-grade recommended courses and legacy grade 
   for (const label of ["全部年级", "高一", "高二", "高三"]) assert.ok(html.includes(label));
   assert.match(html, /<option value="11" selected="">高二<\/option>/);
 });
+
+import { matches } from "../features/math-tutor/desktop/components/HighSchoolBank";
+import { studyHref } from "../features/math-tutor/desktop/lib/question-bank";
+import type { StudyQuestion } from "../features/math-tutor/lib/question-bank-types";
+
+const question: StudyQuestion = {
+  id: "hs-s07-1", revision: "abc123", text: "长方体 ABCD-A₁B₁C₁D₁ 中，求直线 AC₁ 与平面 ABCD 所成角的正弦值。",
+  point: "h3b-u5-p2", scope: "numeric", difficulty: 1, family: "线面角和正投影", source: "MathTutor original",
+  hint_count: 3, progress: {},
+};
+
+test("version links keep arbitrary length text and solutions out of the URL", () => {
+  const href = studyHref({...question, ...{ text: "长".repeat(401) }}, "session");
+  const params = new URLSearchParams(href.split("?")[1]);
+  assert.deepEqual(Object.fromEntries(params), {session:"session",question:"hs-s07-1",revision:"abc123"});
+  assert.equal(parseTutorLaunch(params), null);
+});
+
+test("high-school search handles subscript labels, family, full stem, level, scope and due history", () => {
+  const filters = { keyword:"AC1", topic:"solid", level:"1", scope:"numeric", progress:"new", graph:true };
+  assert.ok(matches(question, "", filters));
+  for (const keyword of ["A₁B₁", "正投影", "正弦值", "空间角"]) {
+    assert.ok(matches(question, "空间角与距离", {...filters,keyword}));
+  }
+  assert.equal(matches(question, "", {...filters,topic:"derivative"}),false);
+  assert.equal(matches(question, "", {...filters,scope:"reference"}),false);
+  assert.equal(matches(question, "", {...filters,level:"3"}),false);
+  assert.equal(matches({...question,progress:{helped:true}}, "", filters),false);
+  assert.ok(matches({...question,progress:{last:"refuted"}}, "", {...filters,progress:"wrong"}));
+  assert.ok(matches({...question,progress:{due:true}}, "", {...filters,progress:"due"}));
+});

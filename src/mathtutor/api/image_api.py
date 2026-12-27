@@ -40,3 +40,20 @@ async def read(image_id: str, owner=Depends(require_student_owner)):
 async def remove(image_id: str, owner=Depends(require_student_owner)):
     await get_product_state().images.remove(owner.student_id, image_id)
     return Response(status_code=204)
+
+
+@router.post("/image-transcription")
+async def transcribe(file: UploadFile = File(...), owner=Depends(require_student_owner)):
+    """Transient recognition on the paired backend. Never call a cloud gateway."""
+    from mathtutor.infrastructure.local_ocr import recognize
+    from mathtutor.repositories.image_repository import validate_image
+
+    data = await read_upload_limited(file, MAX_IMAGE_BYTES)
+    try:
+        validate_image(data, file.content_type)
+        return await recognize(data)
+    except ValueError:
+        raise HTTPException(400, "请重新裁剪图片。识别选区须为 1600 万像素以内的有效 PNG。") from None
+    except (RuntimeError, OSError) as exc:
+        detail = str(exc) if isinstance(exc, RuntimeError) else "本机识别不可用，请手动录入。"
+        raise HTTPException(503, detail) from None

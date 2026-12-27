@@ -1,0 +1,86 @@
+.graph {
+  --curve: var(--primary-text);
+  --second: #c25220;
+  --aux: var(--success);
+  --ink: var(--foreground);
+  --muted-ink: var(--muted-foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  line-height: 1.5;
+  font-size: 13px;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+:global(.dark) .graph { --second: #ff9966; }
+.graph :is(button,input,select):focus-visible, .canvas:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.top, .row, .bottom, .tools, .pickers, .key {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+}
+.top, .bottom { padding: 10px 14px; justify-content: space-between; }
+.top strong { font-size: 14px; font-weight: 630; }
+.top svg { color: var(--curve); }
+.tools { gap: 3px; }
+.graph :is(button,select) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  font-size: 12px; line-height: 1.5; min-height: 32px; min-width: 32px;
+  max-width: 100%; border-radius: 8px; padding: 4px 8px;
+  border: 1px solid var(--border);
+  background: var(--card); color: var(--ink); cursor: pointer;
+}
+.graph button:hover { background: var(--accent); }
+.graph button:disabled { opacity: .45; cursor: default; }
+.graph button[aria-pressed="true"], .graph .action {
+  color: var(--curve); background: var(--primary-soft); border-color: var(--primary-border);
+}
+.tools button { padding: 5px; border-color: transparent; }
+.stage { position: relative; background-color: var(--paper); border-block: 1px solid var(--border); }
+.canvas { display: block; width: 100%; user-select: none; touch-action: none; }
+.solid {
+  cursor: grab;
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  background-position: center;
+}
+.solid:active { cursor: grabbing; }
+.solid [data-pick] { cursor: pointer; }
+.solid [data-pick]:hover { opacity: .9; }
+.label { font: 17px var(--font-math); fill: var(--ink); stroke: var(--paper); stroke-width: 4px; paint-order: stroke fill; }
+.body { padding: 10px 14px; display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+.bottom { border-top: 1px solid var(--border); }
+.small, .key, .bottom, .pickers { color: var(--muted-ink); font-size: 12px; }
+.note { color: var(--muted-ink); font-size: 12px; max-width: 100%; pointer-events: none; }
+.key { gap: 10px; }
+.key span { display: inline-flex; align-items: center; gap: 4px; }
+.key i { display: inline-block; width: 16px; border-top: 2px solid currentColor; }
+.key .dash { border-top-style: dashed; }
+.key .dot { border-top-style: dotted; }
+.slider { display: grid; align-items: center; grid-template-columns: max-content 1fr; gap: 10px; }
+.slider input { display:block; width: 100%; min-width: 0; height: 32px; accent-color: var(--primary); cursor: pointer; }
+.slider output { display:inline-block; min-width: 4.5em; color: var(--curve); font-weight: 600; }
+.slider input:disabled { opacity: .5; }
+.formula { font: 16px/1.5 var(--font-math); }
+.chart { display: flex; flex-flow: row wrap; width: 100%; gap: 4px; }
+.chart button { flex: 1 1 auto; flex-direction: column; padding: 3px 6px; line-height: 1.3; }
+.chart button b { font-size: 14px; line-height: 1.5; }
+.chart button[data-critical] { background: var(--secondary); border-color: transparent; }
+.chart button[data-critical][aria-pressed="true"] { border-color: var(--primary-border); background: var(--primary-soft); }
+.proof { display: grid; gap: 3px; }
+.proof button { justify-content: flex-start; border-color: transparent; text-align: left; font-size: 13px; }
+.proof button span { color: var(--curve); font-weight: 600; margin-right: 6px; }
+.pickers select { text-overflow: ellipsis; max-width: min(120px,100%); }
+@container (max-width: 400px) {
+  .top, .body, .bottom { padding: 8px 10px; }
+  .chart { gap: 2px; }
+  .chart button { padding: 4px 2px; font-size: 11px; }
+  .key { gap: 6px; }
+  .pickers select { max-width: 90px; }
+}

@@ -1,0 +1,114 @@
+{
+  "systems": {
+    "B0": {
+      "n": 1,
+      "correct": 0,
+      "failed": 1,
+      "full_turn_seconds": {
+        "p50": 18.194430333795026,
+        "p95": 18.194430333795026
+      },
+      "usage": {
+        "teacher": {
+          "calls": 1,
+          "input_tokens": 1878,
+          "output_tokens": 100
+        },
+        "student": {
+          "calls": 1,
+          "input_tokens": 187,
+          "output_tokens": 64
+        },
+        "hint_only": {
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      },
+      "local_api_fee": 0,
+      "qualified": 0,
+      "ecr5": 0.0,
+      "fei": 0,
+      "overhint": 0,
+      "fee_per_qualified": null
+    },
+    "B1": {
+      "n": 1,
+      "correct": 0,
+      "failed": 1,
+      "full_turn_seconds": {
+        "p50": 44.50347120803781,
+        "p95": 44.50347120803781
+      },
+      "usage": {
+        "teacher": {
+          "calls": 1,
+          "input_tokens": 184,
+          "output_tokens": 442
+        },
+        "student": {
+          "calls": 1,
+          "input_tokens": 529,
+          "output_tokens": 64
+        },
+        "hint_only": {
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      },
+      "local_api_fee": 0,
+      "qualified": 0,
+      "ecr5": 0.0,
+      "fei": 0,
+      "overhint": 0,
+      "fee_per_qualified": null
+    },
+    "M": {
+      "n": 1,
+      "correct": 0,
+      "failed": 1,
+      "full_turn_seconds": {
+        "p50": 20.084455457981676,
+        "p95": 20.084455457981676
+      },
+      "usage": {
+        "teacher": {
+          "calls": 1,
+          "input_tokens": 2020,
+          "output_tokens": 110
+        },
+        "student": {
+          "calls": 1,
+          "input_tokens": 197,
+          "output_tokens": 64
+        },
+        "hint_only": {
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      },
+      "local_api_fee": 0,
+      "qualified": 0,
+      "ecr5": 0.0,
+      "fei": 0,
+      "overhint": 0,
+      "fee_per_qualified": null
+    }
+  },
+  "paired_M_minus_B1": {
+    "qualified": {
+      "groups": 1,
+      "n": 1,
+      "difference": 0.0,
+      "ci95": null
+    },
+    "fei": {
+      "groups": 1,
+      "n": 1,
+      "difference": 0.0,
+      "ci95": null
+    }
+  }
+}

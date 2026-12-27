@@ -103,6 +103,7 @@ class PracticeWorkflowService:
                 history, context["skill_ids"]
             )
             focus, practice_guidance = teaching_practice_focus(context)
+        revised = any(str(row.get("delivery_id", "")).startswith("worksheet_feedback:") for row in deliveries)
         basis_events = [
             e
             for e in valid_events(history)
@@ -175,7 +176,8 @@ class PracticeWorkflowService:
             practice_guidance
             + {
                 "A1": "这道题已经独立完成，可以换一道题检验迁移。",
-                "A2": "这道题在帮助后完成了，可以换一道题独立巩固。",
+                "A2": ("订正后的作答已通过核验。可以换一道题，试试能否独立完成。"
+                       if revised else "这道题在帮助后完成了，可以换一道题独立巩固。"),
                 "B": "已展示解答；这不等于已经掌握。可以换一道题独立检测。",
                 "D": "练习题已经通过验证。你可以开始，原题会保留。",
             }.get(purpose, "练习题已经准备好。"),

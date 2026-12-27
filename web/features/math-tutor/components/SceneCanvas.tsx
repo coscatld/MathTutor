@@ -393,8 +393,9 @@ function SceneCanvasSession({ initialScene }: { initialScene: Scene }) {
           const source = scene.objects.find(item => item.id === object.of);
           if (!source || source.type !== "function") break;
           const a = evaluate(object.at, env);
-          if (a === null || (source.domain && (a < source.domain[0] || a > source.domain[1]))) break;
-          const f = fn1(source.expr, "x");
+          if (a === null || (source.domain && (a <= source.domain[0] || a >= source.domain[1]))) break;
+          const expression = fn1(source.expr, "x");
+          const f = (x: number) => source.domain && (x < source.domain[0] || x > source.domain[1]) ? null : expression(x);
           const fa = f(a);
           const slope = derivative(f, a, (x1 - x0) * 1e-5);
           if (fa === null || slope === null) break;

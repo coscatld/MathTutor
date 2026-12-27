@@ -19,5 +19,5 @@ export function attemptBindingIsCurrent(binding: AttemptBinding | null, state: A
 export function deliverBoundAttempt(answer: string, binding: AttemptBinding, readState: () => AttemptState,
   send: (command: "submit_attempt", payload: { answer: string }, onComplete: (success: boolean) => void) => boolean): Promise<boolean> {
   if (!answer.trim() || !attemptBindingIsCurrent(binding, readState())) return Promise.resolve(false);
-  return new Promise(resolve => { if (!send("submit_attempt", { answer: answer.trim() }, resolve)) resolve(false); });
+  return new Promise(resolve => { if (!send("submit_attempt", { answer: /[\r\n]/.test(answer) ? answer : answer.trim() }, resolve)) resolve(false); });
 }

@@ -51,6 +51,7 @@ class AttemptEvaluationService:
     dialogue: Callable[..., Awaitable[Any]]
     emit: Callable[..., Awaitable[Any]]
     offer_after_solved: Callable[..., Awaitable[Any]]
+    record_explanation_help: Callable[..., Awaitable[Any]]
     step: Callable[..., Awaitable[Any]]
     teaching_context: Callable[..., Awaitable[Any]]
     service: MathTutorApplicationService
@@ -132,6 +133,31 @@ class AttemptEvaluationService:
         )
 
         context = await self.teaching_context(owner_id, session, verified)
+        if (session.state in {CycleState.SOLVED, CycleState.REFLECTION, CycleState.PRACTICE_OFFERED}
+                and context.get("working_feedback") and "choice_id" not in payload):
+            # A student may revise even a completed worksheet. Keep its offer,
+            # previous grades and mastery ledger unchanged during this review.
+            from mathtutor.application.working_feedback import working_feedback
+
+            revision = context["working_feedback"]["revision"] + 1
+            attempt = parse_student_attempt(attempt_submission_id=uuid4(), student_id=session.student_id,
+                cycle_id=session.cycle.cycle_id, raw_text=answer, attempt_index=revision)
+            try:
+                review = await self.service.verification_backend.verify_attempt(attempt, problem, candidate)
+            except VerificationBackendError:
+                await stream.error("数学验证服务暂时不可用，请稍后重试。", source="math_tutor")
+                return
+            context["working_feedback"] = working_feedback(attempt, review, revision, answer)
+            await self.sessions.teaching.save(owner_id, session.cycle.cycle_id, context)
+            text = review.reason or {
+                Correctness.CORRECT: "已通过原题检验。",
+                Correctness.PARTIAL: "本步成立，解答尚不完整。",
+                Correctness.INCORRECT: "未通过原题检验。",
+                Correctness.UNDETERMINED: "本行暂时无法核验。",
+            }[review.correctness]
+            await stream.content(text + " 本次复核不重复计分。", source="math_tutor",
+                                metadata={"event_type": "tutor_message", "action": "TUTOR_CHAT"})
+            return
         if "choice_id" in payload:
             from mathtutor.application.multiple_choice import resolve_choice
 
@@ -325,6 +351,9 @@ class AttemptEvaluationService:
             and scoped_assessment["evidence_kind"] == "assisted"
         ):
             scoped_assessment["evidence_kind"] = "ungradable"
+        if problem.problem_type in {"linear", "quadratic", "linear_inequality", "quadratic_inequality"} and "choice_id" not in payload:
+            from mathtutor.application.working_feedback import working_feedback
+            context["working_feedback"] = working_feedback(student_attempt, assessment, attempt_index, answer)
         message = assessment_feedback(scoped_assessment)
         if followup_command:
             from mathtutor.application.tutor_runtime import current_turn
@@ -359,7 +388,7 @@ class AttemptEvaluationService:
                 assessment=assessment,
                 verified_ref=ref,
                 skill_id=skill_for_problem(problem),
-                assistance=assistance,
+                assistance=CycleAssistance(max_level_issued=max(assistance.max_level_issued, factual_level)),
                 attempt_index=attempt_index,
                 observation=observation,
                 idempotency_key=idempotency_key,
@@ -481,6 +510,12 @@ class AttemptEvaluationService:
             ],
         )
         await self.sessions.commit_learning_transaction(owner_id, commit)
+
+        # A located error or a confirmed final result can guide the *next*
+        # attempt. Record exposure only after grading the submitted work.
+        if any(row.get("requirement") == "revise_step" or row.get("final_verified")
+               for row in assessment.remaining_requirements):
+            await self.record_explanation_help(owner_id, session, verified, source="worksheet_feedback")
 
         await self.emit(stream, session, diag_transition, message, detail=detail)
 

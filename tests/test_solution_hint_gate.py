@@ -1,4 +1,4 @@
-"""The full solution of an open problem needs one hint first."""
+"""Adaptive teaching permits direct requests. Explicit stage policies remain configurable."""
 import pytest
 
 from mathtutor.application.state_machine import CycleCommand, CycleState
@@ -7,16 +7,16 @@ from mathtutor.pedagogy.planner import CycleAssistance, PedagogyPlanner, solutio
 from mathtutor.pedagogy.stage_policy import ADAPTIVE_POLICY, STAGE_POLICIES
 
 
-def test_every_policy_requires_one_hint():
-    assert ADAPTIVE_POLICY.min_hints_for_solution == 1
+def test_default_adaptive_policy_does_not_require_a_hint():
+    assert ADAPTIVE_POLICY.min_hints_for_solution == 0
     assert {p.min_hints_for_solution for p in STAGE_POLICIES.values()} == {1}
 
 
 @pytest.mark.parametrize("state", [CycleState.AWAITING_ATTEMPT, CycleState.AWAITING_RETRY])
-def test_open_problem_refuses_without_hint(state):
+def test_explicit_stage_can_still_require_a_hint(state):
     with pytest.raises(HintRequiredForSolution) as raised:
         PedagogyPlanner().plan(state=state, command=CycleCommand.SOLUTION_SHOWN_PERMITTED,
-                               policy=ADAPTIVE_POLICY, assistance=CycleAssistance(explanations_issued=2),
+                               policy=STAGE_POLICIES["primary"], assistance=CycleAssistance(explanations_issued=2),
                                verified_ref=object())
     assert raised.value.error_code == "HINT_REQUIRED"
 

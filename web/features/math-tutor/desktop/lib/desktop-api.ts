@@ -39,7 +39,7 @@ import type {
   StudentSummary,
   TestConnectionResult,
   TutorSettings, CostSettings, CostSettingsInput } from "../types";
-import type { BankPointDetail, LearnerSettings, LearnerStage, QuestionBank } from "../../lib/question-bank-types";
+import type { BankPointDetail, LearnerSettings, LearnerStage, QuestionBank, StudyAction, StudyQuestion, StudyResult } from "../../lib/question-bank-types";
 
 export const DESKTOP_PREFIX = "/api/v2/math-tutor/desktop";
 
@@ -208,6 +208,16 @@ export async function fetchLearnerSettings(): Promise<LearnerSettings> { return 
 export async function saveLearnerSettings(stage: LearnerStage | null, grade: number | null): Promise<LearnerSettings> { return desktopFetch<LearnerSettings>("/settings/learner", { method: "PUT", body: JSON.stringify({ stage, grade }) }); }
 export async function fetchQuestionBank(stage?: LearnerStage | null): Promise<QuestionBank> { return desktopFetch<QuestionBank>(stage ? `/exercise-bank?stage=${encodeURIComponent(stage)}` : "/exercise-bank"); }
 export async function fetchBankPoint(code: string): Promise<BankPointDetail> { return desktopFetch<BankPointDetail>(`/exercise-bank/points/${encodeURIComponent(code)}`); }
+export function fetchStudyIndex() { return desktopFetch<{items: StudyQuestion[]}>("/exercise-bank/high-school"); }
+function studyPath(id: string, revision: string) {
+  return `/exercise-bank/questions/${encodeURIComponent(id)}?revision=${encodeURIComponent(revision)}`;
+}
+export function fetchStudyQuestion(id: string, revision: string) {
+  return desktopFetch<StudyQuestion>(studyPath(id, revision));
+}
+export function studyAction(q: StudyQuestion, action: StudyAction, answer = "") {
+  return desktopFetch<StudyResult>(studyPath(q.id, q.revision), {method: "POST", body: JSON.stringify({action, answer})});
+}
 export async function fetchCostSettings(): Promise<CostSettings> { return desktopFetch<CostSettings>("/settings/cost"); }
 export async function saveCostSettings(input: CostSettingsInput): Promise<CostSettings> { return desktopFetch<CostSettings>("/settings/cost", { method: "PUT", body: JSON.stringify(input) }); }
 

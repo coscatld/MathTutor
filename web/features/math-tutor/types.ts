@@ -127,7 +127,16 @@ export interface TeachingPlan {
   exit_options: string[];
 }
 
+export type WorkingLine = {
+  line: number; previous_line:number;
+  status:"verified"|"refuted"|"unchecked"|"pending"|"verified_final";
+  hint: string;
+};
 export interface ProblemContext {
+  help_mode?: "solution"|"hint"|"check"|"explore"|"practice";
+  solution_seen?: boolean;
+  diagnostic_probe?: string;
+  working_feedback?: {revision:number; text:string; lines:WorkingLine[]};
   response_mode?: "free_response" | "single_choice";
   observation_kind?: "independent_transfer" | "diagnostic";
   options_exposed?: boolean;

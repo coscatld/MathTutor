@@ -46,3 +46,14 @@ test("an incomplete or failed step retains the draft until a later successful de
   assert.equal(draft, "");
   assert.equal(await deliverBoundAttempt("z=6", binding, () => state, () => false), false, "disconnected transport reports failure");
 });
+
+test("submitting a worksheet preserves leading physical line numbers",async()=>{
+  const binding = currentAttemptBinding(state)!;
+  const raw="\n2x=10\n\nx=2";
+  const ok=await deliverDraft(raw,[],answer=>deliverBoundAttempt(answer,binding,()=>state,(_,payload,done)=>{
+    assert.equal(payload.answer,raw);
+    done(true);
+    return true;
+  }),()=>{},true);
+  assert.ok(ok);
+});

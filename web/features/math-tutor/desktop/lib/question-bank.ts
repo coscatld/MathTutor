@@ -88,3 +88,8 @@ export function parseTutorLaunch(params: { get(name: string): string | null } | 
   if (ask) return { command: "send_message", payload: { text: ask } };
   return null;
 }
+
+export function studyHref(q: { id: string; revision: string }, sessionId: string) {
+  const params = new URLSearchParams({ session: sessionId, question: q.id, revision: q.revision });
+  return `/math-tutor?${params.toString()}`;
+}

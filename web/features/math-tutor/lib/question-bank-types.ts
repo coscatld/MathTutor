@@ -39,3 +39,17 @@ export interface BankPointDetail {
   demos: BankDemo[];
   note: string;
 }
+
+export type StudyProgress = {
+  opened?: boolean; helped?: boolean; level?: number; first?: "verified" | "refuted"; independent?: boolean;
+  last?: "verified" | "refuted"; attempts?: number; due_at?: string | null; due?: boolean; review_round?: number;
+};
+export type StudyQuestion = {
+  id: string; revision: string; text: string; point: string; scope: "reference" | "numeric"; difficulty: number;
+  family: string; source: string; variants?: string[]; hint_count: number; progress?: StudyProgress;
+};
+export type StudyAction = "practice" | "checkpoint" | "graph" | "step" | "answer" | "hint" | "solution";
+export type StudyResult = {
+  progress?: StudyProgress; checkpoint?: string; hint?: string; answer?: string; explanation?: string; mistake?: string;
+  verdict?: "verified" | "refuted" | "unchecked";
+};

@@ -1,0 +1,99 @@
+{
+  "systems": {
+    "B0": {
+      "n": 3,
+      "correct": 2,
+      "failed": 0,
+      "full_turn_seconds": {
+        "p50": 33.261300458805636,
+        "p95": 36.804470875067636
+      },
+      "usage": {
+        "teacher": {
+          "calls": 2,
+          "input_tokens": 3657,
+          "output_tokens": 515
+        },
+        "student": {
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "hint_only": {
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      },
+      "local_api_fee": 0,
+      "parseable": 2
+    },
+    "B1": {
+      "n": 3,
+      "correct": 2,
+      "failed": 0,
+      "full_turn_seconds": {
+        "p50": 44.673311666119844,
+        "p95": 46.70363041711971
+      },
+      "usage": {
+        "teacher": {
+          "calls": 3,
+          "input_tokens": 571,
+          "output_tokens": 1260
+        },
+        "student": {
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "hint_only": {
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      },
+      "local_api_fee": 0,
+      "parseable": 2
+    },
+    "M": {
+      "n": 3,
+      "correct": 3,
+      "failed": 0,
+      "full_turn_seconds": {
+        "p50": 38.55197554198094,
+        "p95": 51.62980266707018
+      },
+      "usage": {
+        "teacher": {
+          "calls": 3,
+          "input_tokens": 6026,
+          "output_tokens": 944
+        },
+        "student": {
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "hint_only": {
+          "calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      },
+      "local_api_fee": 0,
+      "parseable": 3
+    }
+  },
+  "paired_M_minus_B1": {
+    "correct": {
+      "groups": 3,
+      "n": 3,
+      "difference": 0.3333333333333333,
+      "ci95": [
+        0.0,
+        1.0
+      ]
+    }
+  }
+}

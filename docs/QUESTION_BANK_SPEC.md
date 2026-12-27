@@ -90,3 +90,11 @@ PYTHONPATH=src python -m pytest tests/test_question_bank.py tests/test_question_
 ```
 
 数值关系检查使用精确有理数；独立测试从展示题干重新计算统计量、方程根、原定义域排除点、运算与几何数据，并用枚举/递推/参数代入验证概率及高中综合结论。课程参考题与现有自动步骤核验能力始终分开呈现。
+
+## 高中专题索引扩展
+
+[专题练习与复核报告](HIGHSCHOOL_BANK.md)的统计与教材目录独立。以下接口沿用 `/api/v2/math-tutor/desktop` 的学生身份校验。
+
+- `GET /exercise-bank/high-school` 返回完整题面、修订、题族、难度、核验范围、变式 ID 和当前学生摘要。隐藏数值答案、提示正文和推导。
+- `GET /exercise-bank/questions/{question_id}?revision=…` 只读取当前修订的公开题面。未知题号为 404，修订过期为 409。专题入口使用 `?session=…&question=…&revision=…`，取题后只将题干传入新对话。旧 `start` 和 `ask` 参数继续执行原 300 字限制。
+- `POST /exercise-bank/questions/{question_id}?revision=…` 接受 `action` 字段和可选 `answer` 字符串。动作包括开始练习 `practice`、提示 `hint`、展示中间问题 `checkpoint`、核验中间量 `step`、核验答案 `answer`、解析 `solution` 与图形 `graph`。参考题不接受自动判分请求。正式对话评测可设置 `MATHTUTOR_DISABLE_BANK_LOOKUP=1` 关闭按原题检索。

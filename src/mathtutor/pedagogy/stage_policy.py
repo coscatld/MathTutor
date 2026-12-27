@@ -118,7 +118,8 @@ STAGE_POLICIES: dict[Stage, StagePolicy] = {
 # neutral expression budget is refined by the persisted TeachingPlan; it is
 # not a global learner level; hint count only gates the full solution.
 ADAPTIVE_POLICY = MIDDLE_POLICY.model_copy(update={
-    "policy_id": "mt-evidence-adaptive", "version": "3", "stage": "unspecified",
+    "policy_id": "mt-evidence-adaptive", "version": "4", "stage": "unspecified",
+    "min_hints_for_solution": 0,
     "grade_min": 0, "grade_max": 0, "allow_multi_method": True,
     "hint_escalation": (1, 2, 3, 4), "max_assistance_without_explicit_request": 3,
 })

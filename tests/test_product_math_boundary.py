@@ -79,10 +79,7 @@ def test_real_chat_starts_verified_practice_including_high_school_stage(tmp_path
     ("x=", "不能可靠地解析"), ("2+", "不能可靠地解析"), ("求三角形的面积", "已知条件"),
     ("x等于多少", "已知条件"), ("求x的值", "已知条件"), ("三角形的面积是多少", "已知条件"),
     ("把那道题算一下", "已知条件"),
-    ("猜猜x等于多少", "不会猜测"), ("解x+y=3", "超出当前可逐步核验"),
-    ("已知x>0，解x^2=9", "超出当前可逐步核验"),
-    ("求∫sin(x)dx", "超出当前可逐步核验"),
-    ("长方形长为5宽为3，求面积再减去2", "不能可靠地解析"),
+    ("猜猜x等于多少", "不会猜测"),
 ])
 def test_real_chat_does_not_guess_a_result_for_an_incomplete_or_unsupported_task(tmp_path, question, expected):
     with client_at(tmp_path / "boundary.db") as client, client.websocket_connect("/api/v2/math-tutor/ws") as ws:
@@ -169,14 +166,26 @@ def test_derivative_receipts_do_not_certify_a_larger_or_unsupported_request(text
     assert derivative_question_receipt(text) is None
 
 
-def test_unsupported_notebook_cannot_bypass_the_boundary_by_requesting_a_complete_solution(tmp_path):
+@pytest.mark.parametrize("question", ["解x+y=3", "已知x>0，解x^2=9", "求∫sin(x)dx", "长方形长为5宽为3，求面积再减去2"])
+def test_ungraded_discussion_allows_model_help_without_promoting_to_verified_solution(tmp_path, question):
+    import json
+    seen = []
+
+    class Teacher:
+        async def respond(self, text, **kwargs):
+            seen.append((text, json.loads(kwargs["problem_context"])["original_question"]))
+            return "数学讲解样例。"
     with client_at(tmp_path / "unsupported-notebook.db") as client, client.websocket_connect("/api/v2/math-tutor/ws") as ws:
-        get_product_state().controller.chat_responder = NoInventedAnswer()
-        send(ws, "send_message", "original", {"text": "求∫sin(x)dx"})
+        get_product_state().controller.chat_responder = Teacher()
+        send(ws, "send_message", "original", {"text": question})
         current = summary(client)
-        assert current["problem_context"]["display_text"] == "求∫sin(x)dx"
-        assert not next(action for action in current["allowed_actions"] if action["command"] == "request_solution")["enabled"]
+        assert current["problem_context"]["display_text"] == question
+        assert "request_solution" in current["allowed_next_inputs"]
         for command, payload in (("request_solution", {}), ("send_message", {"text": "请给出完整答案"})):
             frames = send(ws, command, command, payload)
             text = next(frame["payload"]["final_text"] for frame in frames if frame["event_type"] == "assistant_complete")
-            assert "尚无可核验的完整解答" in text
+            assert "数学讲解样例" in text
+        assert [original for _, original in seen] == [question] * 3
+        assert summary(client)["problem_context"]["solution_seen"]
+        with closing(sqlite3.connect(tmp_path / "unsupported-notebook.db")) as conn:
+            assert conn.execute("SELECT count(*) FROM learning_events").fetchone()[0] == 0

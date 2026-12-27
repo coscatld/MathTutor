@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 
 from mathtutor.application.math_verification import MathCheck, verify_math
 from mathtutor.application.problem_recovery import UNVERIFIED_NOTICE
+from mathtutor.application.verification_backend import VerificationBackendError
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +37,14 @@ _RELATION = re.compile(r"<=|>=|≤|≥|<|>")
 _IDENTITY_CUE = re.compile(r"展开|化简|因式分解|分解因式|公式|恒等|合并同类项|配方")
 _ROOT = re.compile(r"^\s*([A-Za-z])\s*=\s*([-+]?\d+(?:[./]\d+)?)\s*$")
 _ROOT_JOIN = re.compile(r"^\s*(?:或|或者|or|，|,|和|及)\s*$")
-_FUNCTION_VALUE = re.compile(r"[fghFGH]\s*\(")
+_FUNCTION_VALUE = re.compile(r"(?:[fghFGH]|[A-Za-z]\s*[′'’″]+)\s*\(")
+_TEX_PRIME = re.compile(r"\^\s*\{\s*(?:\\prime\s*)+\}|\^?\\prime(?![A-Za-z])")
+# Protect the entire derivative value before scanning bare arithmetic. A
+# punctuation mark or TeX command must not turn f′(3)=6 into the claim 3=6.
+_DERIVATIVE_SPAN = re.compile(
+    r"[A-Za-z]\s*(?:[′'’″]+|" + _TEX_PRIME.pattern + r")\s*(?:\\left\s*)?[（(]"
+    r"[^，,。；;\n$=]{1,100}?[)）]\s*(?:=|<=|>=|<|>|≤|≥)\s*[0-9A-Za-z+\-−*/^(){}（）.×÷·²³ \t]+"
+)
 _DERIVATION_CUE = re.compile(r"得到|得出|得(?=\s*$)|所以|因此|因而|故|解得|化为|可得|两边|移项|除以|同乘|等价|推出|代入|整理|⇒|\\Rightarrow|\\implies")
 _INDEPENDENT_CUE = re.compile(r"端点|分界|边界|定义域|分别|第一[支段]|第二[支段]|候选|令|设|已知")
 
@@ -57,6 +65,20 @@ class Certification:
     verified: int = 0
     unchecked: int = 0
     refuted: list[tuple[Statement, str]] = field(default_factory=list)
+    # Keep this server-side. In particular, do not publish the anchor/answer.
+    claims: list[dict] = field(default_factory=list)
+    skipped: int = 0
+
+    def record(self, statement: Statement, status: str, basis: str, *, depends_on=None, scope=""):
+        self.claims.append({"id": len(self.claims) + 1, "formula": statement.text, "status": status,
+                            "basis": basis, "depends_on": [depends_on] if depends_on else [],
+                            "scope": scope})
+        if status == "verified":
+            self.verified += 1
+        elif status == "refuted":
+            self.refuted.append((statement, basis))
+        else:
+            self.unchecked += 1
 
     @property
     def checked_any(self) -> bool:
@@ -67,10 +89,16 @@ class Certification:
 
 
 def _normalize(span: str) -> str:
-    text = span
+    # Match the whole TeX control word. Replacing \le first corrupts \leq.
+    text = re.sub(
+        r"\\([lg]e(?:q(?:slant)?)?)(?![A-Za-z])",
+        lambda match: "<=" if match[1].startswith("l") else ">=",
+        span,
+    )
+    text = _TEX_PRIME.sub(lambda match: "′" * match[0].count(r"\prime"), text)
     for old, new in {"\\left": "", "\\right": "", "\\cdot": "*", "\\times": "*", "\\div": "/", "×": "*", "·": "*",
-                     "÷": "/", "−": "-", "（": "(", "）": ")", "²": "^2", "³": "^3", "\\le": "<=", "\\ge": ">=",
-                     "\\leq": "<=", "\\geq": ">=", "≤": "<=", "≥": ">=", "\\,": "", "\\!": "", "\\;": ""}.items():
+                     "÷": "/", "−": "-", "（": "(", "）": ")", "²": "^2", "³": "^3",
+                     "≤": "<=", "≥": ">=", "\\,": "", "\\!": "", "\\;": ""}.items():
         text = text.replace(old, new)
     text = re.sub(r"\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}", r"((\1)/(\2))", text)
     text = re.sub(r"\^\{([^{}]*)\}", r"^(\1)", text)
@@ -80,7 +108,7 @@ def _normalize(span: str) -> str:
     return " ".join(text.split()).strip(" .。")
 
 
-def extract_statements(text: str) -> list[Statement]:
+def extract_statements(text: str, *, limit: int | None = MAX_CLAIMS) -> list[Statement]:
     """Formulas with a relation, in reading order, split at arrows and commas.
 
     Text in 「」 quotes the student and is not the tutor's claim.
@@ -90,6 +118,11 @@ def extract_statements(text: str) -> list[Statement]:
     for match in _LATEX_SPAN.finditer(text):
         spans.append((match.start(), match.end(), next(g for g in match.groups() if g is not None)))
     covered = [(a, b) for a, b, _ in spans]
+    for match in _DERIVATIVE_SPAN.finditer(text):
+        if any(a <= match.start() < b for a, b in covered):
+            continue
+        spans.append((match.start(), match.end(), match[0].strip()))
+        covered.append(match.span())
     for match in _PLAIN_SPAN.finditer(text):
         if any(a <= match.start() < b for a, b in covered):
             continue
@@ -113,7 +146,7 @@ def extract_statements(text: str) -> list[Statement]:
                 continue
             statements.append(Statement(normalized, part.strip(), end, cue and index == 0, identity_cue and index == 0,
                 bool(_DERIVATION_CUE.search(prefix)) or index > 0, bool(_INDEPENDENT_CUE.search(prefix))))
-    return statements[:MAX_CLAIMS]
+    return statements[:limit]
 
 
 def _merge_root_lists(spans, text):
@@ -162,8 +195,12 @@ def _has_variable(text: str) -> bool:
     return bool(re.search(r"[A-Za-z]", text))
 
 
-async def _identity(backend, left: str, right: str) -> MathCheck:
-    return await verify_math(backend, left, right)
+async def _check(backend, left: str, right: str) -> MathCheck:
+    try:
+        return await verify_math(backend, left, right)
+    except (VerificationBackendError, TimeoutError):
+        # A failed service is not mathematical counterevidence.
+        return MathCheck("unchecked", reason="verification_unavailable")
 
 
 async def certify(text: str, backend, *, anchor: tuple[str, str] | None = None) -> Certification:
@@ -172,43 +209,51 @@ async def certify(text: str, backend, *, anchor: tuple[str, str] | None = None) 
     chain_anchor = anchor[1] if anchor and anchor[0] in _DERIVATION_TYPES else None
     variables = set(re.findall(r"[A-Za-z]", chain_anchor or ""))
     contextual_math = anchor is None and bool(re.search(r"函数|零点|定义域|分段|参数|[fghFGH]\s*(?:\\!?\s*)?\(", text))
-    statements = extract_statements(text)
+    statements = extract_statements(text, limit=None)
+    premise = None
     # Without a bound exercise, constraints can qualify later equations:
     # e.g. a>0 followed by a²=9 and a=3. The one-equation verifier cannot
     # represent the intersection of all such assumptions. It must not use
     # a domain constraint as an equation whose whole solution set is retained.
     contextual_math |= anchor is None and any(_RELATION.search(s.text) for s in statements)
-    for statement in statements:
+    for index, statement in enumerate(statements):
+        if len(result.claims) >= MAX_CLAIMS:
+            result.skipped += len(statements) - index
+            break
         source = statement.text
         if _FUNCTION_VALUE.search(source):
             # A function value is not implicit multiplication by its argument.
-            result.unchecked += 1
+            result.record(statement, "unchecked", "function_value")
             continue
         relation = _RELATION.search(source)
         root_list = "或" in source
         if not relation and not root_list and source.count("=") >= 2:
             parts = [p.strip() for p in source.split("=")]
             if any(not p for p in parts):
-                result.unchecked += 1
+                result.record(statement, "unchecked", "incomplete_chain")
+                continue
+            if len(parts) - 1 > MAX_CLAIMS - len(result.claims):
+                result.skipped += len(parts) - 1
                 continue
             # x = 7-3 = 4: an equation x = 4 plus arithmetic 7-3 = 4.
             tail = parts[1:]
             for left, right in zip(tail, tail[1:]):
-                await _record(result, statement, await _identity(backend, left, right), "这两边并不相等")
+                _record(result, statement, await _check(backend, left, right), "这两边并不相等",
+                        basis="identity", scope=f"{left}={right}")
             source = f"{parts[0]}={parts[-1]}"
         if not relation and not root_list:
             left, right = (p.strip() for p in source.split("=", 1))
             if not _has_variable(source):
-                await _record(result, statement, await _identity(backend, left, right), "计算结果不对")
+                _record(result, statement, await _check(backend, left, right), "计算结果不对", basis="arithmetic")
                 continue
-            identity = await _identity(backend, left, right)
-            if identity.status == "verified":
-                result.verified += 1
+            identity = await _check(backend, left, right)
+            if identity.status == "verified" or identity.reason == "verification_unavailable":
+                _record(result, statement, identity, "两边不是恒等的", basis="identity")
                 continue
             same_variables = set(re.findall(r"[A-Za-z]", left)) == set(re.findall(r"[A-Za-z]", right))
             if statement.identity_cue and _has_variable(left) and _has_variable(right) and same_variables:
                 # "Expand / simplify / factor" claims equality for every value.
-                await _record(result, statement, identity, "两边不是恒等的")
+                _record(result, statement, identity, "两边不是恒等的", basis="identity")
                 continue
         # A derivation step: same solution set as the anchor.
         own = set(re.findall(r"[A-Za-z]", source))
@@ -219,34 +264,34 @@ async def certify(text: str, backend, *, anchor: tuple[str, str] | None = None) 
             # candidates and conclusions. There is no reliable single
             # equation anchor for them; only identities/arithmetic above
             # are machine-checkable without a bound exercise.
-            result.unchecked += 1
+            result.record(statement, "unchecked", "context_dependent")
             continue
         if chain_anchor is None or statement.new_example or statement.independent_cue or (variables and not own <= variables):
             chain_anchor, variables = source, own  # a premise starts a new chain
-            result.unchecked += 1
+            result.record(statement, "unchecked", "premise")
+            premise = len(result.claims)
             continue
         if anchor is None and not statement.derivation_cue:
             # Distinct endpoint values and branch conditions are not an
             # assertion of equivalence between their solution sets.
             chain_anchor, variables = source, own
-            result.unchecked += 1
+            result.record(statement, "unchecked", "premise")
+            premise = len(result.claims)
             continue
-        check = await verify_math(backend, chain_anchor, source)
+        check = await _check(backend, chain_anchor, source)
         reason = "漏掉了解" if "missing_root" in check.signals else "和前面的方程（不等式）不等价"
-        await _record(result, statement, check, reason)
+        _record(result, statement, check, reason, basis="equivalence", depends_on=premise, scope=chain_anchor)
+    result.unchecked += result.skipped
     if result.refuted:
         logger.info("math_claims refuted=%d verified=%d unchecked=%d",
                     len(result.refuted), result.verified, result.unchecked)
     return result
 
 
-async def _record(result: Certification, statement: Statement, check: MathCheck, reason: str) -> None:
-    if check.status == "verified":
-        result.verified += 1
-    elif check.status == "refuted":
-        result.refuted.append((statement, reason))
-    else:
-        result.unchecked += 1
+def _record(result: Certification, statement: Statement, check: MathCheck, reason: str, *,
+            basis: str, depends_on=None, scope="") -> None:
+    note = reason if check.status == "refuted" else check.reason or basis
+    result.record(statement, check.status, note, depends_on=depends_on, scope=scope)
 
 
 VERIFIED_NOTICE = "> 本段讲解中的 {n} 处算式已由本地验证器逐一核对；文字说明未经核验。"

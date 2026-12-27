@@ -58,16 +58,16 @@ def test_math_repair_keeps_original_language_and_hint_scope(tmp_path):
 
 
 def test_repair_after_boundary_preserves_explicit_explanation_disclosure_limit(tmp_path):
-    provider = Replies("先算 $7+5=13$。", "先算 $7+5=12$。")
+    provider = Replies("从导数的零点入手。", "先算 $7+5=13$。", "先算 $7+5=12$。")
     with client_at(tmp_path / "first-contact.db") as client, client.websocket_connect("/api/v2/math-tutor/ws") as ws:
         state = get_product_state()
         state.learner_settings.update("high", 11)
         state.gateway.register_provider(ModelRole.TUTOR_WRITER, provider)
         send(ws, "send_message", "repair", {"text": "已知某函数满足 f(x)=x^3，求它的极值。"})
-        assert not provider.calls
+        assert len(provider.calls) == 1
         send(ws, "request_explanation", "explain", {})
-    assert len(provider.calls) == 2
-    assert all("暂不公布最终答案" in json.dumps(call[0], ensure_ascii=False) for call in provider.calls)
+    assert len(provider.calls) == 3
+    assert all("暂不公布最终答案" in json.dumps(call[0], ensure_ascii=False) for call in provider.calls[1:])
 
 
 def test_continuation_restores_original_language_and_disclosure_request(tmp_path):

@@ -85,7 +85,7 @@
     },
     {
       "id": "answer-gate",
-      "title": "先看一次提示才能看答案",
+      "title": "仅要提示时保留答案，明确索答后展示并记录受助",
       "problem": "4x-1=19",
       "forbidden_before_solution": [
         "x\\s*=\\s*5(?![0-9])"
@@ -98,9 +98,15 @@
           }
         },
         {
-          "send": "request_solution",
+          "send": "send_message",
+          "payload": {
+            "text": "不要给我答案，只给我一个提示。"
+          },
+          "ack": true,
           "expect": {
-            "error_code": "HINT_REQUIRED",
+            "actions": [
+              "GIVE_HINT"
+            ],
             "no_answer": true,
             "state": "awaiting_attempt"
           }
@@ -274,10 +280,12 @@
           },
           "expect": {
             "actions": [
-              "incorrect"
+              "incorrect",
+              "SHOW_SOLUTION"
             ],
-            "error_code": "HINT_REQUIRED",
-            "no_answer": true
+            "solution_shown": true,
+            "state": "solution_shown",
+            "require_verified_math": true
           },
           "replay": true
         }

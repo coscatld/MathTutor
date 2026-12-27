@@ -8,6 +8,7 @@ import { BookCheck, BookOpen, ChevronRight, Loader2, MessageCircle, Play, Refres
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import HighSchoolBank from "./HighSchoolBank";
 import MarkdownRenderer from "@/components/common/MarkdownRenderer";
 import { makeSessionId, wrapLatexForDisplay } from "../../lib/protocol";
 import type { BankPointDetail, LearnerSettings, LearnerStage, QuestionBank } from "../../lib/question-bank-types";
@@ -163,6 +164,7 @@ export default function QuestionBankPanel({
   const [error, setError] = useState("");
   const [savingStage, setSavingStage] = useState(false);
   const [stageError, setStageError] = useState("");
+  const [special, setSpecial] = useState(false);
   const [query, setQuery] = useState("");
   const [grade, setGrade] = useState<number | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -211,7 +213,7 @@ export default function QuestionBankPanel({
     if (navigate) navigate(href); else router.push(href);
   };
   const clearDetail = () => { detailRequest.current++; setSelected(null); setDetail(null); setDetailError(""); setDetailLoading(false); };
-  const changeView = (stage: LearnerStage) => { if (stage === view) return; bankRequest.current++; setBank(null); setView(stage); setGrade(null); clearDetail(); setQuery(""); };
+  const changeView = (stage: LearnerStage) => { if (stage === view) return; bankRequest.current++; setBank(null); setView(stage); setGrade(null); setSpecial(false); clearDetail(); setQuery(""); };
   const changeGrade = (next: number | null) => { setGrade(next); clearDetail(); };
 
   const stages = stageOptions(learner);
@@ -231,6 +233,11 @@ export default function QuestionBankPanel({
     {learner && !learner.stage && !view ? <StageFirstRun stages={stages} saving={savingStage} error={stageError} onPick={stage => void pickStage(stage)} /> : null}
     {loading && !bank && !error ? <p role="status" className={productClass("flex items-center gap-2 py-10 text-sm text-[var(--muted-foreground)]")}><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />{t("正在加载题库…")}</p> : null}
     {bank && view ? <>
+      {view === "high" && <div role="group" aria-label={t("题库视图")} className="flex flex-wrap gap-2">
+        <button type="button" aria-pressed={!special} className={productClass(`mt-btn ${special ? "" : "mt-btn-primary"}`)} onClick={() => setSpecial(false)}>{t("教材目录")}</button>
+        <button type="button" aria-pressed={special} className={productClass(`mt-btn ${special ? "mt-btn-primary" : ""}`)} onClick={() => setSpecial(true)}>{t("专题练习")}</button>
+      </div>}
+      {view === "high" && special ? <HighSchoolBank terms={bank.terms} navigate={navigate ?? (href => router.push(href))} /> : <>
       {bank.source_note ? <p className="-mt-2 text-xs text-[var(--muted-foreground)]">{bank.source_note}</p> : null}
       <div className={productClass("mt-tool-message flex flex-wrap items-start gap-3")}><BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary-text)]" aria-hidden="true" /><p className={productClass("min-w-0 flex-1 text-xs leading-6 text-[var(--muted-foreground)]")}><strong className="font-semibold text-[var(--foreground)]">{t("两种练习方式")}</strong>{t("：可核验练习支持本地步骤核验；课程参考题提供答案与解题说明，作答过程不自动核验。参考答案默认收好，想核对时再展开。")}</p></div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] lg:items-start">
@@ -248,6 +255,7 @@ export default function QuestionBankPanel({
             : <p className={productClass("mt-card mt-paper border-dashed p-5 text-sm leading-6 text-[var(--muted-foreground)]")}>{t("选择一个知识点，查看课程参考题、可核验练习与演示。")}</p>}
         </aside>
       </div>
+      </>}
     </> : null}
   </div>;
 }
