@@ -6,9 +6,14 @@ MathTutor 是一款桌面数学学习软件。写下自己的一步推导，看�
 
 ## MathTutor Bench V3 · 中文数学评测集
 
-**[在 Hugging Face 浏览 4,608 题](https://huggingface.co/datasets/coscatld/mathtutor)** · [题库设计与质量检查](docs/eval/V3_BANK.md) · [生成器与复现实验](benchmarks/v3/) · [DeepTutor 评测范围](docs/eval/V3_DEEPTUTOR.md)
+**[在 Hugging Face 浏览 4,608 题](https://huggingface.co/datasets/coscatld/mathtutor)** · [题库设计与质量检查](docs/eval/V3_BANK.md) · [生成器与复现实验](benchmarks/v3/) · [同底模对照与失败分析](docs/eval/V3.md) · [DeepTutor 评测范围](docs/eval/V3_DEEPTUTOR.md)
 
 高中数学、微积分、线性代数与统计学各 1,152 题。48 个原创题族各生成 96 道四选一变式，附推导与精确数值答案。两套计算程序逐题复核。开发集包含 36 个题族，测试集完整留出另外 12 个题族，共 1,152 题。难度按结构划分，尚未用真实学生数据校准。
+
+- **精确计算**　支持有界多项式与有理函数、矩阵运算、复数、部分概率统计问题和凸多边形分割。题意不完整或无法唯一核验时放弃本地判定。模型建议不直接计入掌握度。
+- **教学评测**　在不同会话中提交正确和错误推导，单独统计正解误报、错行命中与提示后的纠错。比较原生 Qwen3-4B、DeepTutor Chat 和 MathTutor 时，同时记录限选偏差、输出格式和截断情况。
+
+![四个学科的单选结果与同底模短推理对照](docs/eval/v3/comparison.png)
 
 ## 高中数学工作台 · V2 开发版
 

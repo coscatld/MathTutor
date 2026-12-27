@@ -1,0 +1,75 @@
+{
+  "arms": {
+    "qwen": {
+      "n": 96,
+      "correct": 53,
+      "invalid": 9,
+      "model_calls": 96,
+      "accuracy": 0.552083,
+      "capped": 2,
+      "distribution": {
+        "A": 31,
+        "C": 15,
+        "D": 17,
+        "B": 24,
+        "invalid": 9
+      }
+    },
+    "deep": {
+      "n": 96,
+      "correct": 16,
+      "invalid": 60,
+      "model_calls": 96,
+      "accuracy": 0.166667,
+      "capped": 8,
+      "distribution": {
+        "invalid": 60,
+        "C": 6,
+        "B": 7,
+        "D": 5,
+        "A": 18
+      }
+    },
+    "v3": {
+      "n": 96,
+      "correct": 58,
+      "invalid": 8,
+      "model_calls": 56,
+      "accuracy": 0.604167,
+      "capped": 2,
+      "distribution": {
+        "A": 30,
+        "C": 16,
+        "D": 17,
+        "B": 25,
+        "invalid": 8
+      }
+    }
+  },
+  "reference": "qwen",
+  "v3_minus_reference": {
+    "groups": 12,
+    "n": 96,
+    "delta_pp": 5.21,
+    "ci95_pp": [
+      1.04,
+      10.42
+    ],
+    "wins": 5,
+    "losses": 0
+  },
+  "manifest": {
+    "model": "Qwen3-4B",
+    "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+    "thinking": false,
+    "max_tokens": 192,
+    "sampling": "greedy",
+    "messages": "687317bef5640b5db133a38d5f560f83db9a064251185b8810d7868247c855e0",
+    "prompts": "9c8572e7bb1060def02fc04375890706c67bef3828d02414d001baa0219979d4",
+    "data": "f5c450c9b8e2607db3ebd001c3c20cdc34b65ae07aa4ef833b6aba1d0c48c8ec",
+    "code": {
+      "benchmarks/v3/reason.py": "365ae85c7eb56564f0b0cb98eb27aa91cccf35978af81127b557ab03bb0d7185",
+      "benchmarks/v3/deep_batch.py": "6bc042053aabbc25b741098198b789d7f986595ef332c0299b83a1641563f37d"
+    }
+  }
+}

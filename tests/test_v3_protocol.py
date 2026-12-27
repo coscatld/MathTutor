@@ -55,3 +55,12 @@ def test_short_reasoning_format_and_prefix():
     assert not letter("答案：A\n但是")
     assert prefix([[1,2,3,4],[1,2,7,4]]) == 2
     assert prefix([[1,2],[1,2,3]]) == 1
+
+
+def test_only_relax_the_missing_line_break():
+    from benchmarks.v3.format_audit import final_choice
+    assert final_choice("计算结果为 3。答案：B") == "B"
+    assert final_choice("计算结果为 3。\n答案：B") == "B"
+    assert not final_choice("答案：A，或许答案：B")
+    assert not final_choice("尝试 A 或 B")
+    assert not final_choice("答案：A/B")

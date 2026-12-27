@@ -1,0 +1,192 @@
+{
+  "bank-qwen": {
+    "model": "Qwen3-4B",
+    "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+    "tasks": "60586f498e4f04f24cda309a31f63caf5271ebd167b1dff7ac1f32f92690c2b1",
+    "system": "qwen",
+    "budget": 1,
+    "code": {
+      "benchmarks/v3/run.py": "2474fd8d6704118d012ef7dd148a63d51db674b485fd72836e3b57a344d3ea92",
+      "benchmarks/v3/serve.py": "9dec0f8eb1d4067b1db67583bfa66e755a72d5f0f829352ec8a05ba72e496ead",
+      "benchmarks/v3/deeptutor_adapter.py": "4182877b199feda01aa26e45d590f360a98a0b43415d5702a4e9f880620ad625",
+      "benchmarks/highschool/compare.py": "dbf0aff52442ecfcaabb18b726e1862becac46249a41233b36a582db764212ff",
+      "benchmarks/highschool/v2_external.py": "438d83ca12bc1b548a561bf16b9418cc95a2f71fff8d5744dee746e9d03197a8"
+    }
+  },
+  "bank-replay": {
+    "product": "42b8248c8c04144ab682f862eb971537af585245081a26354b677a1eb84d4109",
+    "code": "c1924637405c71a85100f39030da4f2cce83f153e2da6517419a2ff5791b91aa",
+    "source": "60586f498e4f04f24cda309a31f63caf5271ebd167b1dff7ac1f32f92690c2b1",
+    "system": "v3",
+    "reuse": "matching user messages only"
+  },
+  "bank-solver": {
+    "model": "Qwen3-4B",
+    "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+    "tasks": "60586f498e4f04f24cda309a31f63caf5271ebd167b1dff7ac1f32f92690c2b1",
+    "system": "solver",
+    "budget": 1,
+    "code": {
+      "benchmarks/v3/run.py": "2474fd8d6704118d012ef7dd148a63d51db674b485fd72836e3b57a344d3ea92",
+      "benchmarks/v3/serve.py": "9dec0f8eb1d4067b1db67583bfa66e755a72d5f0f829352ec8a05ba72e496ead",
+      "benchmarks/v3/deeptutor_adapter.py": "4182877b199feda01aa26e45d590f360a98a0b43415d5702a4e9f880620ad625",
+      "benchmarks/highschool/compare.py": "dbf0aff52442ecfcaabb18b726e1862becac46249a41233b36a582db764212ff",
+      "benchmarks/highschool/v2_external.py": "438d83ca12bc1b548a561bf16b9418cc95a2f71fff8d5744dee746e9d03197a8"
+    },
+    "product": "42b8248c8c04144ab682f862eb971537af585245081a26354b677a1eb84d4109"
+  },
+  "controls-v3": {
+    "model": "Qwen3-4B",
+    "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+    "tasks": "dffe492cea0d458afe91c6e71e8ae9581040530bab17d0797b864cf0b1be3fdf",
+    "system": "v3",
+    "budget": 1,
+    "code": {
+      "benchmarks/v3/run.py": "2474fd8d6704118d012ef7dd148a63d51db674b485fd72836e3b57a344d3ea92",
+      "benchmarks/v3/serve.py": "9dec0f8eb1d4067b1db67583bfa66e755a72d5f0f829352ec8a05ba72e496ead",
+      "benchmarks/v3/deeptutor_adapter.py": "4182877b199feda01aa26e45d590f360a98a0b43415d5702a4e9f880620ad625",
+      "benchmarks/highschool/compare.py": "dbf0aff52442ecfcaabb18b726e1862becac46249a41233b36a582db764212ff",
+      "benchmarks/highschool/v2_external.py": "438d83ca12bc1b548a561bf16b9418cc95a2f71fff8d5744dee746e9d03197a8"
+    },
+    "product": "42b8248c8c04144ab682f862eb971537af585245081a26354b677a1eb84d4109"
+  },
+  "correction-v2": {
+    "product": "eb7bb1004d87b3d7f7071ee5e78760927bd090756eaa731ee9b51d726a1aa5d8",
+    "cases": "f1317713d1506aaefde03d4cac8d95d242b39401b34ba219914fb5d6881bd6bb",
+    "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+    "code": {
+      "benchmarks/v3/dialogues.py": "583e26695d66676f4cec7c0efd87cf4cef146c16e1827df58a27ff22b1074762",
+      "benchmarks/v3/serve.py": "9dec0f8eb1d4067b1db67583bfa66e755a72d5f0f829352ec8a05ba72e496ead",
+      "benchmarks/highschool/compare.py": "dbf0aff52442ecfcaabb18b726e1862becac46249a41233b36a582db764212ff"
+    },
+    "task": "correction",
+    "model": "Qwen3-4B",
+    "timeout": 100,
+    "max_tokens": 128,
+    "simulate": false,
+    "student_numeric": true,
+    "base_url": "http://127.0.0.1:18767/v1"
+  },
+  "correction-v3": {
+    "product": "42b8248c8c04144ab682f862eb971537af585245081a26354b677a1eb84d4109",
+    "cases": "f1317713d1506aaefde03d4cac8d95d242b39401b34ba219914fb5d6881bd6bb",
+    "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+    "code": {
+      "benchmarks/v3/dialogues.py": "583e26695d66676f4cec7c0efd87cf4cef146c16e1827df58a27ff22b1074762",
+      "benchmarks/v3/serve.py": "9dec0f8eb1d4067b1db67583bfa66e755a72d5f0f829352ec8a05ba72e496ead",
+      "benchmarks/highschool/compare.py": "dbf0aff52442ecfcaabb18b726e1862becac46249a41233b36a582db764212ff"
+    },
+    "task": "correction",
+    "model": "Qwen3-4B",
+    "timeout": 100,
+    "max_tokens": 128,
+    "simulate": false,
+    "student_numeric": true,
+    "base_url": "http://127.0.0.1:18767/v1"
+  },
+  "external-qwen": {
+    "model": "Qwen3-4B",
+    "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+    "tasks": "dadf22ff1bb0e3a52e4319a15bd7d618e0f44b7066e755d7d055ff60aa884c1a",
+    "system": "qwen",
+    "budget": 1,
+    "code": {
+      "benchmarks/v3/run.py": "2474fd8d6704118d012ef7dd148a63d51db674b485fd72836e3b57a344d3ea92",
+      "benchmarks/v3/serve.py": "9dec0f8eb1d4067b1db67583bfa66e755a72d5f0f829352ec8a05ba72e496ead",
+      "benchmarks/v3/deeptutor_adapter.py": "4182877b199feda01aa26e45d590f360a98a0b43415d5702a4e9f880620ad625",
+      "benchmarks/highschool/compare.py": "dbf0aff52442ecfcaabb18b726e1862becac46249a41233b36a582db764212ff",
+      "benchmarks/highschool/v2_external.py": "438d83ca12bc1b548a561bf16b9418cc95a2f71fff8d5744dee746e9d03197a8"
+    }
+  },
+  "external-replay": {
+    "product": "42b8248c8c04144ab682f862eb971537af585245081a26354b677a1eb84d4109",
+    "code": "c1924637405c71a85100f39030da4f2cce83f153e2da6517419a2ff5791b91aa",
+    "source": "dadf22ff1bb0e3a52e4319a15bd7d618e0f44b7066e755d7d055ff60aa884c1a",
+    "system": "v3",
+    "reuse": "matching user messages only"
+  },
+  "external-v2": {
+    "model": "Qwen3-4B",
+    "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+    "tasks": "dadf22ff1bb0e3a52e4319a15bd7d618e0f44b7066e755d7d055ff60aa884c1a",
+    "system": "v2",
+    "budget": 1,
+    "code": {
+      "benchmarks/v3/run.py": "2474fd8d6704118d012ef7dd148a63d51db674b485fd72836e3b57a344d3ea92",
+      "benchmarks/v3/serve.py": "9dec0f8eb1d4067b1db67583bfa66e755a72d5f0f829352ec8a05ba72e496ead",
+      "benchmarks/v3/deeptutor_adapter.py": "4182877b199feda01aa26e45d590f360a98a0b43415d5702a4e9f880620ad625",
+      "benchmarks/highschool/compare.py": "dbf0aff52442ecfcaabb18b726e1862becac46249a41233b36a582db764212ff",
+      "benchmarks/highschool/v2_external.py": "438d83ca12bc1b548a561bf16b9418cc95a2f71fff8d5744dee746e9d03197a8"
+    },
+    "product": "eb7bb1004d87b3d7f7071ee5e78760927bd090756eaa731ee9b51d726a1aa5d8"
+  },
+  "followup-development": {
+    "source": "5b18b24fbbed8618767495f52a7adbade94b4abb5739be38e845a7bf0eddbde1",
+    "inputs": "f1317713d1506aaefde03d4cac8d95d242b39401b34ba219914fb5d6881bd6bb",
+    "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+    "script": "44fcc2484a5725914c3928eba6c75688210e6468c818d90c2fa8c7bb2c802ae5",
+    "task": "correction",
+    "model": "Qwen3-4B",
+    "timeout": 100,
+    "max_tokens": 128,
+    "simulate": false,
+    "student_numeric": true,
+    "base_url": "http://127.0.0.1:18767/v1"
+  },
+  "followup-fresh": {
+    "source": "5b18b24fbbed8618767495f52a7adbade94b4abb5739be38e845a7bf0eddbde1",
+    "inputs": "e47c4b5e1c7daeadd0fd24ca1fc5237a9e4740c2881917d955456a73dd278ea8",
+    "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+    "script": "44fcc2484a5725914c3928eba6c75688210e6468c818d90c2fa8c7bb2c802ae5",
+    "task": "correction",
+    "model": "Qwen3-4B",
+    "timeout": 100,
+    "max_tokens": 128,
+    "simulate": false,
+    "student_numeric": true,
+    "base_url": "http://127.0.0.1:18767/v1"
+  },
+  "paired-deep": {
+    "model": "Qwen3-4B",
+    "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+    "tasks": "f5c450c9b8e2607db3ebd001c3c20cdc34b65ae07aa4ef833b6aba1d0c48c8ec",
+    "system": "deep",
+    "budget": 1,
+    "code": {
+      "benchmarks/v3/run.py": "2474fd8d6704118d012ef7dd148a63d51db674b485fd72836e3b57a344d3ea92",
+      "benchmarks/v3/serve.py": "9dec0f8eb1d4067b1db67583bfa66e755a72d5f0f829352ec8a05ba72e496ead",
+      "benchmarks/v3/deeptutor_adapter.py": "4182877b199feda01aa26e45d590f360a98a0b43415d5702a4e9f880620ad625",
+      "benchmarks/highschool/compare.py": "dbf0aff52442ecfcaabb18b726e1862becac46249a41233b36a582db764212ff",
+      "benchmarks/highschool/v2_external.py": "438d83ca12bc1b548a561bf16b9418cc95a2f71fff8d5744dee746e9d03197a8"
+    }
+  },
+  "reason": {
+    "model": "Qwen3-4B",
+    "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+    "thinking": false,
+    "max_tokens": 192,
+    "sampling": "greedy",
+    "messages": "687317bef5640b5db133a38d5f560f83db9a064251185b8810d7868247c855e0",
+    "prompts": "9c8572e7bb1060def02fc04375890706c67bef3828d02414d001baa0219979d4",
+    "data": "f5c450c9b8e2607db3ebd001c3c20cdc34b65ae07aa4ef833b6aba1d0c48c8ec",
+    "code": {
+      "benchmarks/v3/reason.py": "365ae85c7eb56564f0b0cb98eb27aa91cccf35978af81127b557ab03bb0d7185",
+      "benchmarks/v3/deep_batch.py": "6bc042053aabbc25b741098198b789d7f986595ef332c0299b83a1641563f37d"
+    }
+  },
+  "steps-v3": {
+    "model": "Qwen3-4B",
+    "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+    "tasks": "9992fa993456e9c0fec6ff04c79ac77c973629438f80b77e4407cc830932245c",
+    "system": "v3",
+    "budget": 1,
+    "code": {
+      "benchmarks/v3/run.py": "2474fd8d6704118d012ef7dd148a63d51db674b485fd72836e3b57a344d3ea92",
+      "benchmarks/v3/serve.py": "9dec0f8eb1d4067b1db67583bfa66e755a72d5f0f829352ec8a05ba72e496ead",
+      "benchmarks/v3/deeptutor_adapter.py": "4182877b199feda01aa26e45d590f360a98a0b43415d5702a4e9f880620ad625",
+      "benchmarks/highschool/compare.py": "dbf0aff52442ecfcaabb18b726e1862becac46249a41233b36a582db764212ff",
+      "benchmarks/highschool/v2_external.py": "438d83ca12bc1b548a561bf16b9418cc95a2f71fff8d5744dee746e9d03197a8"
+    },
+    "product": "42b8248c8c04144ab682f862eb971537af585245081a26354b677a1eb84d4109"
+  }
+}
