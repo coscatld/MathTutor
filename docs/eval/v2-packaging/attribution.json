@@ -1,0 +1,229 @@
+{
+  "audit": {
+    "P0": {
+      "*.a": {
+        "bytes": 92456,
+        "files": 4
+      },
+      "*.dylib": {
+        "bytes": 40667584,
+        "files": 8
+      },
+      "*.map": {
+        "bytes": 1060,
+        "files": 20
+      },
+      "*.node": {
+        "bytes": 296752,
+        "files": 1
+      },
+      "*.pyc": {
+        "bytes": 0,
+        "files": 0
+      },
+      "*.pyo": {
+        "bytes": 0,
+        "files": 0
+      },
+      "*.so": {
+        "bytes": 38709232,
+        "files": 45
+      },
+      "*.wasm": {
+        "bytes": 9150351,
+        "files": 1
+      },
+      "*.woff*": {
+        "bytes": 562908,
+        "files": 40
+      },
+      "*LICENSE*": {
+        "bytes": 408069,
+        "files": 122
+      },
+      "*NOTICE*": {
+        "bytes": 23316,
+        "files": 3
+      }
+    },
+    "P1": {
+      "*.a": {
+        "bytes": 92456,
+        "files": 4
+      },
+      "*.dylib": {
+        "bytes": 40667584,
+        "files": 8
+      },
+      "*.map": {
+        "bytes": 0,
+        "files": 0
+      },
+      "*.node": {
+        "bytes": 296752,
+        "files": 1
+      },
+      "*.pyc": {
+        "bytes": 0,
+        "files": 0
+      },
+      "*.pyo": {
+        "bytes": 0,
+        "files": 0
+      },
+      "*.so": {
+        "bytes": 38709232,
+        "files": 45
+      },
+      "*.wasm": {
+        "bytes": 9150351,
+        "files": 1
+      },
+      "*.woff*": {
+        "bytes": 562908,
+        "files": 40
+      },
+      "*LICENSE*": {
+        "bytes": 408069,
+        "files": 122
+      },
+      "*NOTICE*": {
+        "bytes": 23316,
+        "files": 3
+      }
+    },
+    "P1R": {
+      "*.a": {
+        "bytes": 92456,
+        "files": 4
+      },
+      "*.dylib": {
+        "bytes": 40667584,
+        "files": 8
+      },
+      "*.map": {
+        "bytes": 0,
+        "files": 0
+      },
+      "*.node": {
+        "bytes": 296752,
+        "files": 1
+      },
+      "*.pyc": {
+        "bytes": 0,
+        "files": 0
+      },
+      "*.pyo": {
+        "bytes": 0,
+        "files": 0
+      },
+      "*.so": {
+        "bytes": 38709232,
+        "files": 45
+      },
+      "*.wasm": {
+        "bytes": 0,
+        "files": 0
+      },
+      "*.woff*": {
+        "bytes": 562908,
+        "files": 40
+      },
+      "*LICENSE*": {
+        "bytes": 346614,
+        "files": 103
+      },
+      "*NOTICE*": {
+        "bytes": 23316,
+        "files": 3
+      }
+    },
+    "P2": {
+      "*.a": {
+        "bytes": 92456,
+        "files": 4
+      },
+      "*.dylib": {
+        "bytes": 40667584,
+        "files": 8
+      },
+      "*.map": {
+        "bytes": 0,
+        "files": 0
+      },
+      "*.node": {
+        "bytes": 296752,
+        "files": 1
+      },
+      "*.pyc": {
+        "bytes": 0,
+        "files": 0
+      },
+      "*.pyo": {
+        "bytes": 0,
+        "files": 0
+      },
+      "*.so": {
+        "bytes": 38709232,
+        "files": 45
+      },
+      "*.wasm": {
+        "bytes": 0,
+        "files": 0
+      },
+      "*.woff*": {
+        "bytes": 562908,
+        "files": 40
+      },
+      "*LICENSE*": {
+        "bytes": 346614,
+        "files": 103
+      },
+      "*NOTICE*": {
+        "bytes": 25669,
+        "files": 3
+      }
+    }
+  },
+  "client_chunks": {
+    "0898xe_bstarw.js": {
+      "bytes": 106272,
+      "markers": [
+        "OrthographicCamera"
+      ],
+      "sha256": "eea19777057fb3e795c8fcb790f7cce0b1657b6cf7fb629a49f9ea86bf4cb58f"
+    },
+    "0bzz67b9-p_s0.js": {
+      "bytes": 34237,
+      "markers": [
+        "OrthographicCamera"
+      ],
+      "sha256": "72db51e7566e695f977ca9f1a8dc47943a291c60833b51acba7c39ad721aebb4"
+    },
+    "1q-jv47rg5czr.js": {
+      "bytes": 1810,
+      "markers": [
+        "MathfieldElement"
+      ],
+      "sha256": "b051b80f93fdcc93a658e213c34baea92fd1fc3feb4ed6e4c695ffde8434fa56"
+    },
+    "1rt3oqekgf3ky.js": {
+      "bytes": 817497,
+      "markers": [
+        "MathfieldElement"
+      ],
+      "sha256": "6dc6087619f3239168b4eade458fd024b8209db288077ef3528b493c2ce2e79c"
+    },
+    "2fly4cg9oury_.js": {
+      "bytes": 47243,
+      "markers": [
+        "OrthographicCamera"
+      ],
+      "sha256": "61a8b995c488446d04a125e8635d7110a45e41c3665481673972741d40e436f8"
+    }
+  },
+  "matching_previous_fonts": 20,
+  "mathlive_font_files": 20,
+  "new_font_bytes": 0,
+  "ocr_adapter_bytes": 3313
+}

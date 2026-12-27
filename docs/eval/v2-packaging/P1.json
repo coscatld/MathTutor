@@ -1,0 +1,322 @@
+{
+  "arch": "arm64",
+  "contracts_passed": 68,
+  "du_KiB": 453236,
+  "earlier_readonly_failures": [
+    "terminated_during_startup",
+    "backend_not_ready_60s_under_load"
+  ],
+  "host": "Darwin",
+  "installer": {
+    "artifact": {
+      "bytes": 158663897,
+      "mb": 158.663897,
+      "name": "MathTutor-0.8.0-mac-arm64.dmg",
+      "sha256": "775a583f0747eab48b1b4de4c8da6d66b1e3f1449d3f94f44dce7c724fda11b3"
+    },
+    "bytes_per_mb": 1000000,
+    "format": "dmg",
+    "platform": "macOS"
+  },
+  "inventory": {
+    "bytes": 437303124,
+    "files": 6301,
+    "groups": {
+      "bank_and_models": {
+        "bytes": 1474889,
+        "files": 8,
+        "largest": [
+          [
+            924184,
+            "Contents/Resources/python-app/mathtutor/learning/knowledge_tracing/assets/assist2009-source-v2-seed29/model.json"
+          ],
+          [
+            332084,
+            "Contents/Resources/python-app/mathtutor/question_bank/curriculum_questions_v2.json"
+          ],
+          [
+            117466,
+            "Contents/Resources/python-app/mathtutor/question_bank/catalog_k12_v1.json"
+          ]
+        ]
+      },
+      "electron": {
+        "bytes": 238665309,
+        "files": 44,
+        "largest": [
+          [
+            191415984,
+            "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework"
+          ],
+          [
+            16496000,
+            "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libvk_swiftshader.dylib"
+          ],
+          [
+            10876560,
+            "Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/icudtl.dat"
+          ]
+        ]
+      },
+      "electron_locales": {
+        "bytes": 2251699,
+        "files": 4,
+        "largest": [
+          [
+            569024,
+            "Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/zh_CN.lproj/locale.pak"
+          ],
+          [
+            564148,
+            "Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/en.lproj/locale.pak"
+          ],
+          [
+            561393,
+            "Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/zh_TW.lproj/locale.pak"
+          ]
+        ]
+      },
+      "media_and_fonts": {
+        "bytes": 1215585,
+        "files": 65,
+        "largest": [
+          [
+            97100,
+            "Contents/Resources/icon.icns"
+          ],
+          [
+            63632,
+            "Contents/Resources/web/.next-mathtutor/static/media/KaTeX_AMS-Regular.418dr7cz3fo2x.ttf"
+          ],
+          [
+            53580,
+            "Contents/Resources/web/.next-mathtutor/static/media/KaTeX_Main-Regular.0symfa7dqj6jd.ttf"
+          ]
+        ]
+      },
+      "native_extensions": {
+        "bytes": 79673568,
+        "files": 54,
+        "largest": [
+          [
+            18143792,
+            "Contents/Resources/web/vendor_modules/@img/sharp-libvips-darwin-arm64/lib/libvips-cpp.8.18.7.dylib"
+          ],
+          [
+            17683968,
+            "Contents/Resources/python-runtime/lib/libpython3.11.dylib"
+          ],
+          [
+            10403008,
+            "Contents/Resources/python-runtime/lib/python3.11/site-packages/cryptography/hazmat/bindings/_rust.abi3.so"
+          ]
+        ]
+      },
+      "next_server_and_dependencies": {
+        "bytes": 30425306,
+        "files": 1535,
+        "largest": [
+          [
+            9150351,
+            "Contents/Resources/web/vendor_modules/@img/sharp-wasm32/lib/sharp-wasm32-0.35.5.node.wasm"
+          ],
+          [
+            4301622,
+            "Contents/Resources/web/vendor_modules/next/dist/server/capsize-font-metrics.json"
+          ],
+          [
+            800754,
+            "Contents/Resources/web/vendor_modules/next/dist/compiled/@edge-runtime/primitives/load.js"
+          ]
+        ]
+      },
+      "next_static": {
+        "bytes": 2248259,
+        "files": 39,
+        "largest": [
+          [
+            420524,
+            "Contents/Resources/web/.next-mathtutor/static/chunks/3srdowmgi8uhl.js"
+          ],
+          [
+            264315,
+            "Contents/Resources/web/.next-mathtutor/static/chunks/3kn9acf3o1z10.js"
+          ],
+          [
+            229288,
+            "Contents/Resources/web/.next-mathtutor/static/chunks/0hztniv_ldvvz.js"
+          ]
+        ]
+      },
+      "other": {
+        "bytes": 2256560,
+        "files": 4,
+        "largest": [
+          [
+            2128700,
+            "Contents/_CodeSignature/CodeResources"
+          ],
+          [
+            112366,
+            "Contents/Resources/app.asar"
+          ],
+          [
+            11408,
+            "Contents/Resources/licenses/LICENSE"
+          ]
+        ]
+      },
+      "product_python": {
+        "bytes": 3159819,
+        "files": 322,
+        "largest": [
+          [
+            116859,
+            "Contents/Resources/python-app/mathtutor/application/controller.py"
+          ],
+          [
+            96306,
+            "Contents/Resources/python-app/mathtutor/community_assets/zhihu_catalog.json"
+          ],
+          [
+            53938,
+            "Contents/Resources/python-app/mathtutor/application/tutor_intent_dispatcher.py"
+          ]
+        ]
+      },
+      "python_runtime": {
+        "bytes": 75932130,
+        "files": 4226,
+        "largest": [
+          [
+            17700992,
+            "Contents/Resources/python-runtime/bin/python3.11"
+          ],
+          [
+            2110226,
+            "Contents/Resources/python-runtime/lib/python3.11/ensurepip/_bundled/pip-24.0-py3-none-any.whl"
+          ],
+          [
+            1256281,
+            "Contents/Resources/python-runtime/lib/python3.11/ensurepip/_bundled/setuptools-79.0.1-py3-none-any.whl"
+          ]
+        ]
+      }
+    },
+    "skipped": {
+      "hardlinks": 0,
+      "symlinks": 24
+    }
+  },
+  "isolated_path": true,
+  "provenance": {
+    "build_seconds": 111.62,
+    "installed_sha256": {
+      "app.asar": "ffbff3d380b67cb844f53d2138f2ca7d6c4320437b52b7a7df376ae89359883a",
+      "licenses/LICENSE": "cd2f54e1e5066644023203dcbd956776a9f4ef6eb8b6225afe1ffa2d380fede4",
+      "licenses/THIRD_PARTY_NOTICES.md": "af0e383d3938c69fb9844ed19010e7ccd03da371f51a45c258b90824ed8148ae",
+      "python-runtime/bin/python": "6ded727892c77aad7d610d1228132cc73d06b0e56ef24262bad0de139f8b4228"
+    },
+    "packaging": "12a79eb48c0cce3569c2438056be54be7a50055e",
+    "sha256": {
+      "THIRD_PARTY_NOTICES.md": "af0e383d3938c69fb9844ed19010e7ccd03da371f51a45c258b90824ed8148ae",
+      "desktop/electron-builder.config.cjs": "d2b4aaf002331af815eb3e1ec9947194e9e1509bc8456a8c85179d38220b1ff1",
+      "desktop/main.js": "7f14348ee562b6fef15b892b78e18bccd4abe76cc509cf27cfeebf50221b26be",
+      "desktop/package-lock.json": "a076da0b0a2861e24580b2be5e779b6f1d0e9b624e2ee43d7e8d1ae8e238c9e0",
+      "desktop/package_allowlist.json": "320ee0ad330bd0d13c944f5b61e5ad8e885f4bb572fd35243d2e8dbe96466004",
+      "desktop/preload.js": "2863758d06f40f68888c6924a1f21e16544a70f7b8f20d353d29067c3fc2efbe",
+      "desktop/scripts/after-pack-macos.cjs": "edb0c020943d364cf4b5b7ab3fa4dbf476b7105031a6cb4fdcdb41a7430e578e",
+      "desktop/scripts/before-pack.cjs": "f495a65e3f64facea61125402e2bb724850ee8891bc786fb02fe618c67de5e15",
+      "web/.next-mathtutor/BUILD_ID": "d5b0d00c34657f689013d54efde09d1955529dbebb7c35b05e14c0362c9817ab",
+      "web/package-lock.json": "e2f5ff7b2099131765a72442313d04506879aa6a81e852db29e3a0b8848cf19d"
+    },
+    "source": "12a79eb48c0cce3569c2438056be54be7a50055e"
+  },
+  "readonly_smoke_17_steps": true,
+  "runtime": {
+    "cipher_reopen": "4.19.0 community",
+    "electron_sharp_png_roundtrip": true,
+    "migration_end": "028",
+    "migration_start": "024",
+    "pdf_roundtrip_pages": 1,
+    "pre_upgrade_backup": true,
+    "preserved_sentinel": true
+  },
+  "smoke_runs": [
+    {
+      "backend_ready_ms": 3756,
+      "first_ws_awaiting_ms": 22940,
+      "frontend_ready_ms": 3786
+    },
+    {
+      "backend_ready_ms": 3121,
+      "first_ws_awaiting_ms": 7004,
+      "frontend_ready_ms": 3143
+    },
+    {
+      "backend_ready_ms": 4402,
+      "first_ws_awaiting_ms": 8624,
+      "frontend_ready_ms": 4442
+    }
+  ],
+  "timing": {
+    "backend_ready_ms": {
+      "first": 3756,
+      "p50": 3756,
+      "p95": 4402
+    },
+    "first_ws_awaiting_ms": {
+      "first": 22940,
+      "p50": 8624,
+      "p95": 22940
+    },
+    "frontend_ready_ms": {
+      "first": 3786,
+      "p50": 3786,
+      "p95": 4442
+    }
+  },
+  "ui": {
+    "automatic_scope": {
+      "failed": 0,
+      "needs_review": 1,
+      "passed": 1,
+      "planned": 2
+    },
+    "cases": [
+      {
+        "elapsed_seconds": 3.894,
+        "id": "A01",
+        "status": "needs_review"
+      },
+      {
+        "elapsed_seconds": 9.458,
+        "id": "L01",
+        "status": "passed"
+      }
+    ],
+    "installed_application": true,
+    "overall_product_acceptance": "incomplete_or_failed",
+    "provider_credentials_written": false,
+    "source_server": false,
+    "status": "AUTOMATIC_SCOPE_COMPLETE"
+  },
+  "verification": {
+    "artifact": "MathTutor-0.8.0-mac-arm64.dmg",
+    "disk_image_integrity": "PASS",
+    "gatekeeper": {
+      "diagnostic": "MathTutor.app: rejected",
+      "exit_code": 3,
+      "status": "FAIL"
+    },
+    "generated_at": "2026-12-27T07:50:00.238Z",
+    "readonly_dmg": true,
+    "schema_version": 1,
+    "sha256": "775a583f0747eab48b1b4de4c8da6d66b1e3f1449d3f94f44dce7c724fda11b3",
+    "signature": {
+      "identity": "AD_HOC",
+      "native_resources_verified": 55,
+      "status": "PASS"
+    }
+  }
+}
