@@ -47,7 +47,7 @@ To reproduce this separate evaluation, follow the [data setup instructions](http
 
 ## Check high school math routing
 
-At baseline `12a79eb`, the offline router classified 815 of 844 raw GAOKAO-Bench math prompts as math problems and 29 as general chat. No answers were generated or graded. This measures routing only. See the [pinned inputs and reproduction steps](https://github.com/coscatld/MathTutor/blob/main/docs/eval/GAOKAO_ROUTE.md).
+At baseline `12a79eb`, the offline router classified 815 of 844 raw GAOKAO-Bench math prompts as math problems and 29 as general chat. No answers were generated or graded. This measures routing only. See the [pinned inputs and reproduction steps](https://github.com/coscatld/MathTutor/blob/12a79eb48c0cce3569c2438056be54be7a50055e/docs/eval/GAOKAO_ROUTE.md).
 
 ## High school development workspace
 
@@ -59,7 +59,7 @@ python scripts/audit_highschool.py
 node --test site/scripts/practice.test.mjs
 ```
 
-The added bank covers 24 families and 120 problems. Each problem checks one specified intermediate value and a final numeric answer. The two checks share the same problems. Report routing on previously seen references, external answer accuracy, simulated corrections and real learning outcomes separately. See `docs/eval/V2.md` in the development branch for comparisons, candidate data and pending reviews.
+The added bank covers 24 families and 120 problems. Each problem checks one specified intermediate value and a final numeric answer. The two checks share the same problems. Report routing on previously seen references, external answer accuracy, simulated corrections and real learning outcomes separately. See the [V2 evaluation report on the development branch](https://github.com/coscatld/MathTutor/blob/feat/high-school-v2/docs/eval/V2.md) for comparisons, candidate data and pending reviews.
 
 ### Routing regression on high school exam prompts
 

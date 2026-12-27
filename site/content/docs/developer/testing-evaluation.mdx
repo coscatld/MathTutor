@@ -47,7 +47,7 @@ python scripts/learning_loop/eval.py --seed 0 --data-dir scripts/learning_loop/f
 
 ## 检查高考数学输入路由
 
-在历史基线 `12a79eb` 的 844 条 GAOKAO-Bench 数学题干中，离线路由将 815 条识别为数学题，29 条分到普通对话。该项没有生成或批改答案，不能当作高考正确率。详见[数据版本和复跑步骤](https://github.com/coscatld/MathTutor/blob/main/docs/eval/GAOKAO_ROUTE.md)。
+在历史基线 `12a79eb` 的 844 条 GAOKAO-Bench 数学题干中，离线路由将 815 条识别为数学题，29 条分到普通对话。该项没有生成或批改答案，不能当作高考正确率。详见[数据版本和复跑步骤](https://github.com/coscatld/MathTutor/blob/12a79eb48c0cce3569c2438056be54be7a50055e/docs/eval/GAOKAO_ROUTE.md)。
 
 ## 高中数学工作台开发版
 
@@ -59,7 +59,7 @@ python scripts/audit_highschool.py
 node --test site/scripts/practice.test.mjs
 ```
 
-题库扩展了 24 个题族、120 道练习，每道可以核对一个指定中间量和最终数值。两种检查覆盖同一批题。已见参考题的路由、外部题的解题准确率、模拟学生的纠错与真实学习效果分开报告。对照版本、候选数据和待复核项见开发分支的 `docs/eval/V2.md`。
+题库扩展了 24 个题族、120 道练习，每道可以核对一个指定中间量和最终数值。两种检查覆盖同一批题。已见参考题的路由、外部题的解题准确率、模拟学生的纠错与真实学习效果分开报告。对照版本、候选数据和待复核项见开发分支的 [V2 评测卡](https://github.com/coscatld/MathTutor/blob/feat/high-school-v2/docs/eval/V2.md)。
 
 ### 开发版高考题干复测
 
