@@ -35,7 +35,7 @@ export default async function DownloadPage({ params }: { params: Promise<{ lang:
           const download = locale === 'zh' ? '下载' : 'Download';
           const size = `${(asset.sizeBytes / 1_000_000).toFixed(1)} MB`;
           return (
-            <article key={asset.id} className="rounded-2xl border border-[var(--mt-border)] bg-[var(--mt-card)] p-6">
+            <article key={asset.id} className="min-w-0 rounded-2xl border border-[var(--mt-border)] bg-[var(--mt-card)] p-6">
               <Icon className="size-5 text-[var(--mt-blue)]" aria-hidden="true" />
               <h2 className="mt-3 text-xl font-semibold">
                 {asset.os} · {asset.arch}
@@ -49,11 +49,24 @@ export default async function DownloadPage({ params }: { params: Promise<{ lang:
                 {`${download} · ${size}`}
               </a>
               <p className="mt-4 text-sm leading-7">{locale === 'zh' ? asset.notes : asset.notesEn}</p>
+              <details className="mt-4 text-sm">
+                <summary className="cursor-pointer text-[var(--mt-blue)]">
+                  {locale === 'zh' ? '核对 SHA-256 与文件大小' : 'Check SHA-256 and file size'}
+                </summary>
+                <p className="mt-2">{asset.sizeBytes.toLocaleString('en-US')} {locale === 'zh' ? '字节' : 'bytes'}</p>
+                <code className="mt-1 block select-all break-all text-xs leading-5">{asset.sha256}</code>
+              </details>
             </article>
           );
         })}
       </div>
 
+      <p className="mt-6 text-sm leading-6 text-[var(--mt-muted)]">
+        {locale === 'zh' ? '当前安装包不含开发版的高中交互工作台。' : 'The high school workspace is in development and is not included in this release. '}
+        <Link href={localePath(locale, '/demo')} className="text-[var(--mt-blue)] underline">
+          {locale === 'zh' ? '在线体验导数与立体几何' : 'Try calculus and geometry online'}
+        </Link>
+      </p>
       <section className="mt-8 grid gap-4 md:grid-cols-2">
         <article className="rounded-2xl border border-[var(--mt-border)] p-6">
           <h2 className="font-semibold">{copy.unsignedTitle}</h2>

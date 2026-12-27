@@ -127,3 +127,36 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Browser-only mathematics examples */
+.mt-lab {
+  --lab-teal: #08766b;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  border: 1px solid var(--mt-border);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.dark .mt-lab { --lab-teal: #5eead4; }
+.mt-lab-plot, .mt-lab-lesson { padding: clamp(1rem, 2.5vw, 2rem); min-width: 0; }
+.mt-lab-plot { background: var(--mt-card); display: flex; flex-direction: column; justify-content: space-between; }
+.mt-lab-plot > svg { width: 100%; margin: .75rem 0; overflow: hidden; }
+.mt-lab-lesson { border-left: 1px solid var(--mt-border); line-height: 1.65; }
+.mt-lab-lesson h2 { font-size: 1.3rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+.mt-lab-formula { font-family: Georgia, serif; font-size: 1.8rem; margin: .45rem 0; }
+.mt-lab label { display: block; font-weight: 600; font-size: .92rem; margin-top: .75rem; font-variant-numeric: tabular-nums; }
+.mt-lab input { display: block; accent-color: var(--mt-blue); width: 100%; height: 2rem; cursor: pointer; }
+.mt-lab-lesson button { padding: .45rem .85rem; min-height: 44px; border-radius: .7rem; border: 1px solid var(--mt-border); font-weight: 500; }
+.mt-lab-lesson button:hover { border-color: var(--mt-blue); }
+.mt-lab-lesson button[aria-pressed=true] { background: var(--mt-blue); color: var(--mt-on-blue); }
+.mt-lab-lesson button+button[aria-pressed=true] { background: var(--lab-teal); }
+.mt-lab-result { margin-top: .8rem; border-top: 1px solid var(--mt-border); padding-top: .9rem; }
+.mt-lab-signs { display: flex; margin: .55rem 0; background: color-mix(in srgb, var(--lab-teal) 7%, transparent); }
+.mt-lab-signs div { flex: 1; text-align: center; padding: .25rem 0; font-size: .9rem; }
+.mt-lab-signs div+div { border-left: 1px solid var(--mt-border); }
+.mt-lab-signs strong { display: block; font-size: 1.2rem; color: var(--lab-teal); }
+@media (max-width: 800px) {
+  .mt-lab { grid-template-columns: minmax(0, 1fr); }
+  .mt-lab-lesson { border: none; border-top: 1px solid var(--mt-border); }
+  .mt-lab-plot > svg { max-height: 340px; }
+}

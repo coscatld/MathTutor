@@ -47,4 +47,29 @@ python scripts/learning_loop/eval.py --seed 0 --data-dir scripts/learning_loop/f
 
 ## 检查高考数学输入路由
 
-GAOKAO-Bench 的 844 条数学题干中，离线路由将 815 条识别为数学题，29 条分到普通对话。该项没有生成或批改答案，不能当作高考正确率。详见[数据版本和复跑步骤](https://github.com/coscatld/MathTutor/blob/main/docs/eval/GAOKAO_ROUTE.md)。
+在历史基线 `12a79eb` 的 844 条 GAOKAO-Bench 数学题干中，离线路由将 815 条识别为数学题，29 条分到普通对话。该项没有生成或批改答案，不能当作高考正确率。详见[数据版本和复跑步骤](https://github.com/coscatld/MathTutor/blob/main/docs/eval/GAOKAO_ROUTE.md)。
+
+## 高中数学工作台开发版
+
+[在线数学实验室](/zh/demo/)运行固定的浏览器示例。拖动参数穿过零，观察驻点两侧的导数符号。转动长方体、选择空间对角线和底面，再改变高度。图形投影会随角度改变，计算出的线面角仅随高度改变。方程区保留三道可逐行订正的例题。这些操作不访问模型，不写入掌握度。
+
+```sh
+python scripts/check_highschool.py
+python scripts/audit_highschool.py
+node --test site/scripts/practice.test.mjs
+```
+
+题库扩展了 24 个题族、120 道练习，每道可以核对一个指定中间量和最终数值。两种检查覆盖同一批题。已见参考题的路由、外部题的解题准确率、模拟学生的纠错与真实学习效果分开报告。对照版本、候选数据和待复核项见开发分支的 `docs/eval/V2.md`。
+
+### 开发版高考题干复测
+
+在仓库根目录运行 `python scripts/benchmark_gaokao_route.py ../GAOKAO-Bench`。数学路径包含解析提示和未出现边界提示两种结果。表中未出现边界提示的计数只包含进入数学路径的题。导数关键词候选是去重子集，与原始题干重叠。
+
+| 样本与版本 | 数学路径 | 解析提示 | 未出现边界提示 | 普通对话 |
+| --- | ---: | ---: | ---: | ---: |
+| 844 条原始题干 · 45b526f | 815 | 270 | 545 | 29 |
+| 844 条原始题干 · 本轮候选 | 835 | 55 | 780 | 9 |
+| 100 道导数关键词候选 · 45b526f | 99 | 31 | 68 | 1 |
+| 100 道导数关键词候选 · 本轮候选 | 100 | 9 | 91 | 0 |
+
+该诊断只调用分流与约束函数。没有实际生成解答、查看试题附图或核对学生收到的反馈。

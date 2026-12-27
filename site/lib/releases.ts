@@ -7,6 +7,7 @@ export type ReleaseAsset = {
   id: PlatformId;
   filename: string;
   sizeBytes: number;
+  sha256: string;
   url: string;
   os: string;
   arch: string;
@@ -20,6 +21,7 @@ const installers: Omit<ReleaseAsset, 'url'>[] = [
     id: 'windows-x64',
     filename: 'MathTutor-windows-x64.exe',
     sizeBytes: 143_189_532,
+    sha256: 'b54bf0b7e32f5d757c36fb0f5bb2a8a97df6415800d6962a35b046722ca9475e',
     os: 'Windows 10/11',
     arch: 'x64',
     notes: '打开安装程序，按向导完成安装。',
@@ -30,6 +32,7 @@ const installers: Omit<ReleaseAsset, 'url'>[] = [
     id: 'macos-arm64',
     filename: 'MathTutor-mac-arm64.dmg',
     sizeBytes: 186_497_194,
+    sha256: '7dd9220defe18f059a2e22cdcb536293ce3bb7a2e3a6024ecf11a4796ac8d726',
     os: 'macOS',
     arch: 'Apple Silicon',
     notes:

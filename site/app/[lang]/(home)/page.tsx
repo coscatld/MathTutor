@@ -45,7 +45,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                 href={localePath(locale, '/demo')}
                 className="inline-flex min-h-11 items-center rounded-full border border-[var(--mt-border)] bg-[var(--mt-card)] px-5"
               >
-                {locale === 'zh' ? '在线试一道题' : 'Try a problem online'}
+                {locale === 'zh' ? '在线数学实验室' : 'Try the math lab'}
               </Link>
               <a
                 href="https://github.com/coscatld/MathTutor"
