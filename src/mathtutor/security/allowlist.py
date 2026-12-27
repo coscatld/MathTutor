@@ -105,6 +105,7 @@ MATHTUTOR_OWNER_RESOURCE_ROUTES: frozenset[str] = frozenset({
     "/api/v2/math-tutor/desktop/creator/workspaces/{workspace_id}",
     "/api/v2/math-tutor/desktop/creator/workspaces/pick",
     "/api/v2/math-tutor/desktop/content/question-packs/import",
+    "/api/v2/math-tutor/desktop/exercise-bank/questions/{question_id}",
     "/api/v2/math-tutor/desktop/community/import",
     "/api/v2/math-tutor/desktop/community/documents/import",
     "/api/v2/math-tutor/desktop/community/plugins/import",

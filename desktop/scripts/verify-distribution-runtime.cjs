@@ -18,6 +18,8 @@ async function verifyRuntime({ runtime, platform = process.platform, arch = proc
 import json, pathlib, platform, sys
 import ssl, sqlite3, ctypes, multiprocessing
 import aiosqlite, alembic, bcrypt, fastapi, httpx, jose, pydantic, pypdf, sqlalchemy, sqlcipher3, uvicorn
+import mako, multipart, numpy as np, starlette
+assert np.linalg.norm(np.array([3., 4.])) == 5.
 root = pathlib.Path(${JSON.stringify(relocated)}).resolve()
 assert pathlib.Path(sys.prefix).resolve() == root, (sys.prefix, str(root))
 assert sys.platform == ${JSON.stringify(platform)}, sys.platform

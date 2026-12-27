@@ -58,3 +58,13 @@ export function checkPractice(draft: string, example: typeof practiceExamples[nu
   }
   return result;
 }
+
+// A valid final substitution gives no credit to an earlier broken chain.
+export function finalLineMatches(draft: string, example: typeof practiceExamples[number], steps: CheckedStep[]) {
+  const issue = steps.at(-1);
+  if (issue?.status !== 'changed' && issue?.status !== 'unreadable') return false;
+  const lines = draft.split(/\r?\n/).map(line => line.trim());
+  if (lines.filter(Boolean).length > 12) return false;
+  const last = lines.findLastIndex(Boolean);
+  return last + 1 > issue.line && checkLine(lines[last], readSide(example.value)!) === 'solved';
+}

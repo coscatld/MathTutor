@@ -31,6 +31,13 @@ def desktop_schema() -> dict:
     app.include_router(math_tutor_read.router, prefix="/api/v2/math-tutor")
     schema = app.openapi()
     models = schema.setdefault("components", {}).setdefault("schemas", {})
+    # FastAPI versions differ on whether octet-stream uploads also carry
+    # the OpenAPI binary hint. Keep the published upload contract stable
+    # without overwriting an explicitly different type or format.
+    for model in models.values():
+        for field in model.get("properties", {}).values():
+            if field.get("type") == "string" and field.get("contentMediaType") == "application/octet-stream":
+                field.setdefault("format", "binary")
     for name in desktop_contracts.PUBLIC_CONTRACTS:
         contract = TypeAdapter(getattr(desktop_contracts, name)).json_schema(
             ref_template="#/components/schemas/{model}"

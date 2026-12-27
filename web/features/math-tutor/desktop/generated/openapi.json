@@ -312,6 +312,35 @@
         "title": "BackupsListPolicy",
         "type": "object"
       },
+      "BankActivity": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "practice",
+              "graph",
+              "checkpoint",
+              "step",
+              "answer",
+              "hint",
+              "solution"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "answer": {
+            "default": "",
+            "maxLength": 96,
+            "title": "Answer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "BankActivity",
+        "type": "object"
+      },
       "BinaryEvidenceCounts": {
         "additionalProperties": false,
         "properties": {
@@ -335,6 +364,7 @@
         "properties": {
           "file": {
             "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -7358,6 +7388,71 @@
         "summary": "Get Question Bank"
       }
     },
+    "/api/v2/math-tutor/desktop/exercise-bank/high-school": {
+      "get": {
+        "description": "A student-specific, answer-free search index, separate from the v2 counts.",
+        "operationId": "high_school_index_api_v2_math_tutor_desktop_exercise_bank_high_school_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response High School Index Api V2 Math Tutor Desktop Exercise Bank High School Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "High School Index"
+      }
+    },
     "/api/v2/math-tutor/desktop/exercise-bank/points/{code}": {
       "get": {
         "operationId": "get_question_bank_point_api_v2_math_tutor_desktop_exercise_bank_points__code__get",
@@ -7429,6 +7524,178 @@
           }
         },
         "summary": "Get Question Bank Point"
+      }
+    },
+    "/api/v2/math-tutor/desktop/exercise-bank/questions/{question_id}": {
+      "get": {
+        "operationId": "high_school_question_api_v2_math_tutor_desktop_exercise_bank_questions__question_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "title": "Question Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "title": "Revision",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response High School Question Api V2 Math Tutor Desktop Exercise Bank Questions  Question Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "High School Question"
+      },
+      "post": {
+        "operationId": "high_school_activity_api_v2_math_tutor_desktop_exercise_bank_questions__question_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "title": "Question Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "title": "Revision",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankActivity"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response High School Activity Api V2 Math Tutor Desktop Exercise Bank Questions  Question Id  Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "High School Activity"
       }
     },
     "/api/v2/math-tutor/desktop/exploration/configuration": {

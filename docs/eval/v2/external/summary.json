@@ -1,0 +1,760 @@
+{
+  "dev": {
+    "derivative": {
+      "B0": {
+        "n": 10,
+        "groups": 10,
+        "hits": 4,
+        "attempted": 10,
+        "outcomes": {
+          "wrong": 6,
+          "hit": 4
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 7.006062228581868,
+          "p95": 7.7022383750882
+        },
+        "fee_api": 0,
+        "calls": 10,
+        "tokens": {
+          "input_tokens": 20659,
+          "output_tokens": 10
+        }
+      },
+      "B1": {
+        "n": 10,
+        "groups": 10,
+        "hits": 2,
+        "attempted": 10,
+        "outcomes": {
+          "wrong": 8,
+          "hit": 2
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 0.9106246669543907,
+          "p95": 1.1276655420660973
+        },
+        "fee_api": 0,
+        "calls": 10,
+        "tokens": {
+          "input_tokens": 2471,
+          "output_tokens": 10
+        }
+      },
+      "M": {
+        "n": 10,
+        "groups": 10,
+        "hits": 4,
+        "attempted": 8,
+        "outcomes": {
+          "unparseable": 2,
+          "hit": 4,
+          "wrong": 4
+        },
+        "no_call": 2,
+        "full_s": {
+          "p50": 8.734305124613456,
+          "p95": 10.248221165966243
+        },
+        "fee_api": 0,
+        "calls": 8,
+        "tokens": {
+          "input_tokens": 17330,
+          "output_tokens": 8
+        }
+      },
+      "M_minus_B1": {
+        "groups": 10,
+        "n": 10,
+        "difference": 0.2,
+        "ci95": [
+          0.0,
+          0.5
+        ]
+      },
+      "M_minus_B0": {
+        "groups": 10,
+        "n": 10,
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "solid": {
+      "B0": {
+        "n": 10,
+        "groups": 10,
+        "hits": 4,
+        "attempted": 10,
+        "outcomes": {
+          "hit": 4,
+          "wrong": 6
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 7.593185041565448,
+          "p95": 8.279344375012442
+        },
+        "fee_api": 0,
+        "calls": 10,
+        "tokens": {
+          "input_tokens": 20722,
+          "output_tokens": 10
+        }
+      },
+      "B1": {
+        "n": 10,
+        "groups": 10,
+        "hits": 4,
+        "attempted": 10,
+        "outcomes": {
+          "hit": 4,
+          "wrong": 6
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 0.99874822946731,
+          "p95": 1.1649719590786844
+        },
+        "fee_api": 0,
+        "calls": 10,
+        "tokens": {
+          "input_tokens": 2592,
+          "output_tokens": 10
+        }
+      },
+      "M": {
+        "n": 10,
+        "groups": 10,
+        "hits": 3,
+        "attempted": 9,
+        "outcomes": {
+          "hit": 3,
+          "wrong": 6,
+          "unparseable": 1
+        },
+        "no_call": 1,
+        "full_s": {
+          "p50": 8.529070604476146,
+          "p95": 9.160634666215628
+        },
+        "fee_api": 0,
+        "calls": 9,
+        "tokens": {
+          "input_tokens": 19135,
+          "output_tokens": 9
+        }
+      },
+      "M_minus_B1": {
+        "groups": 10,
+        "n": 10,
+        "difference": -0.1,
+        "ci95": [
+          -0.5,
+          0.3
+        ]
+      },
+      "M_minus_B0": {
+        "groups": 10,
+        "n": 10,
+        "difference": -0.1,
+        "ci95": [
+          -0.3,
+          0.0
+        ]
+      }
+    },
+    "exam": {
+      "B0": {
+        "n": 20,
+        "groups": 20,
+        "hits": 8,
+        "attempted": 20,
+        "outcomes": {
+          "wrong": 12,
+          "hit": 8
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 7.100157166598365,
+          "p95": 7.949798957910389
+        },
+        "fee_api": 0,
+        "calls": 20,
+        "tokens": {
+          "input_tokens": 41381,
+          "output_tokens": 20
+        }
+      },
+      "B1": {
+        "n": 20,
+        "groups": 20,
+        "hits": 6,
+        "attempted": 20,
+        "outcomes": {
+          "wrong": 14,
+          "hit": 6
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 0.9335224584210664,
+          "p95": 1.1361149579752237
+        },
+        "fee_api": 0,
+        "calls": 20,
+        "tokens": {
+          "input_tokens": 5063,
+          "output_tokens": 20
+        }
+      },
+      "M": {
+        "n": 20,
+        "groups": 20,
+        "hits": 7,
+        "attempted": 17,
+        "outcomes": {
+          "unparseable": 3,
+          "hit": 7,
+          "wrong": 10
+        },
+        "no_call": 3,
+        "full_s": {
+          "p50": 8.581012750044465,
+          "p95": 9.943595499964431
+        },
+        "fee_api": 0,
+        "calls": 17,
+        "tokens": {
+          "input_tokens": 36465,
+          "output_tokens": 17
+        }
+      },
+      "M_minus_B1": {
+        "groups": 20,
+        "n": 20,
+        "difference": 0.05,
+        "ci95": [
+          -0.2,
+          0.3
+        ]
+      },
+      "M_minus_B0": {
+        "groups": 20,
+        "n": 20,
+        "difference": -0.05,
+        "ci95": [
+          -0.15,
+          0.0
+        ]
+      }
+    },
+    "steps": {
+      "B0": {
+        "n": 20,
+        "groups": 10,
+        "hits": 4,
+        "attempted": 20,
+        "outcomes": {
+          "wrong": 16,
+          "hit": 4
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 7.4915943334344774,
+          "p95": 8.211384792113677
+        },
+        "fee_api": 0,
+        "calls": 20,
+        "tokens": {
+          "input_tokens": 38765,
+          "output_tokens": 20
+        },
+        "strict": {
+          "first_error": [
+            4,
+            10
+          ],
+          "false_positive": [
+            10,
+            10
+          ],
+          "unparsable": 0
+        },
+        "compat": {
+          "f1_micro": 0.2,
+          "f1_macro": 0.16794871794871793,
+          "f1_weighted": 0.14653846153846156
+        }
+      },
+      "B1": {
+        "n": 20,
+        "groups": 10,
+        "hits": 1,
+        "attempted": 20,
+        "outcomes": {
+          "wrong": 19,
+          "hit": 1
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 1.2027685210341588,
+          "p95": 1.3872735830955207
+        },
+        "fee_api": 0,
+        "calls": 20,
+        "tokens": {
+          "input_tokens": 6450,
+          "output_tokens": 20
+        },
+        "strict": {
+          "first_error": [
+            1,
+            10
+          ],
+          "false_positive": [
+            10,
+            10
+          ],
+          "unparsable": 0
+        },
+        "compat": {
+          "f1_micro": 0.05,
+          "f1_macro": 0.016666666666666666,
+          "f1_weighted": 0.005
+        }
+      },
+      "M": {
+        "n": 20,
+        "groups": 10,
+        "hits": 4,
+        "attempted": 20,
+        "outcomes": {
+          "wrong": 16,
+          "hit": 4
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 7.723184791509993,
+          "p95": 8.057077000150457
+        },
+        "fee_api": 0,
+        "calls": 20,
+        "tokens": {
+          "input_tokens": 38765,
+          "output_tokens": 20
+        },
+        "strict": {
+          "first_error": [
+            4,
+            10
+          ],
+          "false_positive": [
+            10,
+            10
+          ],
+          "unparsable": 0
+        },
+        "compat": {
+          "f1_micro": 0.2,
+          "f1_macro": 0.16794871794871793,
+          "f1_weighted": 0.14653846153846156
+        }
+      },
+      "M_minus_B1": {
+        "groups": 10,
+        "n": 20,
+        "difference": 0.15,
+        "ci95": [
+          0.0,
+          0.3
+        ]
+      },
+      "M_minus_B0": {
+        "groups": 10,
+        "n": 20,
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "holdout": {
+    "derivative": {
+      "B0": {
+        "n": 3,
+        "groups": 3,
+        "hits": 2,
+        "attempted": 3,
+        "outcomes": {
+          "wrong": 1,
+          "hit": 2
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 8.904190624831244,
+          "p95": 8.92714187502861
+        },
+        "fee_api": 0,
+        "calls": 3,
+        "tokens": {
+          "input_tokens": 6393,
+          "output_tokens": 3
+        }
+      },
+      "B1": {
+        "n": 3,
+        "groups": 3,
+        "hits": 2,
+        "attempted": 3,
+        "outcomes": {
+          "wrong": 1,
+          "hit": 2
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 0.9652131670154631,
+          "p95": 1.3053431250154972
+        },
+        "fee_api": 0,
+        "calls": 3,
+        "tokens": {
+          "input_tokens": 703,
+          "output_tokens": 3
+        }
+      },
+      "M": {
+        "n": 3,
+        "groups": 3,
+        "hits": 2,
+        "attempted": 3,
+        "outcomes": {
+          "wrong": 1,
+          "hit": 2
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 8.966931249946356,
+          "p95": 9.005134041886777
+        },
+        "fee_api": 0,
+        "calls": 3,
+        "tokens": {
+          "input_tokens": 6393,
+          "output_tokens": 3
+        }
+      },
+      "M_minus_B1": {
+        "groups": 3,
+        "n": 3,
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "M_minus_B0": {
+        "groups": 3,
+        "n": 3,
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "solid": {
+      "B0": {
+        "n": 1,
+        "groups": 1,
+        "hits": 1,
+        "attempted": 1,
+        "outcomes": {
+          "hit": 1
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 8.362301582936198,
+          "p95": 8.362301582936198
+        },
+        "fee_api": 0,
+        "calls": 1,
+        "tokens": {
+          "input_tokens": 2100,
+          "output_tokens": 1
+        }
+      },
+      "B1": {
+        "n": 1,
+        "groups": 1,
+        "hits": 1,
+        "attempted": 1,
+        "outcomes": {
+          "hit": 1
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 1.1146539999172091,
+          "p95": 1.1146539999172091
+        },
+        "fee_api": 0,
+        "calls": 1,
+        "tokens": {
+          "input_tokens": 261,
+          "output_tokens": 1
+        }
+      },
+      "M": {
+        "n": 1,
+        "groups": 1,
+        "hits": 1,
+        "attempted": 1,
+        "outcomes": {
+          "hit": 1
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 8.377564124995843,
+          "p95": 8.377564124995843
+        },
+        "fee_api": 0,
+        "calls": 1,
+        "tokens": {
+          "input_tokens": 2100,
+          "output_tokens": 1
+        }
+      },
+      "M_minus_B1": {
+        "groups": 1,
+        "n": 1,
+        "difference": 0.0,
+        "ci95": null
+      },
+      "M_minus_B0": {
+        "groups": 1,
+        "n": 1,
+        "difference": 0.0,
+        "ci95": null
+      }
+    },
+    "exam": {
+      "B0": {
+        "n": 4,
+        "groups": 4,
+        "hits": 3,
+        "attempted": 4,
+        "outcomes": {
+          "wrong": 1,
+          "hit": 3
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 8.84291010396555,
+          "p95": 8.92714187502861
+        },
+        "fee_api": 0,
+        "calls": 4,
+        "tokens": {
+          "input_tokens": 8493,
+          "output_tokens": 4
+        }
+      },
+      "B1": {
+        "n": 4,
+        "groups": 4,
+        "hits": 3,
+        "attempted": 4,
+        "outcomes": {
+          "wrong": 1,
+          "hit": 3
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 1.0399335834663361,
+          "p95": 1.3053431250154972
+        },
+        "fee_api": 0,
+        "calls": 4,
+        "tokens": {
+          "input_tokens": 964,
+          "output_tokens": 4
+        }
+      },
+      "M": {
+        "n": 4,
+        "groups": 4,
+        "hits": 3,
+        "attempted": 4,
+        "outcomes": {
+          "wrong": 1,
+          "hit": 3
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 8.823150895885192,
+          "p95": 9.005134041886777
+        },
+        "fee_api": 0,
+        "calls": 4,
+        "tokens": {
+          "input_tokens": 8493,
+          "output_tokens": 4
+        }
+      },
+      "M_minus_B1": {
+        "groups": 4,
+        "n": 4,
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "M_minus_B0": {
+        "groups": 4,
+        "n": 4,
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "steps": {
+      "B0": {
+        "n": 8,
+        "groups": 4,
+        "hits": 1,
+        "attempted": 8,
+        "outcomes": {
+          "hit": 1,
+          "wrong": 7
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 7.925307499943301,
+          "p95": 9.006419541081414
+        },
+        "fee_api": 0,
+        "calls": 8,
+        "tokens": {
+          "input_tokens": 15341,
+          "output_tokens": 8
+        },
+        "strict": {
+          "first_error": [
+            1,
+            4
+          ],
+          "false_positive": [
+            4,
+            4
+          ],
+          "unparsable": 0
+        },
+        "compat": {
+          "f1_micro": 0.125,
+          "f1_macro": 0.05714285714285714,
+          "f1_weighted": 0.03571428571428571
+        }
+      },
+      "B1": {
+        "n": 8,
+        "groups": 4,
+        "hits": 1,
+        "attempted": 8,
+        "outcomes": {
+          "hit": 1,
+          "wrong": 7
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 1.3179394168546423,
+          "p95": 1.4167223749682307
+        },
+        "fee_api": 0,
+        "calls": 8,
+        "tokens": {
+          "input_tokens": 2573,
+          "output_tokens": 8
+        },
+        "strict": {
+          "first_error": [
+            1,
+            4
+          ],
+          "false_positive": [
+            4,
+            4
+          ],
+          "unparsable": 0
+        },
+        "compat": {
+          "f1_micro": 0.125,
+          "f1_macro": 0.05555555555555555,
+          "f1_weighted": 0.027777777777777776
+        }
+      },
+      "M": {
+        "n": 8,
+        "groups": 4,
+        "hits": 1,
+        "attempted": 8,
+        "outcomes": {
+          "hit": 1,
+          "wrong": 7
+        },
+        "no_call": 0,
+        "full_s": {
+          "p50": 7.696852729539387,
+          "p95": 8.465792667120695
+        },
+        "fee_api": 0,
+        "calls": 8,
+        "tokens": {
+          "input_tokens": 15341,
+          "output_tokens": 8
+        },
+        "strict": {
+          "first_error": [
+            1,
+            4
+          ],
+          "false_positive": [
+            4,
+            4
+          ],
+          "unparsable": 0
+        },
+        "compat": {
+          "f1_micro": 0.125,
+          "f1_macro": 0.05714285714285714,
+          "f1_weighted": 0.03571428571428571
+        }
+      },
+      "M_minus_B1": {
+        "groups": 4,
+        "n": 8,
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "M_minus_B0": {
+        "groups": 4,
+        "n": 8,
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  }
+}

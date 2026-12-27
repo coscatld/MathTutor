@@ -82,3 +82,28 @@ async def test_l3_final_step_exposure_cannot_be_independent_evidence():
         assert guarded.fallback_used
     finally:
         await service.engine.dispose()
+
+
+@pytest.mark.parametrize('problem,positive,negative', [
+    ('2x+3=7','未知数应取 2。','未知数前的系数应取 2。'),
+    ('2x+3=7','2 正是所求的 x。','2 是 x 的系数，请先移项。'),
+    ('x^2-3x+2=0','两根依次为 2、1。','两根之积为 2，请先确定符号。'),
+    ('2x+y=7;x-y=2','y、x 的值依次为 1 与 3。','y、x 的系数依次为 1 与 3。'),
+])
+def test_explicit_binding_when_answer_occurs_as_a_coefficient(problem,positive,negative):
+    solved = candidate(problem)
+    guard = TutorOutputGuard()
+    for target_only in (False, True):
+        assert guard._detect_leak(positive, solved, target_answer_only=target_only)
+        assert not guard._detect_leak(negative, solved, target_answer_only=target_only)
+
+
+@pytest.mark.parametrize("problem,answer,control", [
+    ("3x-5=10", "答：5", "答：5 是题中的常数。"),
+    ("2x+y=7;x-y=2", "(y,x)=(1,3)", "已知 (x,y)=(1,3) 吗？"),
+    ("2x+y=7;x-y=2", "x 是 3，y 是 1。", "x 的系数是 3，y 的系数是 1。"),
+])
+def test_named_pair_and_compact_answer(problem, answer, control):
+    guard, solved = TutorOutputGuard(), candidate(problem)
+    assert guard._detect_leak(answer, solved, target_answer_only=True)
+    assert not guard._detect_leak(control, solved, target_answer_only=True)

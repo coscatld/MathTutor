@@ -2,7 +2,7 @@
 
 import { useId, useState, type FormEvent } from 'react';
 import { ArrowRight, Check, CornerDownLeft, Lightbulb } from 'lucide-react';
-import { checkPractice, practiceExamples, type CheckedStep } from '@/lib/practice';
+import { checkPractice, finalLineMatches, practiceExamples, type CheckedStep } from '@/lib/practice';
 import type { Locale } from '@/lib/site';
 
 const copy = {
@@ -16,6 +16,8 @@ const copy = {
     changed: '从这一行开始，解集发生了变化。检查等号两边的运算和符号，再试一次。',
     unreadable: '这一行超出了体验页的核验范围。可将一次式写成 2x+3 这样的形式，每次最多核验 12 步。',
     line: '第', suffix: '行', withHelp: '本题已看过提示', independent: '本题独立完成', aria: '解题草稿',
+    correctEnding: '末行单独代回原方程成立。先订正上面的步骤，再核验整份推导。',
+    revised: '订正后的步骤已通过核验。',
   },
   en: {
     pick: 'Choose a problem', topics: ['Move a term', 'Fractional answer', 'Negative coefficient'], sheet: 'Solve for x', input: 'Your steps',
@@ -27,17 +29,19 @@ const copy = {
     changed: 'The solution set changes here. Check the operation and sign on each side, then try again.',
     unreadable: 'This line is outside the demo’s range. Use linear terms such as 2x+3 and submit up to 12 steps at once.',
     line: 'Line ', suffix: '', withHelp: 'Hint used for this problem', independent: 'Solved independently', aria: 'Equation workspace',
+    correctEnding: 'The final value satisfies the original equation. Correct the earlier step, then check your work again.',
+    revised: 'The revised steps pass the check.',
   },
 } as const;
 
-type Worksheet = { draft: string; results: CheckedStep[]; hintOpen: boolean; usedHint: boolean };
-const blank: Worksheet = { draft: '', results: [], hintOpen: false, usedHint: false };
+type Worksheet = { draft: string; results: CheckedStep[]; hintOpen: boolean; usedHint: boolean; hadIssue: boolean };
+const blank: Worksheet = { draft: '', results: [], hintOpen: false, usedHint: false, hadIssue: false };
 
 export function PracticeDesk({ locale }: { locale: Locale }) {
   const t = copy[locale];
   const [selected, setSelected] = useState(0);
   const [worksheets, setWorksheets] = useState<Record<number, Worksheet>>({});
-  const { draft, results, hintOpen, usedHint } = worksheets[selected] ?? blank;
+  const { draft, results, hintOpen, usedHint, hadIssue } = worksheets[selected] ?? blank;
   function update(patch: Partial<Worksheet>) {
     setWorksheets(all => ({ ...all, [selected]: { ...(all[selected] ?? blank), ...patch } }));
   }
@@ -47,7 +51,8 @@ export function PracticeDesk({ locale }: { locale: Locale }) {
 
   function check(event: FormEvent) {
     event.preventDefault();
-    update({ results: checkPractice(draft, example) });
+    const next = checkPractice(draft, example);
+    update({ results: next, hadIssue: hadIssue || next.some(row => row.status === 'changed' || row.status === 'unreadable') });
   }
 
   return <section aria-label={t.aria}>
@@ -82,7 +87,8 @@ export function PracticeDesk({ locale }: { locale: Locale }) {
               <code className="my-1 block break-all text-base">{row.expression}</code>
               <p className="leading-relaxed">{t[row.status]}</p>
             </li>)}</ol>}
-          {complete && <p className="mt-5 flex items-center gap-2 font-medium"><Check size={18} aria-hidden="true" />{usedHint ? t.withHelp : t.independent}</p>}
+          {finalLineMatches(draft, example, results) && <p className="mt-5 leading-relaxed">{t.correctEnding}</p>}
+          {complete && <p className="mt-5 flex items-center gap-2 font-medium"><Check size={18} aria-hidden="true" />{usedHint ? t.withHelp : hadIssue ? t.revised : t.independent}</p>}
         </div>
       </section>
     </div>

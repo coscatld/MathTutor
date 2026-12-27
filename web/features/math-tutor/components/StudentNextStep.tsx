@@ -3,7 +3,7 @@
 import { productClass } from "@/styles/product-classes";
 
 import {useI18n} from "@/lib/i18n";
-import { ArrowRight, ChartSpline, Check, CornerUpLeft, Lightbulb, PencilLine, Shapes } from "lucide-react";
+import { ArrowRight, BookOpen, ChartSpline, Check, CornerUpLeft, Lightbulb, PencilLine, Shapes } from "lucide-react";
 import { isAcceptableOffer, offerPurposeLabel, teachingReasonLabels } from "../lib/teaching-contract";
 import type { ActiveOffer, AllowedAction, EvidenceSummary, MathTutorCommand, ProblemContext, TeachingPlan } from "../types";
 
@@ -39,6 +39,7 @@ const controls = [
   { command: "submit_attempt", label: "我来写", Icon: PencilLine },
   { command: "request_example", label: "看一步", Icon: Shapes },
   { command: "request_options", label: "显示选项（转为诊断）", Icon: Shapes },
+  { command: "request_solution", label: "完整解答", Icon: BookOpen },
   { command: "request_practice", label: "再来一道", Icon: ArrowRight },
 ] as const;
 

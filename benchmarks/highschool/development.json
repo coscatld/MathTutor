@@ -1,0 +1,5 @@
+[
+  {"id":"dev-stationary","group":"poly-turning","text":"讨论函数 f(x)=x³−12x+7 在实数范围内的极值，求极大值与极小值的差。","answer":"32","initial":"16"},
+  {"id":"dev-distance","group":"projection","text":"长方体 ABCD-A₁B₁C₁D₁ 中，AB=6，AD=8，AA₁=24，求空间对角线 AC₁ 的长度。","answer":"26","initial":"38"},
+  {"id":"dev-slope","group":"product-rule","text":"曲线 f(x)=(2x+1)(x²−3) 在 x=2 处的切线斜率是多少？","answer":"22","initial":"20"}
+]

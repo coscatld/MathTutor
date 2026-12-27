@@ -71,7 +71,8 @@ def evaluate_constraints(text: str) -> ConstraintResult:
             reason="empty_input",
         )
 
-    if requires_unstructured_math(normalized.raw):
+    from mathtutor.application.discussion_notebook import school_task
+    if requires_unstructured_math(normalized.raw) or school_task(normalized.raw):
         return ConstraintResult(
             status=ConstraintStatus.SOFT_FAIL,
             raw_text=normalized.raw,
@@ -162,20 +163,71 @@ def boundary_response(constraint: ConstraintResult) -> str:
     if constraint.reason in {"rectangle_area_underdetermined", "rectangle_area_infeasible"}:
         return constraint.clarification_prompt
     if boundary_discussion_allowed(constraint):
-        return ("这道题超出当前可逐步核验的求解范围，不能把其中一小段式子的结果当作整题答案。"
-                "原题已保留，可以点击解释讨论相关概念；这类讲解会标明尚未逐句核验。")
+        # Local parser coverage is not an answer-disclosure or teaching gate.
+        return ""
     return ("这条输入还不能可靠地解析为完整题目。请补充已知条件、要求和完整表达式，"
             "并检查括号、运算符和等号两边；我不会猜测缺失的条件或直接给出数值答案。")
+
+
+_SPATIAL_RELATION = re.compile(
+    r"\b(?:north(?:east|west)?|south(?:east|west)?|east|west|left|right|up|down|forward|backward)(?:ward)?s?\b"
+    r"|\b(?:above|below|behind|between|opposite|adjacent|beside|in front of|next to|relative to|"
+    r"facing|faces|turns?|moves?|grids?|diagonal|orientation|rotat(?:e[ds]?|ion)|translat(?:e[ds]?|ion)|"
+    r"reflect(?:ed|ion)?|flips?|fold(?:ed)?|(?:counter[- ]?|anti[- ]?)?clockwise)\b"
+    r"|面朝|面向|朝向|朝[东南西北]|[东南西北](?:侧|方|边|面)|[上下左右前后](?:侧|方|边|面|转)"
+    r"|[向往][东南西北上下左右前后]|顺时针|逆时针|旋转|平移|翻转|折叠|相邻|正对|对面",
+    re.I,
+)
+_SPATIAL_QUERY = re.compile(
+    r"\b(?:where|which|what|who|how|find|determine|calculate|choose|select|identify|"
+    r"is|are|does|will|would|can)\b[^?？]{0,240}[?？]"
+    r"|\b(?:find|determine|calculate|choose|select|identify)\b"
+    r"|哪[个里边侧面方]|几[步格次]|是否|能否|求|判断|计算|选出", re.I,
+)
+
+
+def _spatial_word_task(raw: str) -> bool:
+    """Permit a described transformation or relation to reach ungraded teaching.
+
+    Spatial questions often contain no equation. Require a request and multiple
+    spatial cues, not an isolated direction or just a question mark.
+    """
+    if not _SPATIAL_QUERY.search(raw) or len(_SPATIAL_RELATION.findall(raw)) < 2:
+        return False
+    if len(re.findall(r"[A-Za-z]+|[\u4e00-\u9fff]", raw)) < 7:
+        return False
+    # A formula cut off before the question or instructions still needs repair.
+    return not re.search(r"[a-zA-Z0-9)）]\s*[+*/=^≤≥−-]\s*(?:$|[\n,，.。;；?!？！])", raw)
 
 
 def boundary_discussion_allowed(constraint: ConstraintResult) -> bool:
     """Retain a stated mathematical object without claiming its conditions are complete."""
     text = constraint.raw_text.strip().rstrip("。？?.")
+    spatial = _spatial_word_task(constraint.raw_text)
+    if spatial:
+        # Ignore only presentation wrappers and a sequence of option labels
+        # when balancing delimiters. The model receives the original text.
+        text = re.sub(r"<([a-zA-Z_]+)>([^<>]*)</\1>", r"\2", text).strip()
+        labels = r"(?<![^\s:：,，;；])([A-Ha-h]|\d{1,2})[）)](?=\s|[\u4e00-\u9fff])"
+        if len(set(re.findall(labels, text))) >= 2:
+            text = re.sub(labels, "", text)
     if not text or re.search(r"[=+*/^<>≤≥−-]$|猜猜|猜测|\bguess\b", text, re.I):
         return False
-    if any(text.count(left) != text.count(right) for left, right in (("(", ")"), ("[", "]"), ("{", "}"))):
+    # Printed problem headers may mix full- and half-width delimiters. TeX
+    # escaped braces are set delimiters or an array's left brace, not groups.
+    text = text.translate(str.maketrans("（）［］", "()[]"))
+    text = re.sub(r"\\[{}]", "", text)
+    # An opening parenthesis can mark a blank in a choice question.
+    if all(re.search(letter + r"[.．]", text) for letter in "ABCD"):
+        text = re.sub(r"\(\s*\$?\s*(?=A[.．])", "", text)
+    text = text.replace(r"\infty", "∞")
+    # A half-open interval deliberately uses unlike delimiters.
+    grouped = re.sub(r"[\[(]\s*[-+−a-zA-Z0-9∞.]+\s*[,，]\s*[-+−a-zA-Z0-9∞.]+\s*[)\]]", "", text)
+    if any(grouped.count(left) != grouped.count(right) for left, right in (("(", ")"), ("[", "]"), ("{", "}"))):
         return False
-    return bool((constraint.parse and constraint.parse.kind == "unsupported")
+    from mathtutor.application.discussion_notebook import school_task
+    return bool(spatial or school_task(text) or (constraint.parse and constraint.parse.kind == "unsupported")
+                or (len(re.findall(r"\d+", text)) >= 2 and re.search("长方形|正方形|求面积|求体积", text))
                 or (constraint.reason == "unsupported_operation" and re.search(r"\d|[xyz]|\\frac", text))
                 or re.search(r"[0-9A-Za-z)]\s*=\s*[-+0-9A-Za-z(]", text))
 

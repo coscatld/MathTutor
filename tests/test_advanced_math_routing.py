@@ -74,9 +74,9 @@ def test_nonpolynomial_derivative_remains_unchecked_on_the_same_real_tool_path(t
     with client_at(tmp_path / "trigonometric.db") as client, client.websocket_connect("/api/v2/math-tutor/ws") as ws:
         bind(replies, requests)
         frames = send(ws, "send_message", "differentiate", {"text": "Find the derivative of sin(x)."})
-        assert not requests
-        assert "超出当前" in next(frame["payload"]["final_text"] for frame in frames if frame["event_type"] == "assistant_complete")
-        frames = send(ws, "request_explanation", "explain", {})
+        assert len(requests) == 2
+        assert summary(client)["problem_context"]["display_text"] == "Find the derivative of sin(x)."
+        assert "cosine" in next(frame["payload"]["final_text"] for frame in frames if frame["event_type"] == "assistant_complete")
     receipt = json.loads(next(message for message in requests[1]["messages"] if message["role"] == "tool")["content"])
     assert receipt["status"] == "unchecked"
     terminal = next(frame["payload"] for frame in frames if frame["event_type"] == "assistant_complete")

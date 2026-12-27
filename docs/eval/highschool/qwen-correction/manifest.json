@@ -1,0 +1,28 @@
+{
+  "options": {
+    "task": "correction",
+    "simulate": false,
+    "limit": 1,
+    "max_tokens": 512,
+    "timeout": 120,
+    "base_url": "http://127.0.0.1:18765/v1",
+    "model": "Qwen3-4B",
+    "revision": "3101254bbe4169895668a0e7653c3fd1f313576e"
+  },
+  "systems": [
+    "B0",
+    "B1",
+    "M"
+  ],
+  "data": "8e893f0867f51006cdee7480e87d45b0b9a8f5be5e45ba8554b1e89824ea3ea9",
+  "protocol": "a33cdccf212b2d74346abd901f60d2cdd65a5af5afe720cb1fbb537e1fe379da",
+  "product": {
+    "B0": "fa780500e5e63bedf1f6ef65857132b70c85e33f7808947de9766fd3ed245d59",
+    "M": "3e6067e21378ec45d3c6b4a59ad95ae849b1477dacda46629cc25c286fdd1efb"
+  },
+  "prompts": "1e39f841b6ea8675282115ff28ec2c9fab34d5a5d02f3e63281614f6a781a348",
+  "dependencies": "1e3e4600952170c54bd16e10dfb92eaf8cfefccb0e6b586dc3a1b5d5a68fea64",
+  "mode": "adapted-local-development",
+  "primary": "M-B1",
+  "B2": "pending: official Socratic Tutor and pinned runtime required"
+}

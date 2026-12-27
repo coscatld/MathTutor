@@ -70,8 +70,9 @@ async def session_contract(store, owner_id, session, *, processing=False):
     from mathtutor.application.discussion_notebook import public_discussion
     discussion = verified is None and bool(public_discussion(context)) and session.state != CycleState.CLOSED
     if discussion and not valid:
-        allowed.extend(command for command in TEACHING_COMMANDS
-                       if command != "request_solution" or not context.get("capability_boundary"))
+        allowed.extend(TEACHING_COMMANDS)
+    if valid and context and context.get("working_feedback") and session.state in REVIEW_STATES | {CycleState.AWAITING_ATTEMPT_CLARIFICATION}:
+        allowed.append("submit_attempt")
     if context and valid and session.state != CycleState.CLOSED:
         if (context.get("response_mode") == "free_response" and not context.get("choices")
                 and "submit_attempt" in allowed):

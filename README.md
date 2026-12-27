@@ -4,12 +4,37 @@ MathTutor 是一款桌面数学学习软件。写下自己的一步推导，看�
 
 **[在线试一道方程](https://coscatld.github.io/MathTutor/zh/demo/)** · [产品官网](https://coscatld.github.io/MathTutor/zh/) · [第一次使用](https://coscatld.github.io/MathTutor/zh/docs/user/quick-start/) · [Try it in English](https://coscatld.github.io/MathTutor/en/demo/)
 
+## MathTutor Bench V3 · 中文数学评测集
+
+**[在 Hugging Face 浏览 4,608 题](https://huggingface.co/datasets/coscatld/mathtutor)** · [题库设计与质量检查](docs/eval/V3_BANK.md) · [生成器与复现实验](benchmarks/v3/) · [同底模对照与失败分析](docs/eval/V3.md) · [DeepTutor 评测范围](docs/eval/V3_DEEPTUTOR.md)
+
+高中数学、微积分、线性代数与统计学各 1,152 题。48 个原创题族各生成 96 道四选一变式，附推导与精确数值答案。两套计算程序逐题复核。开发集包含 36 个题族，测试集完整留出另外 12 个题族，共 1,152 题。难度按结构划分，尚未用真实学生数据校准。
+
+- **同底模短推理**　在 1,152 道合成测试题上，原生 Qwen3-4B 答对 590 题（51.22%），接入 MathTutor 数学工具后答对 690 题（59.90%）。两组按明确的末尾选项计分。另在 96 道相同题目上对照 DeepTutor Chat。详见[逐题记录与适用范围](docs/eval/V3.md)。
+- **精确计算**　支持有界多项式与有理函数、矩阵运算、复数、部分概率统计问题和凸多边形分割。题意不完整或无法唯一核验时放弃本地判定。模型建议不直接计入掌握度。
+- **教学评测**　在不同会话中提交正确和错误推导，单独统计正解误报、错行命中与提示后的纠错。比较原生 Qwen3-4B、DeepTutor Chat 和 MathTutor 时，同时记录限选偏差、输出格式和截断情况。
+
+![四个学科的单选结果与同底模短推理对照](docs/eval/v3/comparison.png)
+
+## 高中数学工作台 · V2 开发版
+
+[90 秒真实操作](docs/eval/assets/highschool/workbench.mp4) · [专题题库与复核范围](docs/HIGHSCHOOL_BANK.md) · [V2 评测卡](docs/eval/V2.md) · [零费用复现](benchmarks/highschool/README.md) · [双语官网本地预览](docs/eval/V2_SITE.md)
+
+- **探索极值点**　输入 `讨论 f(x)=x³−3ax 的极值点个数，a 是实数`。拖动参数和切点，在 `a=0` 时对照导数符号表，检查驻点两侧的符号。
+- **作出正投影**　在首页选正方体示例，或粘贴题图后点「裁剪与转写」。核对点标，仅插入文字。选择 AC₁ 和底面，观察 AC 与直角三角形，再改高度做长方体变式。
+- **订正与复测**　输入 `2x+3=7`，点「我来写」，分两行输入 `2x=10` 和 `x=2`。按 Ctrl / ⌘ + Enter 提交，订正首行，再点「重新核验」。从「题库 → 高中 → 专题练习」可练习 120 道新增题的指定中间量和最终数值。
+- **直接求解**　输入 `曲线 y=x² 在点 (1,1) 处的切线方程，给出完整解答`。对照斜率和点斜式，将图中横坐标拖到 1，核对切线 `y=2x−1`。若只要提示，把最后一句改为「只给提示」。
+
+按下方开发者入口启动。视频前 84 秒来自第一轮工作台，最后 6 秒展示 V2 求解和拖动切点。下列安装包和已部署的官网仍对应正式发布版。
+
 ## 下载与安装
 
 | 平台 | 安装包 | 首次使用 |
 | --- | --- | --- |
-| macOS · Apple Silicon | [下载 DMG](https://github.com/coscatld/MathTutor/releases/download/desktop-20261125/MathTutor-mac-arm64.dmg) | 打开磁盘映像，将 MathTutor 拖入“应用程序”。 |
-| Windows 10/11 · x64 | [下载 EXE](https://github.com/coscatld/MathTutor/releases/download/desktop-20261125/MathTutor-windows-x64.exe) | 打开安装程序，按向导完成安装。 |
+| macOS · Apple Silicon | [下载 DMG · 186.5 MB](https://github.com/coscatld/MathTutor/releases/download/desktop-20261125/MathTutor-mac-arm64.dmg) | 打开磁盘映像，将 MathTutor 拖入“应用程序”。 |
+| Windows 10/11 · x64 | [下载 EXE · 143.2 MB](https://github.com/coscatld/MathTutor/releases/download/desktop-20261125/MathTutor-windows-x64.exe) | 打开安装程序，按向导完成安装。 |
+
+表中为 `desktop-20261125` 的单个安装包下载大小（1 MB = 1,000,000 字节）。只需选择当前平台。
 
 打开应用即可离线练习。设置里可以切换语言、连接模型或启用知乎。安装步骤和文件校验值见[安装指南](https://coscatld.github.io/MathTutor/zh/docs/user/installation/)与[发布记录](https://github.com/coscatld/MathTutor/releases/tag/desktop-20261125)。
 
@@ -30,8 +55,13 @@ MathTutor 是一款桌面数学学习软件。写下自己的一步推导，看�
 ```mermaid
 flowchart LR
     E[Electron 桌面] --> W[Next.js / React 工作台]
+    W --> F[MathLive · 本机图像转写]
+    W --> G[函数与切线 · Three.js 相机与 SVG 图形]
+    F -->|核对后的题目| W
     W -->|WebSocket 对话 · HTTP 资料与设置| API[FastAPI 本机服务]
     API --> T[教学状态与提示策略]
+    T --> Q[专题题库 · 讨论与分项反馈]
+    Q -->|按题目修订隔离首答与帮助| DB
     T --> V[解析器 · 精确有理运算 · 步骤核验]
     V --> L[学习证据 · 复习调度]
     L --> DB[(SQLite)]
@@ -59,7 +89,19 @@ npm --prefix web run dev
 
 打开 `http://127.0.0.1:3000`，后端默认监听 `127.0.0.1:8001`。提交改动前可运行 `python scripts/check.py`。[贡献指南](CONTRIBUTING.md)
 
-### 评测结果
+### 复跑评测
+
+安装开发依赖后，在仓库根目录运行 `python scripts/benchmark_offline.py`。无需模型密钥。结果保存在 `build/offline-bench/summary.json`，同目录保留逐行判定、合成回合和模板对话记录。任一检查失败时命令返回非零状态。
+
+对照[开发版评测记录](docs/eval/V2.md)，844 条高考题干中进入数学路径且未触发边界提示的数量从第一轮的 545 条增至 780 条。另有 55 条触发解析提示、9 条进入普通对话。该诊断只测路由。真实单选和首错定位见[同底模试验](docs/eval/V2_EXTERNAL.md)，其中包含严格计分时的退步与误报。
+
+仓库内含 226 道高中参考题和 120 道专题数值练习。持有配套 32 题文件时，在启动后端的终端先执行 `export MATHTUTOR_REFERENCE_PACK="$HOME/Downloads/MathTutor-HighSchool-32.json"`。仅匹配原文件校验值时加载，均为参考题。
+
+本机文字识别优先使用 macOS Vision（需安装 Xcode 或命令行工具）。其他环境可安装带 `chi_sim` 和 `eng` 的 Tesseract，或直接对照图片录入。识别结果需本人核对，选区仅送本机服务。若选择将原图用于模型提问，需在输入区明确勾选同意。模型可能使用云端服务。函数符号表和空间示意图可用于探索，图上读数不直接计入掌握度。
+
+本地开发环境中运行 `python scripts/check_highschool.py --baseline` 复跑改造前后的离线校验。完整检查还需先运行 `npm --prefix desktop ci`。该命令安装桌面端依赖，`python scripts/check.py` 运行源代码检查。
+
+### 历史评测结果
 
 | 项目 | 数据与比较 | 结果 |
 | --- | --- | --- |
@@ -69,7 +111,20 @@ npm --prefix web run dev
 | 错误模式辨别 | 固定种子 0，有符号减法，三个问题内辨别已知规则的 200 个合成回合 | 主动选题 200/200，随机选题 165/200，固定顺序 43/200。[分项指标](docs/research/learning-loop-20261111/metrics.json) |
 | 四套公开数学辅导基准 | 两次 MathTutor 构建使用同一 DeepSeek Flash，独立模型评审 191 条教学回应 | 六项标准平均满足率从 78.36% 到 88.22%。包含客观任务的完整分析集为 311 条。[实验报告](docs/eval/OPEN_SOURCE_BENCHMARK_20261016.md) · [评分协议](benchmarks/opensource/PROTOCOL.md) |
 
-逐行核验可用 `python benchmarks/steps/evaluate.py` 复现。表中每项给出了各自的样本和比较对象。真实学生第 7 天独立迁移通过率尚待随访测量。[更多复现命令](https://coscatld.github.io/MathTutor/zh/docs/developer/testing-evaluation/)
+表中每项给出了各自的样本和比较对象。真实学生第 7 天独立迁移通过率尚待随访测量。[更多复现命令](https://coscatld.github.io/MathTutor/zh/docs/developer/testing-evaluation/)
+
+### 对比桌面安装包
+
+[V2 安装包实测](docs/eval/V2_PACKAGING.md)区分上游裁剪、进一步精简和加入高中功能后的净变化，正式下载链接不变。
+
+打包配置只保留中英文 Chromium 语言资源，过滤前端源码映射、部分 Python 构建产物和 NumPy 测试文件。构建时会检查复制后的离线环境。请在同一系统和架构上使用相同依赖、签名方式和构建参数生成两版安装包，再用实际文件路径运行以下命令。
+
+```sh
+node desktop/scripts/compare-package-size.cjs before.dmg after.dmg
+node desktop/scripts/compare-package-size.cjs before.exe after.exe
+```
+
+输出包含字节数、十进制 MB、SHA-256 和相对旧包的降幅。只传一个文件可单独测量。压缩前的文件删减量不能直接换算为下载降幅。
 
 ## 许可证
 

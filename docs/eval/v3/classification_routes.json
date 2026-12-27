@@ -1,0 +1,18 @@
+{
+  "before": "c4f2dade84440f7027df3d84c8ccd2aa14ece768",
+  "after_sha256": "c3604fc086a58081bbbd91ee74a44e7688865bcaf16209079782e8416fa0088b",
+  "checks": {
+    "bank": {
+      "n": 1152,
+      "routes": "8805d4d23b72b571a43fa9da9e40f951f6fdee253b45d693dc46f5ada8682ff4"
+    },
+    "external": {
+      "n": 244,
+      "routes": "37a62d0c4a03aca4c35931f10103e7df787dc500611f600a591f7970cf34ad36"
+    },
+    "controls": {
+      "n": 180,
+      "routes": "9f35cacf45a501ef53a8aebee3a8e9eb2937a318d8458ca227eb19029181ef66"
+    }
+  }
+}

@@ -338,6 +338,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/math-tutor/desktop/exercise-bank/high-school": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * High School Index
+         * @description A student-specific, answer-free search index, separate from the v2 counts.
+         */
+        get: operations["high_school_index_api_v2_math_tutor_desktop_exercise_bank_high_school_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/math-tutor/desktop/exercise-bank/points/{code}": {
         parameters: {
             query?: never;
@@ -349,6 +369,24 @@ export interface paths {
         get: operations["get_question_bank_point_api_v2_math_tutor_desktop_exercise_bank_points__code__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/math-tutor/desktop/exercise-bank/questions/{question_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** High School Question */
+        get: operations["high_school_question_api_v2_math_tutor_desktop_exercise_bank_questions__question_id__get"];
+        put?: never;
+        /** High School Activity */
+        post: operations["high_school_activity_api_v2_math_tutor_desktop_exercise_bank_questions__question_id__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1586,6 +1624,19 @@ export interface components {
             /** Retention Limit */
             retention_limit: number;
         };
+        /** BankActivity */
+        BankActivity: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "practice" | "graph" | "checkpoint" | "step" | "answer" | "hint" | "solution";
+            /**
+             * Answer
+             * @default
+             */
+            answer?: string;
+        };
         /** BinaryEvidenceCounts */
         BinaryEvidenceCounts: {
             /** Correct */
@@ -1595,7 +1646,10 @@ export interface components {
         };
         /** Body_import_document_api_v2_math_tutor_desktop_documents_import_post */
         Body_import_document_api_v2_math_tutor_desktop_documents_import_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** BootstrapPayload */
@@ -4132,6 +4186,41 @@ export interface operations {
             };
         };
     };
+    high_school_index_api_v2_math_tutor_desktop_exercise_bank_high_school_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                Authorization?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                dt_token?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_question_bank_point_api_v2_math_tutor_desktop_exercise_bank_points__code__get: {
         parameters: {
             query?: never;
@@ -4146,6 +4235,88 @@ export interface operations {
             };
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    high_school_question_api_v2_math_tutor_desktop_exercise_bank_questions__question_id__get: {
+        parameters: {
+            query: {
+                revision: string;
+            };
+            header?: {
+                Authorization?: string | null;
+            };
+            path: {
+                question_id: string;
+            };
+            cookie?: {
+                dt_token?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    high_school_activity_api_v2_math_tutor_desktop_exercise_bank_questions__question_id__post: {
+        parameters: {
+            query: {
+                revision: string;
+            };
+            header?: {
+                Authorization?: string | null;
+            };
+            path: {
+                question_id: string;
+            };
+            cookie?: {
+                dt_token?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankActivity"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

@@ -47,7 +47,7 @@ def upload_body_limit(path: str) -> int | None:
         _DESKTOP + "/community/sources/import",
     }:
         return 32 * _MIB + _MULTIPART_OVERHEAD
-    if path == "/api/v2/math-tutor/images":
+    if path in {"/api/v2/math-tutor/images", "/api/v2/math-tutor/image-transcription"}:
         return 10 * _MIB + _MULTIPART_OVERHEAD
     if path in {
         _DESKTOP + "/documents/import",

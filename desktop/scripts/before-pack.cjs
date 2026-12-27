@@ -12,4 +12,6 @@ module.exports = async function beforePack(context) {
   const resource = context.packager.config.extraResources.find(item => item.to === "python-runtime");
   if (!resource) throw new Error("Missing python-runtime resource contract");
   resource.from = path.resolve(runtime);
+  const vendor = context.packager.config.extraResources.find(item => item.to === "web/vendor_modules");
+  require("./native-image-codec.cjs").selectCodec(vendor);
 };

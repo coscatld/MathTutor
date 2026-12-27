@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { CURRENT_ASSETS } from '../lib/releases.ts';
 
 const outDir = join(process.cwd(), 'out');
 const errors = [];
@@ -44,6 +45,8 @@ const required = [
   'en/docs/user/knowledge-exploration/index.html',
   'zh/docs/developer/architecture/index.html',
   'en/docs/developer/architecture/index.html',
+  'zh/docs/developer/testing-evaluation/index.html',
+  'en/docs/developer/testing-evaluation/index.html',
   'sitemap.xml',
   'robots.txt',
   'favicon.svg',
@@ -54,6 +57,27 @@ const required = [
 
 for (const rel of required) {
   if (!existsSync(join(outDir, rel))) fail(`missing ${rel}`);
+}
+
+for (const locale of ['zh', 'en']) {
+  const demo = join(outDir, locale, 'demo/index.html');
+  if (existsSync(demo)) {
+    const source = readFileSync(demo, 'utf8');
+    for (const topic of ['calculus', 'solid', 'equation']) {
+      if (!source.includes(`href="#${topic}"`)) fail(`${locale} demo missing ${topic}`);
+    }
+  }
+  const page = join(outDir, locale, 'download/index.html');
+  if (!existsSync(page)) continue;
+  const html = readFileSync(page, 'utf8');
+  for (const asset of CURRENT_ASSETS) {
+    const size = `${(asset.sizeBytes / 1_000_000).toFixed(1)} MB`;
+    const label = html.split(`href="${asset.url}"`)[1]?.split('</a>')[0].replace(/^[^>]*>/, '');
+    if (!/^[0-9a-f]{64}$/.test(asset.sha256) || !html.includes(asset.sha256))
+      fail(`${locale} SHA-256 missing for ${asset.filename}`);
+    if (!html.includes(asset.sizeBytes.toLocaleString('en-US'))) fail(`${locale} byte count missing for ${asset.filename}`);
+    if (!label?.includes(size)) fail(`${locale} download link or size missing for ${asset.filename}`);
+  }
 }
 
 const htmlFiles = existsSync(outDir)

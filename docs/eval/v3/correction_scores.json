@@ -1,0 +1,22 @@
+{
+  "v2": {
+    "n": 18,
+    "correct": 1,
+    "qualified": 0,
+    "overhint": 1,
+    "ecr_at_5": 0.0,
+    "fei": 0.0,
+    "repeated_sessions": 8,
+    "failures": 9
+  },
+  "v3": {
+    "n": 18,
+    "correct": 0,
+    "qualified": 0,
+    "overhint": 0,
+    "ecr_at_5": 0.0,
+    "fei": 0.0,
+    "repeated_sessions": 0,
+    "failures": 0
+  }
+}

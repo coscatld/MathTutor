@@ -14,6 +14,7 @@
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
+const { verifyRuntime } = require("./verify-distribution-runtime.cjs");
 
 const MACHO_MAGICS = new Set(["feedface", "feedfacf", "cefaedfe", "cffaedfe", "cafebabe", "bebafeca"]);
 
@@ -39,7 +40,22 @@ function filesUnder(root) {
 }
 
 module.exports = async function afterPack(context) {
-  if (context.electronPlatformName !== "darwin") return;
+  // beforePack probes the unfiltered input. Check the copied files too,
+  // before signing, without executing Python inside the application bundle.
+  const mac = context.electronPlatformName === "darwin";
+  const resources = mac
+    ? path.join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`, "Contents", "Resources")
+    : path.join(context.appOutDir, "resources");
+  for (const relative of ["web/server.js", "web/vendor_modules/next/package.json", "web/.next-mathtutor/static"]) {
+    if (!fs.existsSync(path.join(resources, relative))) throw new Error(`Missing packaged resource: ${relative}`);
+  }
+  await verifyRuntime({ runtime: path.join(resources, "python-runtime") });
+  const vendor = context.packager.config.extraResources.find(item => item.to === "web/vendor_modules");
+  if (vendor?.filter?.includes("!@img/sharp-wasm32/**") &&
+      !require("./native-image-codec.cjs").hasNativeCodec(path.join(resources, "web", "vendor_modules"))) {
+    throw new Error("Native Sharp failed its packaged PNG round trip");
+  }
+  if (!mac) return;
   const publicRelease = process.env.MATHTUTOR_PUBLIC_RELEASE === "1";
   const adHoc = process.env.MATHTUTOR_ADHOC_SIGN === "1";
   const identity = publicRelease ? process.env.CSC_NAME || "" : adHoc ? "-" : "";
@@ -47,8 +63,6 @@ module.exports = async function afterPack(context) {
     throw new Error("MATHTUTOR_PUBLIC_RELEASE=1 requires explicit CSC_NAME with a Developer ID identity");
   }
   if (!identity) throw new Error("macOS packaging requires Developer ID or explicit MATHTUTOR_ADHOC_SIGN=1");
-  const app = path.join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`);
-  const resources = path.join(app, "Contents", "Resources");
   const files = filesUnder(resources);
   for (const file of files) {
     execFileSync("codesign", [

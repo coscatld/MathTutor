@@ -1,0 +1,70 @@
+name: Native installer measurements
+
+# Separate from publication. This workflow has no keychain, signing or release secrets.
+on:
+  pull_request:
+    branches: ['codex/desktop-size-offline-bench-20261227']
+  workflow_dispatch:
+    inputs:
+      macos_python_archive_url:
+        description: Pinned relocatable CPython install-only arm64 archive URL (HTTPS)
+        type: string
+        required: true
+      macos_python_archive_sha256:
+        description: Independently verified SHA256 of the archive
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["windows-latest"]' || '["windows-latest","macos-15"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 70
+    env:
+      PYTHONUTF8: '1'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # A historical tag has angle brackets, which are invalid on NTFS.
+          # Fetch the exact baselines separately, without importing remote tags.
+          fetch-depth: 1
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Fetch just the two baseline commits
+        run: git fetch --no-tags --depth=1 origin 648c2ff7485daf7dead28cecf21af71e2c9d8710 12a79eb48c0cce3569c2438056be54be7a50055e
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare a single verified runtime for all macOS builds
+        if: runner.os == 'macOS'
+        env:
+          PYTHON_URL: ${{ inputs.macos_python_archive_url }}
+          PYTHON_SHA: ${{ inputs.macos_python_archive_sha256 }}
+        run: >-
+          python desktop/scripts/prepare-macos-python-runtime.py
+          --archive-url "$PYTHON_URL" --sha256 "$PYTHON_SHA" --output .runtime/probe
+      - name: Prepare the same embedded runtime for all Windows builds
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: >-
+          ./desktop/scripts/prepare-windows-python-runtime.ps1
+          -OutputPath .runtime/probe -BuildPython python -BuildPythonArgs @()
+      - name: Build and test on the native host without publishing installers
+        run: python desktop/scripts/measure-native.py .runtime/probe build/measurements
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: measurements-${{ matrix.os }}
+          path: build/measurements/*.json
+          if-no-files-found: warn

@@ -1,0 +1,122 @@
+{
+  "P0-P1": {
+    "after": {
+      "bytes": 158663897,
+      "mb": 158.663897,
+      "name": "MathTutor-0.8.0-mac-arm64.dmg",
+      "sha256": "775a583f0747eab48b1b4de4c8da6d66b1e3f1449d3f94f44dce7c724fda11b3"
+    },
+    "before": {
+      "bytes": 186501869,
+      "mb": 186.501869,
+      "name": "MathTutor-0.8.0-mac-arm64.dmg",
+      "sha256": "9aff3da9c9fc7bf646f750789e94707e6ff8d473d42a9a44b683d8e26b616ac4"
+    },
+    "bytes_per_mb": 1000000,
+    "delta_bytes": -27837972,
+    "delta_mb": -27.837972,
+    "format": "dmg",
+    "platform": "macOS",
+    "reduction_percent": 14.926377
+  },
+  "P0-P1R": {
+    "after": {
+      "bytes": 153744974,
+      "mb": 153.744974,
+      "name": "MathTutor-0.8.0-mac-arm64.dmg",
+      "sha256": "55846b2e9302a3be3875cb52a7bdcac4aa38b31c90bd0491ee10b6d557077cba"
+    },
+    "before": {
+      "bytes": 186501869,
+      "mb": 186.501869,
+      "name": "MathTutor-0.8.0-mac-arm64.dmg",
+      "sha256": "9aff3da9c9fc7bf646f750789e94707e6ff8d473d42a9a44b683d8e26b616ac4"
+    },
+    "bytes_per_mb": 1000000,
+    "delta_bytes": -32756895,
+    "delta_mb": -32.756895,
+    "format": "dmg",
+    "platform": "macOS",
+    "reduction_percent": 17.563843
+  },
+  "P0-P2": {
+    "after": {
+      "bytes": 154148970,
+      "mb": 154.14897,
+      "name": "MathTutor-0.8.0-mac-arm64.dmg",
+      "sha256": "e149b6a3ea069c82ab164f8db86499d29c0513d966028c5001773ed10b0115dd"
+    },
+    "before": {
+      "bytes": 186501869,
+      "mb": 186.501869,
+      "name": "MathTutor-0.8.0-mac-arm64.dmg",
+      "sha256": "9aff3da9c9fc7bf646f750789e94707e6ff8d473d42a9a44b683d8e26b616ac4"
+    },
+    "bytes_per_mb": 1000000,
+    "delta_bytes": -32352899,
+    "delta_mb": -32.352899,
+    "format": "dmg",
+    "platform": "macOS",
+    "reduction_percent": 17.347225
+  },
+  "P1-P1R": {
+    "after": {
+      "bytes": 153744974,
+      "mb": 153.744974,
+      "name": "MathTutor-0.8.0-mac-arm64.dmg",
+      "sha256": "55846b2e9302a3be3875cb52a7bdcac4aa38b31c90bd0491ee10b6d557077cba"
+    },
+    "before": {
+      "bytes": 158663897,
+      "mb": 158.663897,
+      "name": "MathTutor-0.8.0-mac-arm64.dmg",
+      "sha256": "775a583f0747eab48b1b4de4c8da6d66b1e3f1449d3f94f44dce7c724fda11b3"
+    },
+    "bytes_per_mb": 1000000,
+    "delta_bytes": -4918923,
+    "delta_mb": -4.918923,
+    "format": "dmg",
+    "platform": "macOS",
+    "reduction_percent": 3.100216
+  },
+  "P1-P2": {
+    "after": {
+      "bytes": 154148970,
+      "mb": 154.14897,
+      "name": "MathTutor-0.8.0-mac-arm64.dmg",
+      "sha256": "e149b6a3ea069c82ab164f8db86499d29c0513d966028c5001773ed10b0115dd"
+    },
+    "before": {
+      "bytes": 158663897,
+      "mb": 158.663897,
+      "name": "MathTutor-0.8.0-mac-arm64.dmg",
+      "sha256": "775a583f0747eab48b1b4de4c8da6d66b1e3f1449d3f94f44dce7c724fda11b3"
+    },
+    "bytes_per_mb": 1000000,
+    "delta_bytes": -4514927,
+    "delta_mb": -4.514927,
+    "format": "dmg",
+    "platform": "macOS",
+    "reduction_percent": 2.845592
+  },
+  "P1R-P2": {
+    "after": {
+      "bytes": 154148970,
+      "mb": 154.14897,
+      "name": "MathTutor-0.8.0-mac-arm64.dmg",
+      "sha256": "e149b6a3ea069c82ab164f8db86499d29c0513d966028c5001773ed10b0115dd"
+    },
+    "before": {
+      "bytes": 153744974,
+      "mb": 153.744974,
+      "name": "MathTutor-0.8.0-mac-arm64.dmg",
+      "sha256": "55846b2e9302a3be3875cb52a7bdcac4aa38b31c90bd0491ee10b6d557077cba"
+    },
+    "bytes_per_mb": 1000000,
+    "delta_bytes": 403996,
+    "delta_mb": 0.403996,
+    "format": "dmg",
+    "platform": "macOS",
+    "reduction_percent": -0.26277
+  }
+}

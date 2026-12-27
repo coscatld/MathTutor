@@ -1,0 +1,21 @@
+{
+  "phase": "correction",
+  "base": "4b9cba0ef95ba87e6b073c551313a63a903666a0bd88c823d07aa46d8a14eea3",
+  "candidate": "eb7bb1004d87b3d7f7071ee5e78760927bd090756eaa731ee9b51d726a1aa5d8",
+  "driver": "aae7b76b3705d49b02dd26e84fea6b044d66e90dfdd178526f715e1b0088623a",
+  "rows": [
+    {
+      "id": "dev-stationary",
+      "expected_calls": 5,
+      "prompts_equal": true,
+      "same_turns": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "all_equal": true
+    }
+  ]
+}

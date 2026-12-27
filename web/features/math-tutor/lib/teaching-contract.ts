@@ -1,5 +1,5 @@
 /** Public projections are shared by live frames and restart hydration. */
-import type { ActiveOffer, ChoiceSet, DiagnosisSummary, EvidenceSummary, ProblemContext, TeachingPlan } from "../types";
+import type { WorkingLine, ActiveOffer, ChoiceSet, DiagnosisSummary, EvidenceSummary, ProblemContext, TeachingPlan } from "../types";
 
 function record(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
@@ -22,7 +22,21 @@ export function projectProblemContext(value: unknown): ProblemContext | null {
   if (!raw || !text(raw.problem_id)) return null;
   const subgoal = record(raw.current_subgoal);
   const choices = projectChoices(raw.choices);
-  return { problem_id: text(raw.problem_id), display_text: text(raw.display_text), skill_ids: strings(raw.skill_ids),
+  const feedback = record(raw.working_feedback);
+  const lines:WorkingLine[] = [];
+  if (Array.isArray(feedback?.lines)) for (const entry of feedback.lines) {
+    const row = record(entry), status = row?.status;
+    if (!row || !count(row.line) || !["verified","refuted","unchecked","pending","verified_final"].includes(text(status))) continue;
+    lines.push({line:count(row.line), previous_line:count(row.previous_line), status:status as WorkingLine["status"], hint:text(row.hint)});
+  }
+  return {
+    ...(feedback && count(feedback.revision) && text(feedback.text) && lines.length ? {
+      working_feedback:{revision:count(feedback.revision),text:text(feedback.text),lines}
+    }:{}),
+    ...(["solution","hint","check","explore","practice"].includes(text(raw.help_mode)) ? {help_mode:raw.help_mode as ProblemContext["help_mode"]}:{}),
+    ...(typeof raw.solution_seen === "boolean" ? {solution_seen:raw.solution_seen}:{}),
+    ...(text(raw.diagnostic_probe) ? {diagnostic_probe:text(raw.diagnostic_probe)}:{}),
+    problem_id: text(raw.problem_id), display_text: text(raw.display_text), skill_ids: strings(raw.skill_ids),
     ...(raw.response_mode === "free_response" || raw.response_mode === "single_choice" ? { response_mode: raw.response_mode } : {}),
     ...(raw.observation_kind === "independent_transfer" || raw.observation_kind === "diagnostic" ? { observation_kind: raw.observation_kind } : {}),
     ...(typeof raw.options_exposed === "boolean" ? { options_exposed: raw.options_exposed } : {}),

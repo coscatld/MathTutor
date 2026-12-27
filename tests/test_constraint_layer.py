@@ -135,16 +135,17 @@ async def test_controller_zero_over_zero_goes_to_tutor() -> None:
 
 
 @pytest.mark.asyncio
-async def test_controller_limit_is_not_decided_by_an_unverified_model_answer() -> None:
+async def test_controller_limit_allows_ungraded_model_explanation() -> None:
     class ChatResponder:
         async def respond(self, text, *, history=(), problem_context="", unstructured_math=False):
-            pytest.fail("An unsupported solving operation cannot obtain an answer from the model")
+            assert unstructured_math and json.loads(problem_context)["original_question"] == text
+            return "先考虑单位圆上正弦与弧长之间的比较。"
 
     controller = MathTutorController(chat_responder=ChatResponder())
     events = await _turn(controller, "lim", r"求 \lim_{x\to0}\frac{\sin x}{x}")
     blob = _blob(events)
     assert "没法确定" not in blob
-    assert "超出当前可逐步核验" in blob
+    assert "单位圆" in blob and "已核验" not in blob
 
 
 @pytest.mark.asyncio

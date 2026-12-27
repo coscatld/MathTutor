@@ -1,5 +1,11 @@
 # Changelog
 
+## High school workbench · Unreleased
+
+- Explore stationary points and projections in linked interactive diagrams. Insert editable formulas or confirm a locally transcribed image selection before sending text.
+- Request hints or full explanations, edit a derivation and recheck its lines. Keep assisted corrections separate from independent first attempts.
+- Add 120 exercises across calculus and geometry with exact numeric checks and support an optional local pack of 32 reference problems. See [coverage](docs/HIGHSCHOOL_BANK.md) and [evaluation](docs/eval/HIGHSCHOOL.md).
+
 ## Learning and open references · 2026-11-25
 
 - Check sequences of algebra steps. Equivalent intermediate forms stay open, and feedback identifies the first unsupported or incorrect line. The composer offers math shortcuts and can keep scratch images local during typed attempts.

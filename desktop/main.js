@@ -821,6 +821,29 @@ function committed(frames) {
 }
 
 async function runSmokeFull() {
+  // On Windows child.kill() only terminates the root. A spawned verifier can
+  // retain the old backend's working directory even across the restart.
+  async function stopSmokeChild(child) {
+    if (process.platform !== "win32") {
+      child.kill("SIGTERM");
+      return waitChildExit(child);
+    }
+    const pid = child.pid;
+    if (!Number.isSafeInteger(pid) || pid <= 0 || child.exitCode != null || child.signalCode != null) {
+      throw new Error("Missing live smoke child");
+    }
+    const tracked = [pid, ...descendantPids([pid])];
+    const exited = waitChildExit(child);
+    const result = spawnSync(path.join(process.env.SystemRoot, "System32", "taskkill.exe"),
+      ["/PID", String(pid), "/T", "/F"], { windowsHide: true, timeout: 15000 });
+    if (result.status !== 0 && processIsAlive(pid)) {
+      child.kill("SIGTERM");
+      throw new Error("Failed to stop smoke process tree");
+    }
+    await exited;
+    if (!await waitForProcessesGone(tracked)) throw new Error("Smoke descendant survived shutdown");
+  }
+
   const smokeDir = fs.mkdtempSync(path.join(os.tmpdir(), "mathtutor-smoke-full-"));
   log(`smoke-full: 临时数据目录 ${smokeDir}`);
   const results = [];
@@ -1234,8 +1257,7 @@ async function runSmokeFull() {
   // 7. Restart semantics: kill the backend, respawn on the same port,
   //    readiness again + cycle state survived (durable SQLite).
   log("smoke-full: 重启 backend 子进程（restart 语义）…");
-  backendChild.kill("SIGTERM");
-  await waitChildExit(backendChild);
+  await stopSmokeChild(backendChild);
   backendChild = spawnBackend();
   await waitForHttp(`${backendUrl}/health`, BACKEND_READY_TIMEOUT_MS, "重启后的本地辅导服务");
   record("restart-health", true);
@@ -1274,16 +1296,15 @@ async function runSmokeFull() {
   const trackedPids = [backendChild.pid, frontendChild.pid, ...descendantPids([
     backendChild.pid, frontendChild.pid,
   ])];
-  backendChild.kill("SIGTERM");
-  frontendChild.kill("SIGTERM");
-  await waitChildExit(backendChild);
-  await waitChildExit(frontendChild);
+  await Promise.all([stopSmokeChild(backendChild), stopSmokeChild(frontendChild)]);
   const processesGone = await waitForProcessesGone(trackedPids);
   let dataGone = false;
   try {
-    fs.rmSync(smokeDir, { recursive: true, force: true });
+    fs.rmSync(smokeDir, { recursive: true, force: true,
+      maxRetries: process.platform === "win32" ? 10 : 0, retryDelay: 150 });
     dataGone = !fs.existsSync(smokeDir);
-  } catch {
+  } catch (error) {
+    log("smoke-full: cleanup error " + error.code);
     dataGone = false;
   }
   await new Promise((resolve) => mockProvider.close(resolve));

@@ -535,11 +535,23 @@ export function sampleParametric(
   return pieces;
 }
 
-/** Central-difference slope of f at x; null when f is undefined nearby. */
+/** Numerical display only. A central difference alone hides jumps and cusps.
+ * Require both one-sided estimates to converge to the same finite slope. */
 export function derivative(f: (x: number) => number | null, x: number, h: number): number | null {
-  const a = f(x - h);
-  const b = f(x + h);
-  return a === null || b === null ? null : ok((b - a) / (2 * h));
+  const y = f(x);
+  if (y === null || !Number.isFinite(y) || !Number.isFinite(h) || h <= 0) return null;
+  for (let i = 0; i < 6; i++, h /= 4) {
+    if (x - h / 2 === x || x + h / 2 === x) break;
+    const left = f(x - h), right = f(x + h);
+    const l = f(x - h / 2), r = f(x + h / 2);
+    if (left === null || right === null || l === null || r === null) return null;
+    const a = (4 * (y - l) - (y - left)) / h;
+    const b = (4 * (r - y) - (right - y)) / h;
+    const d = (r - l) / h;
+    const error = Math.max(Math.abs(a - b), Math.abs((a + b) / 2 - d));
+    if (error <= 1e-6 * (1 + Math.abs(d))) return ok((a + b) / 2);
+  }
+  return null;
 }
 
 /** View ranges; with equal aspect the shorter range grows so one unit is equal on both axes. */

@@ -199,6 +199,7 @@ class MathTutorController:
             offer_after_solved=self._offer_after_solved,
             personal_memory_context=self._personal_memory_context,
             realize_utterance=self._realize_utterance,
+            record_explanation_help=self._record_graph_help,
             redraw_on_canvas=self._redraw_on_canvas,
             remember_recovery=self._remember_recovery,
             run_explicit=self._run_explicit,
@@ -223,6 +224,7 @@ class MathTutorController:
             dialogue=self._dialogue,
             emit=self._emit,
             offer_after_solved=self._offer_after_solved,
+            record_explanation_help=self._record_graph_help,
             step=self._step,
             teaching_context=self._teaching_context,
             service=self.service,
@@ -359,7 +361,7 @@ class MathTutorController:
         if command == SEND_MESSAGE_COMMAND:
             from mathtutor.application.function_graph import resolve_graph_request
             graph_request = resolve_graph_request(str(payload.get("text", "")), request.conversation_messages)
-            if graph_request is not None:
+            if graph_request is not None and graph_request != "画图探索":
                 await self._function_graph(owner.student_id, session, bound_verified, graph_request, stream)
                 return
             from mathtutor.application.network_chat import NetworkFallbackSink, network_reply
@@ -416,9 +418,6 @@ class MathTutorController:
             from mathtutor.application.discussion_notebook import public_discussion
             notebook = await self.sessions.teaching.load(owner.student_id, session.cycle.cycle_id)
             if public_discussion(notebook):
-                if command == "request_solution" and notebook.get("capability_boundary"):
-                    await self._dialogue(stream, session, "原题尚无可核验的完整解答。可以点击解释讨论概念，或选择一题能够逐步核验的练习。", "ASK_STUDENT")
-                    return
                 # Explicit teaching requests for a saved discussion use the same
                 # chat/verification path as typed questions. They do not enter
                 # the verified exercise state machine or create learning evidence.
@@ -602,7 +601,7 @@ class MathTutorController:
             return
         await self._dialogue(stream, session, f"{error}。{example}" if error else f"请告诉我要画哪个函数或图形。{example}", "TUTOR_CHAT")
 
-    async def _record_graph_help(self, owner_id, session, verified):
+    async def _record_graph_help(self, owner_id, session, verified, *, source="graph"):
         # Same delivery ledger as hints: a later attempt counts as assisted
         # once the client acknowledges that the graph was shown.
         from mathtutor.application.tutor_runtime import current_turn
@@ -610,7 +609,7 @@ class MathTutorController:
         teaching_context = await self._teaching_context(owner_id, session, verified)
         problem = verified[0]
         turn = current_turn.get()
-        delivery_id = f"graph:{session.cycle.cycle_id}:{turn.turn_id if turn else uuid4()}"
+        delivery_id = f"{source}:{session.cycle.cycle_id}:{turn.turn_id if turn else uuid4()}"
         delivery = {"session_id": str(session.session_id), "problem_id": str(problem.problem_id),
             "problem_revision": problem.content_hash, "item_family_id": problem.problem_type,
             "skill_ids": teaching_context["skill_ids"], "subgoal_id": current_subgoal(teaching_context)["id"],
@@ -667,35 +666,44 @@ class MathTutorController:
             follow_up=True,
         )
 
-    async def _show_math_boundary(self, session, owner_id, text, constraint, stream, *, client_session_id=""):
-        from mathtutor.application.constraint_layer import boundary_discussion_allowed, boundary_response
+    async def _show_math_boundary(self, session, owner_id, text, constraint, stream, *, client_session_id="", history=()):
+        from mathtutor.application.constraint_layer import boundary_response
         from mathtutor.application.bounded_calculus import derivative_question_receipt
         from mathtutor.application.bounded_rational_equation import rational_equation_receipt, render_rational_receipt
-        from mathtutor.application.discussion_notebook import SCHEMA
+        from mathtutor.application.discussion_notebook import new_notebook, public_discussion, school_task, teaching_mode
         from mathtutor.application.tutor_runtime import current_turn
+        from mathtutor.question_bank.highschool import lookup
 
-        message = boundary_response(constraint)
-        if not message:
+        if constraint.status is ConstraintStatus.HARD_FAIL:
             return False
-        receipt = derivative_question_receipt(text)
-        if receipt is None:
-            receipt = await rational_equation_receipt(text, self.service.verification_backend)
-        recovery = None
-        if receipt is None:
-            session, recovery = await self._remember_recovery(session, owner_id, text,
-                client_session_id=client_session_id, mathematical=True)
-        if receipt or boundary_discussion_allowed(constraint):
+        item = lookup(text)
+        if constraint.status is not ConstraintStatus.SOFT_FAIL and not item:
+            return False
+        message = "" if item else boundary_response(constraint)
+        receipt = None
+        if not message and not item and teaching_mode(text) not in {"hint", "check"}:
+            receipt = derivative_question_receipt(text)
+            if receipt is None:
+                receipt = await rational_equation_receipt(text, self.service.verification_backend)
+        if not message:
+            if session is not None and client_session_id:
+                previous = await self.sessions.teaching.load(owner_id, session.cycle.cycle_id)
+                if (public_discussion(previous) or session.state == CycleState.CLOSED
+                        or await self.sessions.load_verified(owner_id, session.cycle.cycle_id)):
+                    session = await self._replace_cycle(session, owner_id, client_session_id)
             if session is None and client_session_id:
                 session = await self.sessions.create(owner_id, client_session_id)
-            if session and not await self.sessions.load_verified(owner_id, session.cycle.cycle_id):
-                notebook = {"schema_version": SCHEMA, "problem_id": f"discussion-{uuid4()}",
-                    "display_text": text, "skill_ids": [], "lifecycle": "discussion", "student_focus": "",
-                    "discussed": [], "assessments": [], "capability_boundary": constraint.reason}
-                if recovery:
-                    notebook.update(recovery_problem=recovery, recovery_original_text=text)
-                if receipt:
-                    notebook["math_receipt"] = receipt
-                await self.sessions.teaching.save(owner_id, session.cycle.cycle_id, notebook)
+        recovery = None
+        if receipt is None and not item and not school_task(text):
+            session, recovery = await self._remember_recovery(session, owner_id, text,
+                client_session_id=client_session_id, mathematical=True)
+        if not message and session and not await self.sessions.load_verified(owner_id, session.cycle.cycle_id):
+            notebook = new_notebook(text, constraint=constraint, receipt=receipt)
+            if recovery:
+                notebook.update(recovery_problem=recovery, recovery_original_text=text)
+            if receipt:
+                notebook.update(help_mode="solution", solution_seen=True)
+            await self.sessions.teaching.save(owner_id, session.cycle.cycle_id, notebook)
         if receipt:
             message = (render_rational_receipt(receipt) if receipt["scope"] == "bounded_rational_equation" else
                        f"已核验导数：\\(\\frac{{d}}{{d{receipt['variable']}}}({receipt['expression']})"
@@ -708,7 +716,12 @@ class MathTutorController:
                 "constraint_receipt": constraint.boundary_receipt}})
         if session and session.state == CycleState.GROUNDING:
             await self._step(owner_id, session, CycleCommand.GROUNDING_UNSUPPORTED)
-        await self._dialogue(stream, session, message, "ASK_STUDENT")
+        if message:
+            await self._dialogue(stream, session, message, "ASK_STUDENT")
+        else:
+            await self._chat_message(session, text, history, stream, owner_id=owner_id,
+                                     client_session_id=client_session_id, unstructured_math=True,
+                                     agent_discussion=True)
         return True
 
     async def _begin_or_replace_problem(
@@ -721,7 +734,7 @@ class MathTutorController:
     ) -> None:
         constraint = evaluate_constraints(text)
         if await self._show_math_boundary(session, request.owner.student_id, text, constraint, stream,
-                                         client_session_id=request.session_id):
+                                         client_session_id=request.session_id, history=request.conversation_messages):
             return
         if constraint.reason == "resource_limit":
             await stream.error("这道表达式超出计算预算，请缩短式子或减小数值后重试。",

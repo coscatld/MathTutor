@@ -1,0 +1,48 @@
+{
+  "arms": {
+    "qwen": {
+      "n": 96,
+      "correct": 55,
+      "invalid": 2,
+      "model_calls": 96,
+      "accuracy": 0.572917
+    },
+    "deep": {
+      "n": 96,
+      "correct": 48,
+      "invalid": 8,
+      "model_calls": 96,
+      "accuracy": 0.5
+    },
+    "v3": {
+      "n": 96,
+      "correct": 60,
+      "invalid": 2,
+      "model_calls": 56,
+      "accuracy": 0.625
+    }
+  },
+  "reference": "qwen",
+  "v3_minus_reference": {
+    "groups": 12,
+    "n": 96,
+    "delta_pp": 5.21,
+    "ci95_pp": [
+      1.04,
+      10.42
+    ],
+    "wins": 5,
+    "losses": 0
+  },
+  "v3_minus_deep": {
+    "groups": 12,
+    "n": 96,
+    "delta_pp": 12.5,
+    "ci95_pp": [
+      2.08,
+      23.96
+    ],
+    "wins": 18,
+    "losses": 6
+  }
+}

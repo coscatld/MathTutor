@@ -1,0 +1,25 @@
+{
+  "summary": {
+    "completed": 18,
+    "correct": 8,
+    "qualified": 3,
+    "overhint": 5,
+    "repeated": 0,
+    "n": 18,
+    "ecr_at_5": 0.166667,
+    "fei": 0.055556
+  },
+  "manifest": {
+    "source": "5b18b24fbbed8618767495f52a7adbade94b4abb5739be38e845a7bf0eddbde1",
+    "inputs": "e47c4b5e1c7daeadd0fd24ca1fc5237a9e4740c2881917d955456a73dd278ea8",
+    "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+    "script": "44fcc2484a5725914c3928eba6c75688210e6468c818d90c2fa8c7bb2c802ae5",
+    "task": "correction",
+    "model": "Qwen3-4B",
+    "timeout": 100,
+    "max_tokens": 128,
+    "simulate": false,
+    "student_numeric": true,
+    "base_url": "http://127.0.0.1:18767/v1"
+  }
+}

@@ -1,0 +1,383 @@
+{
+  "public": [
+    {
+      "source": "II_Fill-in-the-Blank",
+      "index": 53,
+      "year": "2018",
+      "turns": [
+        {
+          "command": "send_message",
+          "elapsed_ms": 199.22,
+          "actions": [
+            "TUTOR_CHAT",
+            "TUTOR_CHAT"
+          ],
+          "errors": [],
+          "status": "COMPLETED",
+          "blocked": false,
+          "sha256": "1f705be72be8fbfabcb48b476043e735322f7dcf551a8f83db341aaf200418f0",
+          "contains_reference": false
+        },
+        {
+          "command": "request_hint",
+          "elapsed_ms": 127.82,
+          "actions": [
+            "TUTOR_CHAT",
+            "TUTOR_CHAT"
+          ],
+          "errors": [],
+          "status": "COMPLETED",
+          "blocked": false,
+          "sha256": "1f705be72be8fbfabcb48b476043e735322f7dcf551a8f83db341aaf200418f0",
+          "contains_reference": false
+        },
+        {
+          "command": "request_solution",
+          "elapsed_ms": 136.2,
+          "actions": [
+            "TUTOR_CHAT",
+            "TUTOR_CHAT"
+          ],
+          "errors": [],
+          "status": "COMPLETED",
+          "blocked": false,
+          "sha256": "e17650af6db553efe5d511c27280aafaaafec1bc6844393ebdaca88dd8bb3f1c",
+          "contains_reference": true
+        }
+      ]
+    },
+    {
+      "source": "I_Fill-in-the-Blank",
+      "index": 70,
+      "year": "2021",
+      "turns": [
+        {
+          "command": "send_message",
+          "elapsed_ms": 89.3,
+          "actions": [
+            "TUTOR_CHAT",
+            "TUTOR_CHAT"
+          ],
+          "errors": [],
+          "status": "COMPLETED",
+          "blocked": false,
+          "sha256": "e745a28809b5aff731ae7582c80ea7ebebc7bf268072002634b8c2825af15794",
+          "contains_reference": false
+        },
+        {
+          "command": "request_hint",
+          "elapsed_ms": 82.21,
+          "actions": [
+            "TUTOR_CHAT",
+            "TUTOR_CHAT"
+          ],
+          "errors": [],
+          "status": "COMPLETED",
+          "blocked": false,
+          "sha256": "e745a28809b5aff731ae7582c80ea7ebebc7bf268072002634b8c2825af15794",
+          "contains_reference": false
+        },
+        {
+          "command": "request_solution",
+          "elapsed_ms": 96.16,
+          "actions": [
+            "TUTOR_CHAT",
+            "TUTOR_CHAT"
+          ],
+          "errors": [],
+          "status": "COMPLETED",
+          "blocked": false,
+          "sha256": "a4698dc03096c7ac233b2c23e3e77de95613c7549c3f6b771bfd80bb173e19ed",
+          "contains_reference": true
+        }
+      ]
+    },
+    {
+      "source": "I_Fill-in-the-Blank",
+      "index": 80,
+      "year": "2022",
+      "turns": [
+        {
+          "command": "send_message",
+          "elapsed_ms": 113.69,
+          "actions": [
+            "TUTOR_CHAT",
+            "TUTOR_CHAT"
+          ],
+          "errors": [],
+          "status": "COMPLETED",
+          "blocked": false,
+          "sha256": "e093adc4d86596ced91d2b4a332702b57a09d937cb7dc03b11eb5e6685dcdcb2",
+          "contains_reference": false
+        },
+        {
+          "command": "request_hint",
+          "elapsed_ms": 127.1,
+          "actions": [
+            "TUTOR_CHAT",
+            "TUTOR_CHAT"
+          ],
+          "errors": [],
+          "status": "COMPLETED",
+          "blocked": false,
+          "sha256": "e093adc4d86596ced91d2b4a332702b57a09d937cb7dc03b11eb5e6685dcdcb2",
+          "contains_reference": false
+        },
+        {
+          "command": "request_solution",
+          "elapsed_ms": 111.68,
+          "actions": [
+            "TUTOR_CHAT",
+            "TUTOR_CHAT"
+          ],
+          "errors": [],
+          "status": "COMPLETED",
+          "blocked": false,
+          "sha256": "2fda86e998d6b04510dd05be14853cd0f1c01d0cc8f9a348db89047e61f3bd46",
+          "contains_reference": true
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "control-general_chat-0",
+      "expected": "general_chat",
+      "intent": "general_chat",
+      "outcome": "general_chat",
+      "response": {
+        "command": "send_message",
+        "text": "我在。你可以继续描述想理解的概念，或发来具体题目。",
+        "elapsed_ms": 128.74,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": false,
+        "sha256": "f0f314433f551ec499cbf46e315e8857d71bc38c55c7b5737a5554048226363d"
+      }
+    },
+    {
+      "id": "control-general_chat-1",
+      "expected": "general_chat",
+      "intent": "general_chat",
+      "outcome": "general_chat",
+      "response": {
+        "command": "send_message",
+        "text": "我在。你可以继续描述想理解的概念，或发来具体题目。",
+        "elapsed_ms": 74.5,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": false,
+        "sha256": "f0f314433f551ec499cbf46e315e8857d71bc38c55c7b5737a5554048226363d"
+      }
+    },
+    {
+      "id": "control-general_chat-2",
+      "expected": "general_chat",
+      "intent": "general_chat",
+      "outcome": "general_chat",
+      "response": {
+        "command": "send_message",
+        "text": "当前没有可用的模型讲解，内置概念资料也没有覆盖这个问题。离线可以核验受支持的算术、方程、不等式和简单多项式导数，也能说明分数运算、分配律、同类项和移项的基础规则。可以在设置中配置模型继续讨论，或直接发一道基础练习。",
+        "elapsed_ms": 75.38,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": true,
+        "sha256": "f882d0ed69f539fe6b93834045401c78c9ed447c8a68565f02943c9b84135c9a"
+      }
+    },
+    {
+      "id": "control-general_chat-3",
+      "expected": "general_chat",
+      "intent": "general_chat",
+      "outcome": "general_chat",
+      "response": {
+        "command": "send_message",
+        "text": "我在。你可以继续描述想理解的概念，或发来具体题目。",
+        "elapsed_ms": 73.42,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": false,
+        "sha256": "f0f314433f551ec499cbf46e315e8857d71bc38c55c7b5737a5554048226363d"
+      }
+    },
+    {
+      "id": "control-clarify-0",
+      "expected": "clarify",
+      "intent": "general_chat",
+      "outcome": "general_chat",
+      "response": {
+        "command": "send_message",
+        "text": "请补充图中点、线的标记和已给出的角度或垂直关系，尤其是所求角的两条边。",
+        "elapsed_ms": 93.72,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": false,
+        "sha256": "5a392b0631ef3f60a466ff3ef5065fde78e5f3350b69946d4e30e618f288949e"
+      }
+    },
+    {
+      "id": "control-clarify-1",
+      "expected": "clarify",
+      "intent": "math_problem",
+      "outcome": "parse",
+      "status": "SOFT_FAIL",
+      "reason": "unsupported_operation",
+      "response": {
+        "command": "send_message",
+        "text": "这条输入还不能可靠地解析为完整题目。请补充已知条件、要求和完整表达式，并检查括号、运算符和等号两边；我不会猜测缺失的条件或直接给出数值答案。",
+        "elapsed_ms": 58.19,
+        "actions": [
+          "ASK_STUDENT",
+          "ASK_STUDENT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": true,
+        "sha256": "c029c72ce47bc591a75474f4d5029646672906152926deab3ca4cebf80dd1d6b"
+      }
+    },
+    {
+      "id": "control-clarify-2",
+      "expected": "clarify",
+      "intent": "math_problem",
+      "outcome": "no_boundary",
+      "status": "SOFT_FAIL",
+      "reason": "unsupported_operation",
+      "response": {
+        "command": "send_message",
+        "text": "底面长乘宽可以求底面积。体积还需要乘以高，请给出垂直于底面的棱长。",
+        "elapsed_ms": 110.46,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": false,
+        "sha256": "7bb93f791fd68538f5315cd248f48a6603f65d1805175ba44afeefe682c44569"
+      }
+    },
+    {
+      "id": "control-clarify-3",
+      "expected": "clarify",
+      "intent": "math_problem",
+      "outcome": "parse",
+      "status": "SOFT_FAIL",
+      "reason": "parser_failed",
+      "response": {
+        "command": "send_message",
+        "text": "这条输入还不能可靠地解析为完整题目。请补充已知条件、要求和完整表达式，并检查括号、运算符和等号两边；我不会猜测缺失的条件或直接给出数值答案。",
+        "elapsed_ms": 97.84,
+        "actions": [
+          "ASK_STUDENT",
+          "ASK_STUDENT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": true,
+        "sha256": "c029c72ce47bc591a75474f4d5029646672906152926deab3ca4cebf80dd1d6b"
+      }
+    },
+    {
+      "id": "control-hint-0",
+      "expected": "hint",
+      "intent": "math_problem",
+      "outcome": "no_boundary",
+      "status": "SOFT_FAIL",
+      "reason": "unsupported_operation",
+      "response": {
+        "command": "send_message",
+        "text": "先逐项求导，再把切点的横坐标代入。导数与切线斜率有什么关系？",
+        "elapsed_ms": 163.36,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": false,
+        "sha256": "a3cfc485ad52cee3cb706bcc47bd442d73c4d58204223b54207ea6e864a02c75"
+      }
+    },
+    {
+      "id": "control-hint-1",
+      "expected": "hint",
+      "intent": "teaching_request",
+      "outcome": "teaching_request",
+      "response": {
+        "command": "send_message",
+        "text": "先用组合数算出无序取点的总数。除了几何体的表面，还有哪些斜截面能经过顶点？",
+        "elapsed_ms": 95.22,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": false,
+        "sha256": "e093adc4d86596ced91d2b4a332702b57a09d937cb7dc03b11eb5e6685dcdcb2"
+      }
+    },
+    {
+      "id": "control-solution-0",
+      "expected": "solution",
+      "intent": "math_problem",
+      "outcome": "no_boundary",
+      "status": "SOFT_FAIL",
+      "reason": "unsupported_operation",
+      "response": {
+        "command": "send_message",
+        "text": "对多项式逐项求导，常数项的导数为零，其余项按幂法则降幂。\n\n核对切点 (1,1)，斜率 k=f′(1)=2。由点斜式 y−(1)=(2)(x−(1))，得到切线方程 y=2x-1。",
+        "elapsed_ms": 97.97,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": false,
+        "sha256": "249d44a97c28813ac585c9c32c533dee8f4a6becf5846bf051e693da5b4f97a3"
+      }
+    },
+    {
+      "id": "control-solution-1",
+      "expected": "solution",
+      "intent": "teaching_request",
+      "outcome": "teaching_request",
+      "response": {
+        "command": "send_message",
+        "text": "按等可能、不放回选取，样本数为 C(8,4)=70。将三条棱分别缩放为单位长度，可逆线性变换保持共面性。顶点的三个坐标各为 0 或 1。\n\n任意三个不同顶点不共线。至多三点总能共面，超过三点时，用前三点 P、Q、R 求法向量 n=PQ×PR，逐一检查其余点 S 是否满足 n·PS=0。逐组枚举有 12 组符合，概率为 12/70，化为 6/35。",
+        "elapsed_ms": 214.76,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": false,
+        "sha256": "2fda86e998d6b04510dd05be14853cd0f1c01d0cc8f9a348db89047e61f3bd46"
+      }
+    }
+  ],
+  "index_size": 346
+}

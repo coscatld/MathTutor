@@ -50,5 +50,6 @@ def test_unparsed_word_problem_is_not_judged_by_a_model_yes_no_answer(tmp_path):
         state.gateway.register_provider(ModelRole.TUTOR_WRITER,provider)
         send(ws,'send_message','check',{'text':'Check this student solution.\nProblem: A box has 9 red and 8 blue balls. How many balls?\nStudent: 9+8=17.\nIs it incorrect? Write only Yes or No.'})
         text=summary(client)['messages'][-1]['content']
-        assert '不能把其中一小段式子的结果当作整题答案' in text
-        assert not provider.calls
+        assert text == 'No' and len(provider.calls) == 1
+        assert summary(client)['messages'][-1]['verification_notice']
+        assert summary(client)['evidence_summary']['independent'] == 0

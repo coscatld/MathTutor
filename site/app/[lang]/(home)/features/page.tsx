@@ -8,6 +8,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { StatusBadge } from '@/components/status-badge';
 import { featureCopy, features, type Feature } from '@/lib/features';
 import { t } from '@/lib/messages';
@@ -70,6 +71,17 @@ export default async function FeaturesPage({ params }: { params: Promise<{ lang:
     <div className="mt-container py-16">
       <h1 className="text-4xl font-semibold tracking-tight">{copy.title}</h1>
       <p className="mt-4 max-w-3xl text-lg leading-8 text-[var(--mt-muted)]">{copy.intro}</p>
+      <section className="mt-8 border-y border-[var(--mt-border)] py-6">
+        <h2 className="text-xl font-semibold">{locale === 'zh' ? '开发版预览 · 高中数学' : 'Development preview · High school math'}</h2>
+        <p className="my-3 leading-7">{locale === 'zh' ? '探索参数变化对极值的影响，或作出空间对角线的投影。在线示例在浏览器里运行，当前桌面安装包尚未包含这些功能。' : 'Explore turning points or project a space diagonal. These examples run in your browser. The features are still in development for desktop.'}</p>
+        <p className="mb-4 max-w-3xl text-sm leading-6 text-[var(--mt-muted)]">
+          {locale === 'zh' ? '桌面开发版还可编辑公式、对照题图核对本机转写，并在解题纸上逐行订正。专题练习可核验指定中间量与最终数值，图中读数和未经核验的证明不会记为掌握。' : 'The desktop development version also lets you edit formulas, check local transcriptions against images and revise individual steps. Topic exercises check specific intermediate values and numeric answers. Graph readings and unverified proofs do not count toward mastery.'}
+        </p>
+        <div className="flex flex-wrap gap-x-8 gap-y-3 font-medium text-[var(--mt-blue)]">
+          <Link href={`/${locale}/demo/#calculus`} className="hover:underline">{locale === 'zh' ? '拖动导数图' : 'Explore derivatives'} →</Link>
+          <Link href={`/${locale}/demo/#solid`} className="hover:underline">{locale === 'zh' ? '旋转正方体' : 'Rotate the cube'} →</Link>
+        </div>
+      </section>
       <div className="mt-10 grid gap-5">
         {features.map((feature) => (
           <Card key={feature.id} feature={feature} locale={locale} />

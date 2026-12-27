@@ -1,0 +1,10 @@
+{
+  "version": 3,
+  "seed": "mathtutor-r3-blind-1",
+  "model": "Qwen3-4B@3101254bbe4169895668a0e7653c3fd1f313576e",
+  "classification": {"max_model_calls": 1, "max_output_tokens": 1, "thinking": false, "max_input_tokens": 8192, "retry": 0, "invalid": "wrong", "decoder": "greedy over ABCD or 0-9", "bank_lookup": false},
+  "bank": {"dev": 3456, "test": 1152, "group": "family", "paired_per_family": 8, "primary": "v3 vs qwen", "secondary": "v3 vs DeepTutor Chat on paired subset"},
+  "external": {"exam_dev": 20, "exam": 96, "steps_pairs": 64, "primary": "v3 vs v2", "metrics": ["accuracy", "exact_wrong_line", "false_positive_on_correct", "invalid"]},
+  "correction": {"tasks": 18, "feedback_turns": 4, "max_teacher_tokens": 128, "student_numeric": true, "metrics": ["correct", "qualified", "fei"]},
+  "interval": {"cluster_resamples": 10000, "seed": 0}
+}

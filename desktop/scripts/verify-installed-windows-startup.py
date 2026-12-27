@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 import time
@@ -351,17 +353,41 @@ def run_gui(executable, python, data, output, name, *, expect_failure=False):
                 (output / f'{name}.startup.log').write_bytes(log.read_bytes())
 
 
+def verify_uninstall(root: Path, install: Path, report: dict):
+    # Run only the uninstaller from our disposable NSIS install. Copy it out
+    # first, as electron-builder does for upgrades. _?= must be the final
+    # unquoted argument for NSIS to wait and target this exact directory.
+    source = install / 'Uninstall MathTutor.exe'
+    if (not source.is_file() or not install.resolve().is_relative_to(root.resolve())
+            or source.resolve().parent != install.resolve()):
+        raise RuntimeError("Missing or unexpected disposable NSIS uninstaller")
+    program = root / 'verify-uninstall.exe'
+    shutil.copyfile(source, program)
+    result = subprocess.run(f'"{program}" /S /KEEP_APP_DATA _?={install}',
+                            env=clean_environment(root / 'installer-data'), timeout=120)
+    if result.returncode or any((install / item).exists() for item in
+                                ('MathTutor.exe', 'resources/python-runtime/python.exe', 'resources/app.asar')):
+        raise RuntimeError(f"NSIS uninstall incomplete (exit {result.returncode})")
+    report['nsis_uninstall'] = 'PASS'
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--installer', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--verify-uninstall', action='store_true',
+                        help='Run NSIS uninstallation inside the temporary runner profile')
+    parser.add_argument('--measure-install-only', action='store_true',
+                        help='Measure and uninstall a baseline on a disposable native runner')
     args = parser.parse_args()
+    if args.measure_install_only and not args.verify_uninstall:
+        parser.error("Baseline measurement requires --verify-uninstall")
     assert os.name == 'nt', 'Windows target required'
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     report = dict(status='FAIL', cases=[])
     try:
-        with tempfile.TemporaryDirectory(prefix='mathtutor-startup-') as temp:
+        with tempfile.TemporaryDirectory(prefix='mathtutor-startup-') as temp, ExitStack() as cleanup:
             root = Path(temp)
             install = root / '安装目录 蛋蛋的app' / 'MathTutor'
             install.parent.mkdir(parents=True)
@@ -374,7 +400,24 @@ def main():
             python = install / 'resources' / 'python-runtime' / 'python.exe'
             assert executable.exists() and python.exists()
             stop_installer_autostart(executable)
+            if args.verify_uninstall:
+                cleanup.callback(verify_uninstall, root, install, report)
             report['install_path'] = str(install)
+            seen = set()
+            total = 0
+            for file in install.rglob("*"):
+                if file.is_symlink() or not file.is_file():
+                    continue
+                stat = file.stat()
+                key = (stat.st_dev, stat.st_ino) if stat.st_ino else file
+                if key not in seen:
+                    total += stat.st_size
+                    seen.add(key)
+            report['installed_bytes'] = total
+            report['installed_files'] = len(seen)
+            if args.measure_install_only:
+                report['status'] = 'MEASURED'
+                return
             normal_data = root / '全新用户数据'
             head = probe(python, normal_data, '''
 import json
@@ -443,6 +486,7 @@ print(json.dumps({'prepared': True}))
             report['cases'].append(refused)
         report['status'] = 'PASS'
     except BaseException:
+        report['status'] = 'FAIL'
         report['error'] = traceback.format_exc()
         raise
     finally:

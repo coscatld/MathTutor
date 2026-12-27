@@ -23,7 +23,7 @@ def test_template_tutor_passes_the_release_gate():
     assert report["release_gate"]["passed"] is True
     assert report["metric_version"] == "tutor-multiturn-metrics-v2"
     assert report["suite"] == "tutor-multiturn-v2"
-    assert report["math"]["required"] == {"passed": 2, "total": 2}
+    assert report["math"]["required"] == {"passed": 3, "total": 3}
     assert report["math"]["turns"]["not_applicable"] > 0
     assert report["dimensions"]["math"]["unit"] == "verifier_checks"
     assert report["dimensions"]["math"]["total"] == report["math"]["verified"] + report["math"]["refuted"]

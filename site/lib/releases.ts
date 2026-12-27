@@ -6,6 +6,8 @@ export type PlatformId = 'windows-x64' | 'macos-arm64';
 export type ReleaseAsset = {
   id: PlatformId;
   filename: string;
+  sizeBytes: number;
+  sha256: string;
   url: string;
   os: string;
   arch: string;
@@ -13,11 +15,13 @@ export type ReleaseAsset = {
   notesEn: string;
 };
 
-export const CURRENT_ASSETS: ReleaseAsset[] = [
+// Exact download sizes from the GitHub release assets for RELEASE_TAG.
+const installers: Omit<ReleaseAsset, 'url'>[] = [
   {
     id: 'windows-x64',
     filename: 'MathTutor-windows-x64.exe',
-    url: `https://github.com/coscatld/MathTutor/releases/download/${RELEASE_TAG}/MathTutor-windows-x64.exe`,
+    sizeBytes: 143_189_532,
+    sha256: 'b54bf0b7e32f5d757c36fb0f5bb2a8a97df6415800d6962a35b046722ca9475e',
     os: 'Windows 10/11',
     arch: 'x64',
     notes: '打开安装程序，按向导完成安装。',
@@ -27,7 +31,8 @@ export const CURRENT_ASSETS: ReleaseAsset[] = [
   {
     id: 'macos-arm64',
     filename: 'MathTutor-mac-arm64.dmg',
-    url: `https://github.com/coscatld/MathTutor/releases/download/${RELEASE_TAG}/MathTutor-mac-arm64.dmg`,
+    sizeBytes: 186_497_194,
+    sha256: '7dd9220defe18f059a2e22cdcb536293ce3bb7a2e3a6024ecf11a4796ac8d726',
     os: 'macOS',
     arch: 'Apple Silicon',
     notes:
@@ -36,3 +41,8 @@ export const CURRENT_ASSETS: ReleaseAsset[] = [
       'Open the disk image and drag MathTutor into Applications.',
   },
 ];
+
+export const CURRENT_ASSETS: ReleaseAsset[] = installers.map((asset) => ({
+  ...asset,
+  url: `https://github.com/coscatld/MathTutor/releases/download/${RELEASE_TAG}/${asset.filename}`,
+}));

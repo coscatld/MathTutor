@@ -26,6 +26,7 @@ def main() -> None:
         raise SystemExit("npm is required to run frontend and desktop checks")
     run([npm, "run", "api:check"], cwd=PROJECT_ROOT / "web")
     run([sys.executable, "-m", "pytest", "tests", "desktop/tests"])
+    run([sys.executable, "scripts/benchmark_offline.py"])
     run([npm, "test"], cwd=PROJECT_ROOT / "web")
     run([npm, "run", "build"], cwd=PROJECT_ROOT / "web")
     run([npm, "run", "test:contracts"], cwd=PROJECT_ROOT / "desktop")

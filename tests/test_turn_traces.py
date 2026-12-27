@@ -30,13 +30,14 @@ def test_each_turn_leaves_a_text_free_trace_that_survives_restart(tmp_path):
     stored = rows(db)
     assert [r["turn_id"] for r in stored] == ["problem", "early", "answer"]
     early = next(r for r in stored if r["turn_id"] == "early")
-    assert (early["command"], early["error_code"]) == ("request_solution", "HINT_REQUIRED")
+    assert early["command"] == "request_solution" and not early["error_code"]
+    assert "SHOW_SOLUTION" in json.loads(early["actions"])
     assert "incorrect" in json.loads(stored[-1]["actions"])
     assert not any("7/3" in json.dumps(r, ensure_ascii=False) or "2x+3=7" in json.dumps(r) for r in stored)
     with client_at(db) as client:
         report = client.get(DIAG).json()
         assert report["health"]["turns"] == 3 and report["health"]["alerts"] == []
-        assert [t["turn_id"] for t in client.get(DIAG, params={"status": "COMPLETED"}).json()["turns"]] == ["answer", "problem"]
+        assert [t["turn_id"] for t in client.get(DIAG, params={"status": "COMPLETED"}).json()["turns"]] == ["answer", "early", "problem"]
         assert all("student_id" not in t for t in report["turns"])
 
 
@@ -88,3 +89,19 @@ def test_replay_reproduces_a_recorded_turn_from_a_read_only_copy(tmp_path):
     assert report["target_reproduced"] and [t["command"] for t in report["turns"]] == [
         "submit_problem", "request_hint", "submit_attempt"]
     assert db.read_bytes() == before
+
+
+def test_replay_projection_compares_order_multiplicity_checks_and_evidence():
+    from scripts.replay_turn import projection
+
+    frames = [{"event_type": "tutor_message", "payload": {"action": a}} for a in ("A", "B", "A")]
+    frames.append({"event_type": "assistant_complete", "payload": {}, "cycle_state": "solved",
+                   "evidence_summary": {"independent": 1, "private": "x=3"}})
+    trace = {"status": "COMPLETED", "error_code": "", "finish_reason": "NATURAL_STOP",
+             "details": json.dumps({"formulas": {"verified": 1, "refuted": 0, "unchecked": 2}})}
+    view = projection(frames, trace)
+    assert view["actions"] == ["A", "B", "A"]
+    assert view["formulas"]["unchecked"] == 2
+    assert view["evidence"] == {"independent": 1}
+    assert projection([frames[1], frames[0], *frames[2:]], trace) != view
+    assert projection(frames[1:], trace) != view

@@ -1,0 +1,631 @@
+{
+  "counts": {
+    "families": 24,
+    "numeric": 120,
+    "points": {
+      "h2b-u2-p1": 10,
+      "h2b-u2-p2": 15,
+      "h2b-u2-p3": 25,
+      "h2b-u2-p4": 5,
+      "h2b-u2-p5": 5,
+      "h2a-u1-p1": 5,
+      "h2a-u1-p2": 5,
+      "h2a-u1-p3": 5,
+      "h2a-u1-p4": 5,
+      "h3b-u5-p1": 5,
+      "h1b-u3-p2": 15,
+      "h3b-u5-p2": 15,
+      "h1b-u3-p1": 5
+    },
+    "difficulty": {
+      "1": 48,
+      "2": 48,
+      "3": 24
+    },
+    "references": 226,
+    "unique_stems": 346
+  },
+  "checks": {
+    "hs-d01-1": {
+      "revision": "6315e7ef5197964f",
+      "checkpoint": "3",
+      "answer": "6"
+    },
+    "hs-d01-2": {
+      "revision": "4d48e385bfb70d87",
+      "checkpoint": "10",
+      "answer": "7"
+    },
+    "hs-d01-3": {
+      "revision": "ec4ad5cc3dfa225b",
+      "checkpoint": "5",
+      "answer": "-10"
+    },
+    "hs-d01-4": {
+      "revision": "abd9450c4abc07cb",
+      "checkpoint": "-4/3",
+      "answer": "-6"
+    },
+    "hs-d01-5": {
+      "revision": "f4ee662540bf8424",
+      "checkpoint": "2",
+      "answer": "5"
+    },
+    "hs-d02-1": {
+      "revision": "b1217d7e8408287d",
+      "checkpoint": "3",
+      "answer": "216"
+    },
+    "hs-d02-2": {
+      "revision": "f126ba416e2a58d6",
+      "checkpoint": "2",
+      "answer": "3/4"
+    },
+    "hs-d02-3": {
+      "revision": "389ad917b5e9448a",
+      "checkpoint": "1/2",
+      "answer": "1/6"
+    },
+    "hs-d02-4": {
+      "revision": "483d7af98d916576",
+      "checkpoint": "5",
+      "answer": "10"
+    },
+    "hs-d02-5": {
+      "revision": "cb98c93c3dad53cf",
+      "checkpoint": "-12",
+      "answer": "-120"
+    },
+    "hs-d03-1": {
+      "revision": "193ac765f833b121",
+      "checkpoint": "4",
+      "answer": "16"
+    },
+    "hs-d03-2": {
+      "revision": "2fe07584462884d8",
+      "checkpoint": "16",
+      "answer": "5/16"
+    },
+    "hs-d03-3": {
+      "revision": "04327e2864a1de51",
+      "checkpoint": "0",
+      "answer": "1"
+    },
+    "hs-d03-4": {
+      "revision": "b43c71667ffb3354",
+      "checkpoint": "0",
+      "answer": "7"
+    },
+    "hs-d03-5": {
+      "revision": "9589e28bc8efe711",
+      "checkpoint": "2",
+      "answer": "3/2"
+    },
+    "hs-d04-1": {
+      "revision": "4026503f87772fc1",
+      "checkpoint": "4",
+      "answer": "-3"
+    },
+    "hs-d04-2": {
+      "revision": "3af09874a78d3492",
+      "checkpoint": "3",
+      "answer": "15"
+    },
+    "hs-d04-3": {
+      "revision": "3093940c7a6c2c8f",
+      "checkpoint": "6",
+      "answer": "3"
+    },
+    "hs-d04-4": {
+      "revision": "70584d6ffaee353e",
+      "checkpoint": "2",
+      "answer": "2/3"
+    },
+    "hs-d04-5": {
+      "revision": "57f189a34552eaee",
+      "checkpoint": "-2",
+      "answer": "-3"
+    },
+    "hs-d05-1": {
+      "revision": "0dee5c87163f38ae",
+      "checkpoint": "-3",
+      "answer": "2"
+    },
+    "hs-d05-2": {
+      "revision": "61856f8a4925e06c",
+      "checkpoint": "4",
+      "answer": "0"
+    },
+    "hs-d05-3": {
+      "revision": "e8b1b3aef687a254",
+      "checkpoint": "2",
+      "answer": "1"
+    },
+    "hs-d05-4": {
+      "revision": "86f94447434e7cd6",
+      "checkpoint": "2",
+      "answer": "-26"
+    },
+    "hs-d05-5": {
+      "revision": "085c6009ac5478e8",
+      "checkpoint": "3",
+      "answer": "2"
+    },
+    "hs-d06-1": {
+      "revision": "5843258cb47d3214",
+      "checkpoint": "-2",
+      "answer": "4"
+    },
+    "hs-d06-2": {
+      "revision": "ffe101b9613a4114",
+      "checkpoint": "1",
+      "answer": "0"
+    },
+    "hs-d06-3": {
+      "revision": "9ac678b873dd44a0",
+      "checkpoint": "16",
+      "answer": "31"
+    },
+    "hs-d06-4": {
+      "revision": "417a46c046ad0209",
+      "checkpoint": "9",
+      "answer": "108"
+    },
+    "hs-d06-5": {
+      "revision": "edbd8405e069a12a",
+      "checkpoint": "2",
+      "answer": "6"
+    },
+    "hs-d07-1": {
+      "revision": "d185d226c30fc366",
+      "checkpoint": "3",
+      "answer": "-5"
+    },
+    "hs-d07-2": {
+      "revision": "80b2a660c8ecee7e",
+      "checkpoint": "-2",
+      "answer": "18"
+    },
+    "hs-d07-3": {
+      "revision": "a228fa0b0bf4f6c5",
+      "checkpoint": "3",
+      "answer": "4"
+    },
+    "hs-d07-4": {
+      "revision": "16c5543bdf777cfa",
+      "checkpoint": "2",
+      "answer": "-1"
+    },
+    "hs-d07-5": {
+      "revision": "1599b0c5b090e4c8",
+      "checkpoint": "1",
+      "answer": "2"
+    },
+    "hs-d08-1": {
+      "revision": "4a935aaf3c9d028b",
+      "checkpoint": "1",
+      "answer": "2"
+    },
+    "hs-d08-2": {
+      "revision": "172df12ea74b7a30",
+      "checkpoint": "0",
+      "answer": "1"
+    },
+    "hs-d08-3": {
+      "revision": "606b0308e5a21b5d",
+      "checkpoint": "0",
+      "answer": "1"
+    },
+    "hs-d08-4": {
+      "revision": "26212f0b7709daff",
+      "checkpoint": "0",
+      "answer": "3"
+    },
+    "hs-d08-5": {
+      "revision": "4328e66f84c2dcbe",
+      "checkpoint": "2",
+      "answer": "-1"
+    },
+    "hs-d09-1": {
+      "revision": "330e1ab0c6786a5b",
+      "checkpoint": "4",
+      "answer": "-4"
+    },
+    "hs-d09-2": {
+      "revision": "c3da6d3c6ab36b26",
+      "checkpoint": "2",
+      "answer": "1"
+    },
+    "hs-d09-3": {
+      "revision": "aa2c4fbd0a49e9f0",
+      "checkpoint": "-1",
+      "answer": "2"
+    },
+    "hs-d09-4": {
+      "revision": "39caf52c4af128fa",
+      "checkpoint": "1",
+      "answer": "2"
+    },
+    "hs-d09-5": {
+      "revision": "6fd02661449d7fb9",
+      "checkpoint": "-1",
+      "answer": "2"
+    },
+    "hs-d10-1": {
+      "revision": "6d66b94ee4916685",
+      "checkpoint": "14",
+      "answer": "49"
+    },
+    "hs-d10-2": {
+      "revision": "1f66d347e1bdd26a",
+      "checkpoint": "6",
+      "answer": "72"
+    },
+    "hs-d10-3": {
+      "revision": "84d0bd67a93ccd0b",
+      "checkpoint": "4",
+      "answer": "2"
+    },
+    "hs-d10-4": {
+      "revision": "817488ce1062198a",
+      "checkpoint": "13",
+      "answer": "318"
+    },
+    "hs-d10-5": {
+      "revision": "f1240fe54839c583",
+      "checkpoint": "27",
+      "answer": "3"
+    },
+    "hs-d11-1": {
+      "revision": "3c83998d4456a258",
+      "checkpoint": "2",
+      "answer": "3"
+    },
+    "hs-d11-2": {
+      "revision": "db7b7a665488e2ec",
+      "checkpoint": "2",
+      "answer": "-1"
+    },
+    "hs-d11-3": {
+      "revision": "1b4f7b3c66bb323a",
+      "checkpoint": "1",
+      "answer": "3"
+    },
+    "hs-d11-4": {
+      "revision": "00656905bf288305",
+      "checkpoint": "-2",
+      "answer": "2"
+    },
+    "hs-d11-5": {
+      "revision": "1d0e8a7e7e1bd955",
+      "checkpoint": "1/2",
+      "answer": "-1/4"
+    },
+    "hs-d12-1": {
+      "revision": "df8c801c01b6f147",
+      "checkpoint": "2",
+      "answer": "1"
+    },
+    "hs-d12-2": {
+      "revision": "c0bca323b23d2fcc",
+      "checkpoint": "1",
+      "answer": "-1/2"
+    },
+    "hs-d12-3": {
+      "revision": "df67fbf9f99dcd2f",
+      "checkpoint": "1",
+      "answer": "0"
+    },
+    "hs-d12-4": {
+      "revision": "c3b2025b0a79bba7",
+      "checkpoint": "1",
+      "answer": "2"
+    },
+    "hs-d12-5": {
+      "revision": "4c31075adc2e1e28",
+      "checkpoint": "12",
+      "answer": "6"
+    },
+    "hs-s01-1": {
+      "revision": "220fc11667c9bef7",
+      "checkpoint": "-2",
+      "answer": "-8"
+    },
+    "hs-s01-2": {
+      "revision": "68595abe1a09f7b9",
+      "checkpoint": "-2",
+      "answer": "1"
+    },
+    "hs-s01-3": {
+      "revision": "42c390d56ac104dd",
+      "checkpoint": "25",
+      "answer": "0"
+    },
+    "hs-s01-4": {
+      "revision": "62fa7ddb9c5d40c7",
+      "checkpoint": "9",
+      "answer": "0"
+    },
+    "hs-s01-5": {
+      "revision": "d69b15f29f7c2a6f",
+      "checkpoint": "2",
+      "answer": "2/9"
+    },
+    "hs-s02-1": {
+      "revision": "b10ffa0ce8b3f792",
+      "checkpoint": "4",
+      "answer": "6"
+    },
+    "hs-s02-2": {
+      "revision": "15edc1ef0cb89b18",
+      "checkpoint": "2/3",
+      "answer": "3"
+    },
+    "hs-s02-3": {
+      "revision": "5244ad908bdb528a",
+      "checkpoint": "6",
+      "answer": "-18"
+    },
+    "hs-s02-4": {
+      "revision": "13735a6adc2b1f1e",
+      "checkpoint": "2",
+      "answer": "6"
+    },
+    "hs-s02-5": {
+      "revision": "ece22d104fefabc0",
+      "checkpoint": "3/4",
+      "answer": "6"
+    },
+    "hs-s03-1": {
+      "revision": "58fff0d9ba76c1b3",
+      "checkpoint": "5",
+      "answer": "13"
+    },
+    "hs-s03-2": {
+      "revision": "d848887795b4bc24",
+      "checkpoint": "144",
+      "answer": "-144"
+    },
+    "hs-s03-3": {
+      "revision": "b77515b660df7f15",
+      "checkpoint": "17",
+      "answer": "1"
+    },
+    "hs-s03-4": {
+      "revision": "b8e29c2239432c96",
+      "checkpoint": "-1",
+      "answer": "13"
+    },
+    "hs-s03-5": {
+      "revision": "ea493da651385a33",
+      "checkpoint": "9",
+      "answer": "8/9"
+    },
+    "hs-s04-1": {
+      "revision": "5c7f8cc4e097c2e8",
+      "checkpoint": "3",
+      "answer": "2"
+    },
+    "hs-s04-2": {
+      "revision": "7177a7c48d210655",
+      "checkpoint": "6",
+      "answer": "2"
+    },
+    "hs-s04-3": {
+      "revision": "e562ed07cb41922f",
+      "checkpoint": "15",
+      "answer": "3"
+    },
+    "hs-s04-4": {
+      "revision": "27c3ef260b89c041",
+      "checkpoint": "3",
+      "answer": "-12"
+    },
+    "hs-s04-5": {
+      "revision": "8f4240e82ba75f8a",
+      "checkpoint": "3",
+      "answer": "0"
+    },
+    "hs-s05-1": {
+      "revision": "abcb45a05ba562aa",
+      "checkpoint": "2",
+      "answer": "6"
+    },
+    "hs-s05-2": {
+      "revision": "37658852794f1433",
+      "checkpoint": "2",
+      "answer": "-2"
+    },
+    "hs-s05-3": {
+      "revision": "37cc2f1ef87de852",
+      "checkpoint": "2",
+      "answer": "9"
+    },
+    "hs-s05-4": {
+      "revision": "9dcb0e8f49f75652",
+      "checkpoint": "3",
+      "answer": "8"
+    },
+    "hs-s05-5": {
+      "revision": "3804f999fa3d61bf",
+      "checkpoint": "-1",
+      "answer": "7"
+    },
+    "hs-s06-1": {
+      "revision": "c9e40702e67a12c9",
+      "checkpoint": "36",
+      "answer": "60"
+    },
+    "hs-s06-2": {
+      "revision": "0132904d9eff7152",
+      "checkpoint": "3",
+      "answer": "7"
+    },
+    "hs-s06-3": {
+      "revision": "a769e13eb9adcb78",
+      "checkpoint": "10",
+      "answer": "9"
+    },
+    "hs-s06-4": {
+      "revision": "1d9221053812724a",
+      "checkpoint": "1/4",
+      "answer": "24"
+    },
+    "hs-s06-5": {
+      "revision": "ff917c9878fd91ba",
+      "checkpoint": "36",
+      "answer": "3/4"
+    },
+    "hs-s07-1": {
+      "revision": "cbcd1d69f9b98b7c",
+      "checkpoint": "5",
+      "answer": "12/13"
+    },
+    "hs-s07-2": {
+      "revision": "7218dcfd2e4679d9",
+      "checkpoint": "8",
+      "answer": "1/2"
+    },
+    "hs-s07-3": {
+      "revision": "dfbaa0de9aa0d807",
+      "checkpoint": "10",
+      "answer": "15"
+    },
+    "hs-s07-4": {
+      "revision": "8bd7fa392ac7c67c",
+      "checkpoint": "13",
+      "answer": "4/13"
+    },
+    "hs-s07-5": {
+      "revision": "5013bfbdd2a9514d",
+      "checkpoint": "4",
+      "answer": "4/9"
+    },
+    "hs-s08-1": {
+      "revision": "f2beb8f40efe7bd7",
+      "checkpoint": "5",
+      "answer": "3/5"
+    },
+    "hs-s08-2": {
+      "revision": "36587a618dc7cb8c",
+      "checkpoint": "5",
+      "answer": "-3/5"
+    },
+    "hs-s08-3": {
+      "revision": "a6ca9ebe74474698",
+      "checkpoint": "0",
+      "answer": "90"
+    },
+    "hs-s08-4": {
+      "revision": "49a5900432521a3b",
+      "checkpoint": "32",
+      "answer": "1"
+    },
+    "hs-s08-5": {
+      "revision": "13c76425535a8e99",
+      "checkpoint": "1/2",
+      "answer": "120"
+    },
+    "hs-s09-1": {
+      "revision": "eeff8dc4aa6e5239",
+      "checkpoint": "4",
+      "answer": "16"
+    },
+    "hs-s09-2": {
+      "revision": "799647dd0bdd257f",
+      "checkpoint": "6",
+      "answer": "10"
+    },
+    "hs-s09-3": {
+      "revision": "4c3fabb96e24975b",
+      "checkpoint": "27",
+      "answer": "3"
+    },
+    "hs-s09-4": {
+      "revision": "fb4e2698afbff71d",
+      "checkpoint": "52",
+      "answer": "144"
+    },
+    "hs-s09-5": {
+      "revision": "c1c92b234266b4fb",
+      "checkpoint": "4",
+      "answer": "7"
+    },
+    "hs-s10-1": {
+      "revision": "136beb66b44a478d",
+      "checkpoint": "18",
+      "answer": "162"
+    },
+    "hs-s10-2": {
+      "revision": "09d0e6329959feff",
+      "checkpoint": "5",
+      "answer": "22"
+    },
+    "hs-s10-3": {
+      "revision": "4e933e4fa899cfb4",
+      "checkpoint": "8",
+      "answer": "12"
+    },
+    "hs-s10-4": {
+      "revision": "ee61fe4106addc81",
+      "checkpoint": "2/3",
+      "answer": "20"
+    },
+    "hs-s10-5": {
+      "revision": "51a398577af57dba",
+      "checkpoint": "6",
+      "answer": "72"
+    },
+    "hs-s11-1": {
+      "revision": "149767fcb53b811b",
+      "checkpoint": "90",
+      "answer": "5"
+    },
+    "hs-s11-2": {
+      "revision": "0744f6453938afcb",
+      "checkpoint": "0",
+      "answer": "90"
+    },
+    "hs-s11-3": {
+      "revision": "5189148b69b69793",
+      "checkpoint": "-4",
+      "answer": "4/9"
+    },
+    "hs-s11-4": {
+      "revision": "7901e30bf229a182",
+      "checkpoint": "6",
+      "answer": "12/5"
+    },
+    "hs-s11-5": {
+      "revision": "e34137853c14723e",
+      "checkpoint": "3",
+      "answer": "12"
+    },
+    "hs-s12-1": {
+      "revision": "2f45655dcf2a76c8",
+      "checkpoint": "12",
+      "answer": "100"
+    },
+    "hs-s12-2": {
+      "revision": "8440a49c96ff237e",
+      "checkpoint": "10",
+      "answer": "60"
+    },
+    "hs-s12-3": {
+      "revision": "00739b3507bdf1d5",
+      "checkpoint": "1/4",
+      "answer": "90"
+    },
+    "hs-s12-4": {
+      "revision": "0c5a019235a15254",
+      "checkpoint": "3",
+      "answer": "4/3"
+    },
+    "hs-s12-5": {
+      "revision": "21c509f70db3434b",
+      "checkpoint": "8/27",
+      "answer": "19/8"
+    }
+  },
+  "pack_sha256": "ca21891df8430785565fb52c755f556c818f0f71d5e1dfe3d3646465022911cc"
+}
