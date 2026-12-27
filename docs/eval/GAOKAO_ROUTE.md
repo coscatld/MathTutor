@@ -15,7 +15,9 @@ python scripts/benchmark_gaokao_route.py ../GAOKAO-Bench
 
 [脚本](../../scripts/benchmark_gaokao_route.py) 对六组题号、年份、题干分别校验 SHA-256。输出 `build/gaokao-route.json`，含数据版本、各卷汇总、逐题 ID、意图和边界分支。出现异常会保留该行并返回非零状态。实验不需要模型密钥，报告不包含原题和答案。
 
-## 观察结果
+## 历史观察结果
+
+后续开发版的三方配对复测见 [V2 评测卡](V2.md) 与[逐条分流](v2/routes.jsonl)。
 
 [648c2ff](https://github.com/coscatld/MathTutor/tree/648c2ff7485daf7dead28cecf21af71e2c9d8710) 的应用代码得到以下结果。每组互相独立展示，行与行之间有重叠。
 

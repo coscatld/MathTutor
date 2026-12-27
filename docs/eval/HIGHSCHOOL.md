@@ -1,6 +1,8 @@
-# 高中数学工作台评测卡
+# 高中数学工作台第一轮评测归档
 
-[84 秒实机录屏](assets/highschool/workbench.mp4) · [题库与复核](../HIGHSCHOOL_BANK.md) · [复现入口](../../benchmarks/highschool/README.md) · [本地模型协议](../../benchmarks/highschool/COMPARE.md)
+本文的 M 对应第二轮的本地 B0。后续的接题改进、导数候选复核、PR 与实测数据见 [V2 评测卡](V2.md)。第一轮公开代理为 `773e7d2`，需要外部题包时参照 [README](../../README.md) 加载。
+
+[90 秒实机录屏（含 V2 结尾）](assets/highschool/workbench.mp4) · [题库与复核](../HIGHSCHOOL_BANK.md) · [复现入口](../../benchmarks/highschool/README.md) · [本地模型协议](../../benchmarks/highschool/COMPARE.md)
 
 **结论**　两组已见题的接题与符号处理问题得到修复。交互纠错仅做了开发调试。没有独立盲测、真人迁移成绩、竞品优势或提速结论。
 

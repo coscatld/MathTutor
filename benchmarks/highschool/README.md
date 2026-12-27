@@ -2,7 +2,33 @@
 
 从仓库根目录激活 Python 3.11–3.13 虚拟环境，安装 `python -m pip install -e ".[dev]"`。结果和预算在[评测卡](../../docs/eval/HIGHSCHOOL.md)。所有命令默认在本地写入 `build/`，请为每次独立试验使用新的输出目录。
 
-## 离线复现
+## V2 零费用复现
+
+首次准备使用完整 Git 历史、Python 3.12 和[固定的六份高考数据](../../docs/eval/GAOKAO_ROUTE.md)。在根目录运行，所有推理都在本机完成，无需下载模型。
+
+```sh
+python benchmarks/highschool/v2_regression.py ../GAOKAO-Bench
+```
+
+输出在 `build/reports-v2`，工作目录为 `build/regression-v2`。运行每个版本时先从 Git 导出独立目录，确认导入来源后执行同一组驱动。中断后用原命令续跑。更改评测驱动或数据后请传入新的 `--work` 和 `--output`。传入 `--evidence "$HOME/Downloads/MathTutor-Bench-Evidence.zip"` 可另行核对本地证据清单与 PR #6 的复跑结果。
+
+公开复现使用 `773e7d2` 作为第一轮工作台代理，默认不含私有 32 题。持有原始本地提交时加 `--b0 45b526f` 可与[本轮报告](../../docs/eval/V2.md)完全对齐。两版应用代码仅有本地题包装载差异。复现后按[同底模实验与恢复步骤](../../docs/eval/V2_EXTERNAL.md)运行开发集、留出集和模拟纠错。同底模试验需要另行准备已授权的本机模型和数据。
+
+## V2 浏览器验收
+
+在中文开发界面和隔离数据目录下执行。需要已安装的 Chrome、Python Playwright 和本机文字识别。这个测试会完成首次引导、创建合成对话、识别浏览器生成的公式截图并发送核对过的文字。请勿使用个人学习库。
+
+```sh
+MATHTUTOR_DATA_ROOT="$PWD/build/browser-sandbox" python -m mathtutor
+# 在另一个终端启动前端
+npm --prefix web run dev
+# 在已安装 Playwright 的环境执行
+python benchmarks/highschool/v2_browser.py http://127.0.0.1:3000
+```
+
+覆盖公式占位跳转、输入法组合期间回车、局部转写、变更选区后重新确认、直接展示切线方程与移动切点。实际运行使用 3198 端口，并将后端 MATHTUTOR_ALLOWED_ORIGINS 设为对应的本机地址。
+
+## 第一轮离线复现
 
 ```sh
 python scripts/check_highschool.py --baseline
