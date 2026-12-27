@@ -28,6 +28,10 @@ class TutorChatResponder:
         provider = self._gateway.provider_for(ModelRole.TUTOR_WRITER)
         return bool(provider is not None and provider.model)
 
+    async def classify_math(self, text: str, *, instruction: str) -> str:
+        """Deliver a tentative label with no history, tools or saved learner data."""
+        return await self.respond(text, classification=instruction)
+
     async def respond(
         self,
         text: str,
@@ -45,6 +49,7 @@ class TutorChatResponder:
         personal_memory: PersonalMemoryContext | None = None,
         execution_context=None,
         plugin_context: dict | None = None,
+        classification: str | None = None,
     ) -> str:
         provider = self._gateway.provider_for(ModelRole.TUTOR_WRITER)
         if images:
@@ -188,6 +193,15 @@ class TutorChatResponder:
         system += "\n" + response_scope_instruction(request_text)
         system += extract_response_contract(request_text).system_instruction()
         try:
+            if classification is not None:
+                labels = [{"role": "user", "content": text}]
+                if classification:
+                    labels.insert(0, {"role": "system", "content": classification})
+                result = await self._gateway.complete(
+                    ModelRole.TUTOR_WRITER, labels,
+                    temperature=0, max_tokens=16, max_retries=0,
+                )
+                return result.text.strip()
             document_context = copy.deepcopy(document_context)
             messages = [{"role": "system", "content": system}]
             for item in history[-20:]:

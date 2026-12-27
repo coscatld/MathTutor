@@ -1,0 +1,90 @@
+{
+  "format": "MathTutor-v3",
+  "verification": "exact-rational-dual-v1",
+  "total": 4608,
+  "families": 48,
+  "per_family": 96,
+  "splits": {
+    "dev": {
+      "rows": 3456,
+      "families": 36,
+      "sha256": "e1e1e72c47f64ea26cc565b269d33b4eb89f8c15d18bd450c2e86a8506fbd284",
+      "domains": {
+        "high_school": 864,
+        "calculus": 864,
+        "linear_algebra": 864,
+        "statistics": 864
+      },
+      "difficulty": {
+        "1": 1152,
+        "2": 1152,
+        "3": 1152
+      },
+      "answers": {
+        "A": 864,
+        "B": 864,
+        "C": 864,
+        "D": 864
+      },
+      "question_blind_accuracy": {
+        "first": 0.25,
+        "minimum": 0.25,
+        "maximum": 0.25,
+        "median_pair": 0.25,
+        "positive": 0.25,
+        "small_denominator": 0.25,
+        "integer": 0.25,
+        "shortest": 0.25,
+        "frequent": 0.256125,
+        "rare": 0.243538,
+        "closest_to_mean": 0.246528,
+        "most_divisible_by_60": 0.25,
+        "nearest_neighbor": 0.251278,
+        "middle_of_range": 0.246528
+      }
+    },
+    "test": {
+      "rows": 1152,
+      "families": 12,
+      "sha256": "6d60f67e18a85ccb5cb5b5b7a7528d668455438254fe1d7070fca66c2f8a5065",
+      "domains": {
+        "high_school": 288,
+        "calculus": 288,
+        "linear_algebra": 288,
+        "statistics": 288
+      },
+      "difficulty": {
+        "1": 384,
+        "2": 384,
+        "3": 384
+      },
+      "answers": {
+        "A": 288,
+        "B": 288,
+        "C": 288,
+        "D": 288
+      },
+      "question_blind_accuracy": {
+        "first": 0.25,
+        "minimum": 0.25,
+        "maximum": 0.25,
+        "median_pair": 0.25,
+        "positive": 0.25,
+        "small_denominator": 0.25,
+        "integer": 0.25,
+        "shortest": 0.25,
+        "frequent": 0.246383,
+        "rare": 0.251447,
+        "closest_to_mean": 0.274306,
+        "most_divisible_by_60": 0.25,
+        "nearest_neighbor": 0.240958,
+        "middle_of_range": 0.274306
+      }
+    }
+  },
+  "reverified": 4608,
+  "distinct_questions": 4608,
+  "distinct_choice_sets": 4608,
+  "overlap_families": 0,
+  "position_rank_per_family": 6
+}

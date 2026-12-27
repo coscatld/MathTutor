@@ -175,6 +175,42 @@ class TutorIntentDispatcher:
         from mathtutor.application.discussion_notebook import school_task
         from mathtutor.question_bank.highschool import lookup
 
+        # Standalone checks do not grade a bound exercise, replace its
+        # worksheet, or convert an unverified model prediction into evidence.
+        if not verified and not payload.get("attachment_ids"):
+            from mathtutor.application.choice_math import is_choice_request, solve_choice
+            from mathtutor.application.v3_pedagogy import STEP_REVIEW_PROMPT, review_steps
+
+            review = review_steps(text)
+            if review or is_choice_request(text):
+                reply = review.reply if review else solve_choice(text)
+                needs_model = review.model_step_limit > 0 if review else reply is None
+                if needs_model and self.chat_responder is not None:
+                    from mathtutor.application.tutor_runtime import TutorResponseUnavailable, current_turn
+                    from mathtutor.application.network_chat import merge_continuation_context
+
+                    choose = getattr(self.chat_responder, "classify_math", None)
+                    instruction = STEP_REVIEW_PROMPT + review.evidence if review else ""
+                    try:
+                        if choose:
+                            candidate = await choose(text, instruction=instruction)
+                        else:
+                            candidate = await self.chat_responder.respond(text, history=())
+                    except TutorResponseUnavailable as exc:
+                        await stream.error(str(exc), source="math_tutor", metadata={"error_code": exc.code})
+                        return
+                    options = ({str(i) for i in range(review.model_step_limit + 1)}
+                               if review else set("ABCD"))
+                    if isinstance(candidate, str) and candidate.strip() in options:
+                        reply = candidate.strip()
+                        turn = current_turn.get()
+                        if turn is not None:
+                            merge_continuation_context(turn, {
+                                "verification_notice": "模型建议，未经逐步数学核验，不计分。",
+                            })
+                await self.dialogue(stream, session, reply or "暂时无法确定唯一选项。", "TUTOR_CHAT")
+                return
+
         if verified and text.lstrip().startswith("第"):
             from mathtutor.application.discussion_notebook import line_explanation
 
@@ -633,7 +669,15 @@ class TutorIntentDispatcher:
                 result = check_answer(problem, request_text)
                 local_message = {"verified": "数值答案与参考结果一致。整条推导尚未核验。",
                                  "refuted": "数值答案与参考结果不一致。请检查题设条件和计算过程。"}.get(result)
+            if not local_message and not item:
+                from mathtutor.application.v3_pedagogy import numeric_feedback
+
+                local_message = numeric_feedback(notebook, request_text, mode)
             probe = correction_probe(notebook, request_text) if follow_up and mode not in {"solution", "explore"} else None
+            if not local_message and probe:
+                from mathtutor.application.v3_pedagogy import misconception_followup
+
+                local_message = misconception_followup(notebook, probe)
             if not local_message:
                 hint_index = notebook.get("hint_count", 0)
                 if mode == "hint" and item and item.get("hints"):
