@@ -8,8 +8,10 @@ MathTutor 是一款桌面数学学习软件。写下自己的一步推导，看�
 
 | 平台 | 安装包 | 首次使用 |
 | --- | --- | --- |
-| macOS · Apple Silicon | [下载 DMG](https://github.com/coscatld/MathTutor/releases/download/desktop-20261125/MathTutor-mac-arm64.dmg) | 打开磁盘映像，将 MathTutor 拖入“应用程序”。 |
-| Windows 10/11 · x64 | [下载 EXE](https://github.com/coscatld/MathTutor/releases/download/desktop-20261125/MathTutor-windows-x64.exe) | 打开安装程序，按向导完成安装。 |
+| macOS · Apple Silicon | [下载 DMG · 186.5 MB](https://github.com/coscatld/MathTutor/releases/download/desktop-20261125/MathTutor-mac-arm64.dmg) | 打开磁盘映像，将 MathTutor 拖入“应用程序”。 |
+| Windows 10/11 · x64 | [下载 EXE · 143.2 MB](https://github.com/coscatld/MathTutor/releases/download/desktop-20261125/MathTutor-windows-x64.exe) | 打开安装程序，按向导完成安装。 |
+
+表中为 `desktop-20261125` 的单个安装包下载大小（1 MB = 1,000,000 字节）。只需选择当前平台。
 
 打开应用即可离线练习。设置里可以切换语言、连接模型或启用知乎。安装步骤和文件校验值见[安装指南](https://coscatld.github.io/MathTutor/zh/docs/user/installation/)与[发布记录](https://github.com/coscatld/MathTutor/releases/tag/desktop-20261125)。
 
@@ -59,6 +61,12 @@ npm --prefix web run dev
 
 打开 `http://127.0.0.1:3000`，后端默认监听 `127.0.0.1:8001`。提交改动前可运行 `python scripts/check.py`。[贡献指南](CONTRIBUTING.md)
 
+### 复跑评测
+
+安装开发依赖后，在仓库根目录运行 `python scripts/benchmark_offline.py`。无需模型密钥。结果保存在 `build/offline-bench/summary.json`，同目录保留逐行判定、合成回合和模板对话记录。任一检查失败时命令返回非零状态。
+
+另有一项独立的[高考数学输入路由诊断](docs/eval/GAOKAO_ROUTE.md)。在 844 条原始题干中，815 条进入数学题路径，29 条进入普通对话。它用于查找输入处理问题，不能衡量解题正确率。
+
 ### 评测结果
 
 | 项目 | 数据与比较 | 结果 |
@@ -69,7 +77,18 @@ npm --prefix web run dev
 | 错误模式辨别 | 固定种子 0，有符号减法，三个问题内辨别已知规则的 200 个合成回合 | 主动选题 200/200，随机选题 165/200，固定顺序 43/200。[分项指标](docs/research/learning-loop-20261111/metrics.json) |
 | 四套公开数学辅导基准 | 两次 MathTutor 构建使用同一 DeepSeek Flash，独立模型评审 191 条教学回应 | 六项标准平均满足率从 78.36% 到 88.22%。包含客观任务的完整分析集为 311 条。[实验报告](docs/eval/OPEN_SOURCE_BENCHMARK_20261016.md) · [评分协议](benchmarks/opensource/PROTOCOL.md) |
 
-逐行核验可用 `python benchmarks/steps/evaluate.py` 复现。表中每项给出了各自的样本和比较对象。真实学生第 7 天独立迁移通过率尚待随访测量。[更多复现命令](https://coscatld.github.io/MathTutor/zh/docs/developer/testing-evaluation/)
+表中每项给出了各自的样本和比较对象。真实学生第 7 天独立迁移通过率尚待随访测量。[更多复现命令](https://coscatld.github.io/MathTutor/zh/docs/developer/testing-evaluation/)
+
+### 对比桌面安装包
+
+打包配置只保留中英文 Chromium 语言资源，过滤前端源码映射、部分 Python 构建产物和 NumPy 测试文件。构建时会检查复制后的离线环境。请在同一系统和架构上使用相同依赖、签名方式和构建参数生成两版安装包，再用实际文件路径运行以下命令。
+
+```sh
+node desktop/scripts/compare-package-size.cjs before.dmg after.dmg
+node desktop/scripts/compare-package-size.cjs before.exe after.exe
+```
+
+输出包含字节数、十进制 MB、SHA-256 和相对旧包的降幅。只传一个文件可单独测量。压缩前的文件删减量不能直接换算为下载降幅。
 
 ## 许可证
 

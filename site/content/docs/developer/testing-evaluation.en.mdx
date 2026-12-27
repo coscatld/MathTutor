@@ -1,27 +1,50 @@
 ---
 title: Testing and Evaluation
-description: Existing check entry points and how to read benchmarks without turning them into classroom claims.
+description: Run offline checks, interpret the reports and reproduce evaluations on public tutoring benchmarks.
 ---
 
 ## Engineering checks
 
-- `python scripts/check.py`: backend tests, web tests, production frontend build, desktop source contracts
-- `.github/workflows/cross-platform.yml`: Ubuntu / macOS / Windows
-- Multi-turn tutoring eval: `scripts/tutor_multiturn_eval.py`, see `docs/eval/TUTOR_MULTITURN_EVAL.md`
+`python scripts/check.py` runs the backend and web tests, the production frontend build and desktop source contract checks. The workflow in `.github/workflows/cross-platform.yml` covers Ubuntu, macOS and Windows.
 
-## Reproduce the evaluations
+## Run three offline checks together
 
-Install the development dependencies. From the repository root, run:
+Use a Python 3.11–3.13 virtual environment and run these commands from the repository root. Once dependencies are installed, the offline checks need no model credentials.
 
 ```sh
-python benchmarks/steps/evaluate.py
+python -m pip install -e ".[dev]"
+git rev-parse HEAD
+python scripts/benchmark_offline.py
+```
+
+`build/offline-bench/summary.json` summarizes step verification (`steps`), simulated learning episodes (`learning_loop`) and template-based tutoring dialogues (`multiturn`). These checks detect software regressions. They cannot establish LLM accuracy or student learning gains. To compare versions, keep the commit ID and report for each run.
+
+## Run individual and additional checks
+
+Use these commands for detailed results, question bank coverage or the hint guard experiment.
+
+```sh
+python scripts/audit_question_bank.py --output-dir out/bank
+python benchmarks/steps/evaluate.py > out/steps.json
 python scripts/tutor_multiturn_eval.py --mode template --output out/multiturn
 python experiments/dual_channel_ablation.py --seed 7 --out out/hints
 python scripts/learning_loop/eval.py --seed 0 --data-dir scripts/learning_loop/fixtures --checkpoint-dir scripts/learning_loop/checkpoints --output-dir out/learning
 ```
 
-The 34 authored development cases cover intermediate forms, final answers, first-issue line numbers and abstentions. Pass `--checkout` to score another checkout against the same cases.
+## Read the reports
 
-All 16 scripted template scenarios passed. Coverage on the same set of 45 extracted math checks rose from 27 to 30. All 30 covered checks passed. In the seed-7 hint experiment, the guard let 88 of 660 deliberately revealing candidates through and flagged 0 of 360 clean candidates. The learning-loop comparison uses 200 simulated signed-subtraction episodes with known response rules. Measuring delayed transfer requires follow-up with learners.
+- `out/bank/QUESTION_BANK_COVERAGE.md` lists reference questions separately from exercises that support step checks. A reference answer alone cannot certify a student's proof.
+- `out/steps.json` covers 34 authored development cases. The `matched` count requires the expected verdict, first issue line and any specified diagnosis. The `false_completions` count tracks incorrect or incomplete work accepted as fully correct. Run `python benchmarks/steps/evaluate.py --checkout ../MathTutor-baseline` to score another checkout on the same cases.
+- In `out/multiturn/tutor-multiturn-template.json`, `release_gate.passed` indicates whether the full suite passed. The `math.coverage` field gives the fraction of extracted math checks the verifier could assess. See the [multi-turn scoring rules](https://github.com/coscatld/MathTutor/blob/main/docs/eval/TUTOR_MULTITURN_EVAL.md).
 
-The public benchmark compares two builds of MathTutor using the same underlying model. The analysis contains 191 teaching responses and 120 objective tasks. See the breakdowns by task, scoring rule and judge in the [benchmark report](https://github.com/coscatld/MathTutor/blob/main/docs/eval/OPEN_SOURCE_BENCHMARK_20261016.md).
+The recorded template run passed all 16 scripted scenarios. Coverage on the same set of 45 extracted math checks rose from 27 to 30. All 30 covered checks passed. In the seed-7 hint experiment, the guard let 88 of 660 deliberately revealing candidates through and flagged 0 of 360 clean candidates. The learning-loop comparison uses 200 simulated signed-subtraction episodes with known response rules. Measuring delayed transfer requires follow-up with learners.
+
+## Public tutoring benchmarks
+
+The [October 2026 report](https://github.com/coscatld/MathTutor/blob/main/docs/eval/OPEN_SOURCE_BENCHMARK_20261016.md) compares two MathTutor builds using the same underlying model. Its 191 teaching responses and 120 objective tasks come from a stratified sample of MathTutorBench, MathDial, MRBench and TutorBench. The findings apply to this sample.
+
+To reproduce this separate evaluation, follow the [data setup instructions](https://github.com/coscatld/MathTutor/tree/main/benchmarks/opensource) and check the source versions and input hashes. Use the [scoring protocol](https://github.com/coscatld/MathTutor/blob/main/benchmarks/opensource/PROTOCOL.md) to isolate reference answers and configure the model and judge.
+
+## Check high school math routing
+
+The offline router classified 815 of 844 raw GAOKAO-Bench math prompts as math problems and 29 as general chat. No answers were generated or graded. This measures routing only. See the [pinned inputs and reproduction steps](https://github.com/coscatld/MathTutor/blob/main/docs/eval/GAOKAO_ROUTE.md).

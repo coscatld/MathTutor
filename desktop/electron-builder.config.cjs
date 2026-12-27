@@ -35,6 +35,7 @@ const runtimeFeatureExclusions = packageAllowlist.python_runtime.forbidden_featu
 // the explicitly provisioned target runtime before electron-builder copies files.
 const nextStandalone = path.join(repoDir, "web", ".next-mathtutor", "standalone");
 const nextStatic = path.join(repoDir, "web", ".next-mathtutor", "static");
+const webFilter = ["**/*", ...packageAllowlist.web.exclude_build_artifacts.map(exclude)];
 
 module.exports = {
   appId: "com.mathtutor.product",
@@ -46,6 +47,9 @@ module.exports = {
   afterSign: "scripts/after-sign-macos.cjs",
   artifactBuildCompleted: "scripts/verify-macos-dmg.cjs",
   asar: true,
+  compression: "maximum",
+  // Chromium ships .lproj on macOS and .pak on Windows/Linux.
+  electronLanguages: ["en", "en-US", "en-GB", "en_US", "en_GB", "zh", "zh-CN", "zh-TW", "zh_CN", "zh_TW"],
   files: ["main.js", "preload.js", "runtime/**/*", "package.json", "build/icon.png"],
   extraResources: [
     {
@@ -55,7 +59,7 @@ module.exports = {
       // is outside the copied tree.  A broken symlink makes strict codesign
       // verification fail and is not used by the production server.
       filter: [
-        "**/*",
+        ...webFilter,
         "!**/.next-mathtutor/node_modules/rimraf-*",
         ...packageAllowlist.web.exclude_generated_routes.map(exclude),
       ],
@@ -63,12 +67,12 @@ module.exports = {
     // Next's standalone output deliberately omits browser assets. They must
     // be copied beside the standalone server at its configured distDir or the
     // HTML loads while every client JS/CSS request returns 404.
-    { from: nextStatic, to: "web/.next-mathtutor/static" },
+    { from: nextStatic, to: "web/.next-mathtutor/static", filter: [...webFilter] },
     { from: path.join(repoDir, "web", "public"), to: "web/public" },
     // electron-builder intentionally filters a top-level directory named
     // node_modules from generic resources. Copy it under a neutral runtime
     // name and expose it through NODE_PATH in main.js.
-    { from: path.join(nextStandalone, "node_modules"), to: "web/vendor_modules" },
+    { from: path.join(nextStandalone, "node_modules"), to: "web/vendor_modules", filter: [...webFilter] },
     {
       from: path.join(repoDir, "src", "mathtutor"),
       to: "python-app/mathtutor",
@@ -94,6 +98,7 @@ module.exports = {
         "!**/site-packages/deeptutor-*.dist-info",
         "!**/site-packages/deeptutor-*.dist-info/**",
         ...runtimeFeatureExclusions,
+        ...packageAllowlist.python_runtime.exclude_build_artifacts.map(exclude),
       ],
     },
     { from: path.join(repoDir, "LICENSE"), to: "licenses/LICENSE" },

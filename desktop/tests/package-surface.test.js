@@ -11,13 +11,54 @@ const desktop = path.resolve(__dirname, "..");
 const policy = JSON.parse(fs.readFileSync(path.join(desktop, "package_allowlist.json"), "utf8"));
 const config = require(path.join(desktop, "electron-builder.config.cjs"));
 
-function sourceSelected(relative) {
-  const resource = config.extraResources.find((item) => item.to === "python-app/mathtutor");
+function resourceSelected(target, relative) {
+  const resource = config.extraResources.find((item) => item.to === target);
   const positives = resource.filter.filter((item) => !item.startsWith("!"));
   const negatives = resource.filter.filter((item) => item.startsWith("!")).map((item) => item.slice(1));
-  return positives.some((pattern) => minimatch(relative, pattern))
-    && !negatives.some((pattern) => minimatch(relative, pattern));
+  return positives.some((pattern) => minimatch(relative, pattern, { dot: true }))
+    && !negatives.some((pattern) => minimatch(relative, pattern, { dot: true }));
 }
+
+function sourceSelected(relative) {
+  return resourceSelected("python-app/mathtutor", relative);
+}
+
+test("desktop trims build outputs without removing offline runtime dependencies", () => {
+  assert.equal(config.compression, "maximum");
+  for (const locale of ["en", "en-US", "zh-CN", "zh-TW", "zh_CN", "zh_TW"]) {
+    assert.ok(config.electronLanguages.includes(locale), locale);
+  }
+  const runtime = file => resourceSelected("python-runtime", file);
+  for (const site of ["Lib/site-packages", "lib/python3.12/site-packages"]) {
+    for (const file of ["numpy/tests/test_numpy.py", "numpy/linalg/tests/test_linalg.py"]) {
+      assert.equal(runtime(`${site}/${file}`), false, file);
+    }
+    for (const file of ["numpy/testing/__init__.py", "numpy/linalg/__init__.py",
+      "numpy/_core/_multiarray_umath.pyd", "numpy.libs/openblas.dll", "sqlcipher3/_sqlite3.so",
+      "numpy-2.5.dist-info/licenses/LICENSE.txt"]) {
+      assert.equal(runtime(`${site}/${file}`), true, file);
+    }
+  }
+  for (const file of ["lib/libpython3.12.a", "lib/python3.12/config-3.12-darwin/libpython3.12.a",
+    "lib/python3.12/test/test_os.py"]) assert.equal(runtime(file), false, file);
+  for (const file of ["python312.zip", "python312._pth", "lib/libpython3.12.dylib",
+    "lib/python3.12/sqlite3/dbapi2.py", "lib/python3.12/unittest/__init__.py"]) {
+    assert.equal(runtime(file), true, file);
+  }
+});
+
+test("standalone server, vendor and static assets omit maps and keep production files", () => {
+  for (const target of ["web", "web/vendor_modules", "web/.next-mathtutor/static"]) {
+    for (const file of ["chunks/a.js", "app.css", "server.mjs", "index.cjs"]) {
+      assert.equal(resourceSelected(target, file), true, file);
+      assert.equal(resourceSelected(target, file + ".map"), false, file);
+    }
+  }
+  assert.equal(resourceSelected("web", ".next-mathtutor/cache/foo"), false);
+  assert.equal(resourceSelected("web", ".next-mathtutor/server/chunks/shared.js"), true);
+  assert.equal(resourceSelected("web/vendor_modules", "next/package.json"), true);
+  assert.equal(resourceSelected("web/vendor_modules", "next/LICENSE"), true);
+});
 
 function javascriptText(root) {
   let combined = "";
