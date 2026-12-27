@@ -280,6 +280,8 @@ def _gap(poly: Polynomial, attempt: Fraction | None) -> _Lesson:
         focus = "请核对减法顺序，极大值应该放在被减数的位置。"
     elif attempt in (high, low, abs(high-low)):
         focus = "横坐标给出极值点的位置，题目要比较的是两个纵坐标。"
+    elif attempt is not None and abs(attempt) == answer/2:
+        focus = "这个数的绝对值只表示从中线到一个极值的高度。请在图上标出另一侧的高度。"
     elif attempt in (peak, valley):
         focus = "你给的数恰好是其中一个极值。另一个极值对差有什么影响？"
     else:
@@ -287,8 +289,8 @@ def _gap(poly: Polynomial, attempt: Fraction | None) -> _Lesson:
     return _Lesson(answer, (
         f"{focus} 用导函数 {_terms(derivative, 'x')} 检查候选点。",
         f"驻点的横坐标是 {min(high, low)} 和 {max(high, low)}。导数由正变负的是哪一处？",
-        f"把 {high} 代回原函数求极大值。纵向平移不影响极值差，相减时常数项会抵消。",
-        f"极大值点在 {high}，极小值点在 {low}。最后计算 f({high}) − f({low})，减去负数时注意括号。",
+        f"代回原函数，极大值 f({high}) = {peak}。请独立计算极小值，注意负数的奇次幂。",
+        f"极小值 f({low}) = {valley}。把上一步的极大值减去这个数。差一定为正，减去负数要变成加法。",
         "请分两行写出两个驻点对应的函数值，保留正负号。接下来可以逐项复查代入过程。"
     ), "两处导数的变号方向分别决定极大和极小，代回原函数再相减")
 
@@ -299,11 +301,13 @@ def _slope(poly: Polynomial, x: Fraction, attempt: Fraction | None) -> _Lesson:
         raise ValueError("constant slope")
     focus = ("你给的数是函数值。切点的高度和切线的斜率是不同的量。" if attempt == _at(poly, x)
              else "切线斜率等于导函数在切点横坐标处的值。")
+    contributions = [v*x**k for k, v in sorted(derivative.items(), reverse=True)]
+    addition = " + ".join(f"({v})" for v in contributions)
     return _Lesson(_at(derivative, x), (
         f"{focus} 先展开多项式，暂时不要代入横坐标。",
         "按幂法则逐项求导，指数乘到系数上再降一次幂。常数项的导数是多少？",
         f"把你的导函数和 {_terms(derivative, 'x')} 对照一下，有没有漏掉一次项求导后的常数？",
-        f"现在把 {x} 代入导函数，计算 {_terms(derivative, f'({x})')}。先算乘方。",
+        f"把 {x} 代入导函数，各项依次算完，最后一步剩下 {addition}。请自己做带符号的加法。",
         "请把每个非零导数项代入后的值分别列出，再检查求和时的符号。"
     ), "对多项式逐项求导并代入指定横坐标")
 
@@ -315,11 +319,19 @@ def _diagonal(u: Fraction, v: Fraction, h: Fraction, attempt: Fraction | None) -
     total = base + h*h
     focus = ("三条棱的和是沿棱走的路程，直线距离会更短。" if attempt == u + v + h
              else "先把空间对角线投影到底面，找出底面上的直角三角形。")
+    compare = ""
+    if attempt is not None:
+        if attempt <= max(u, v, h):
+            compare = "对角线要比每一条棱都长。"
+        elif attempt*attempt > total:
+            compare = "你的长度平方后偏大。"
+        else:
+            compare = "你的长度平方后偏小。"
     return _Lesson(_sqrt(total), (
         focus,
         f"底面两条直角边为 {u} 和 {v}，先用勾股定理求底面对角线的平方。",
         f"底面对角线的平方是 {base}。空间对角线所在的另一个直角三角形中，另一条直角边是哪条棱？",
-        f"再用一次勾股定理，算出 {base} + ({h})² 后取正平方根。",
+        f"{compare}再次用勾股定理，空间对角线长的平方为 {base} + {h*h} = {total}。哪个正数的平方等于 {total}？",
         "把你的长度平方，减去底面对角线的平方，再核对余下的量是不是高的平方。"
     ), "将底面对角线与高组成直角三角形，两次使用勾股定理并取正根")
 

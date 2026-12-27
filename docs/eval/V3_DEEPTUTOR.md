@@ -24,6 +24,16 @@
 - 本地 [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B/tree/3101254bbe4169895668a0e7653c3fd1f313576e) 对所有系统关闭思考，温度为 0。选择题用中文环境，在 A、B、C、D 中贪心选一个 token。这个指标衡量强制选项的决策能力。题目没有附带答案、解析或评分标签。系统提示和实际请求取 SHA-256 摘要，避免在公开报告中复刻上游提示。
 - 官方提示包含运行日期，同一天、同语言的重复请求可核对前缀摘要。跨日重跑时此前缀可能变化。首次加载及前缀缓存影响耗时，不据此宣称端到端加速。
 
+## 192 tokens 批量补测
+
+单个 token 的受限决策与允许推理后作答的评测分开统计。后者通过 [deep_batch.py](../../benchmarks/v3/deep_batch.py) 两次运行官方聊天流程。每道题只有一次实际模型推理。采集和回放都只连接临时本地中继，不调用模型服务。
+
+1. `messages = collect(prompts, 192)` 为每题建立独立会话，按顺序返回完整 OpenAI messages 列表。中继只发占位回复，随后丢弃。原始消息仅留在本地。
+2. 调用方将每条 messages 按原顺序交给同一 MLX 模型，每题生成一条至多 192 tokens 的答复，保留原始生成长度和结束原因。
+3. `texts = replay(prompts, messages, outputs, 192)` 重新建立独立会话，逐条比较完整消息。校验通过后，中继只返回对应的首轮模型文本，由官方流程处理最终输出。消息不一致会终止评测，空白回复返回空字符串并记录一次请求、零次重试。原始截断状态由调用方保留。
+
+两次运行仅在隔离子进程中将官方提示所用日期固定为实测日 2026-12-27。时间格式与文案由上游生成，跨午夜回放仍使用同一天。工具、记忆和多轮历史均关闭。可用 `python -m pytest -q tests/test_v3_deep_batch.py` 核对传输、历史隔离、空白回答与消息差异检测。
+
 ## LiveBench 空间推理
 
 从 [LiveBench 官方 reasoning 测试集](https://huggingface.co/datasets/livebench/reasoning/tree/6fc6498a5dfba553f69f4413feabade1f1a2d384) 的 200 题中筛出 50 道 spatial，按 question_id 的 UTF-8 字节计算 SHA-256，升序取前 10 道。题目均为单轮英文开放题。样本摘要为 `c376897612056957cf107a63bb9e6f8ae432b947ca2d483cd626fb65a42c90e0`。各系统收到相同的原始用户输入，顺序逐题轮换。

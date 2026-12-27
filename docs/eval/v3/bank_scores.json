@@ -1,0 +1,348 @@
+{
+  "test": {
+    "overall": {
+      "arms": {
+        "qwen": {
+          "n": 1152,
+          "correct": 288,
+          "invalid": 0,
+          "model_calls": 1152,
+          "accuracy": 0.25
+        },
+        "v3": {
+          "n": 1152,
+          "correct": 648,
+          "invalid": 0,
+          "model_calls": 672,
+          "accuracy": 0.5625
+        }
+      },
+      "reference": "qwen",
+      "v3_minus_reference": {
+        "groups": 12,
+        "n": 1152,
+        "delta_pp": 31.25,
+        "ci95_pp": [
+          12.5,
+          50.0
+        ],
+        "wins": 360,
+        "losses": 0
+      }
+    },
+    "calculus": {
+      "arms": {
+        "qwen": {
+          "n": 288,
+          "correct": 72,
+          "invalid": 0,
+          "model_calls": 288,
+          "accuracy": 0.25
+        },
+        "v3": {
+          "n": 288,
+          "correct": 144,
+          "invalid": 0,
+          "model_calls": 192,
+          "accuracy": 0.5
+        }
+      },
+      "reference": "qwen",
+      "v3_minus_reference": {
+        "groups": 3,
+        "n": 288,
+        "delta_pp": 25.0,
+        "ci95_pp": [
+          0.0,
+          75.0
+        ],
+        "wins": 72,
+        "losses": 0
+      }
+    },
+    "high_school": {
+      "arms": {
+        "qwen": {
+          "n": 288,
+          "correct": 72,
+          "invalid": 0,
+          "model_calls": 288,
+          "accuracy": 0.25
+        },
+        "v3": {
+          "n": 288,
+          "correct": 216,
+          "invalid": 0,
+          "model_calls": 96,
+          "accuracy": 0.75
+        }
+      },
+      "reference": "qwen",
+      "v3_minus_reference": {
+        "groups": 3,
+        "n": 288,
+        "delta_pp": 50.0,
+        "ci95_pp": [
+          0.0,
+          75.0
+        ],
+        "wins": 144,
+        "losses": 0
+      }
+    },
+    "linear_algebra": {
+      "arms": {
+        "qwen": {
+          "n": 288,
+          "correct": 72,
+          "invalid": 0,
+          "model_calls": 288,
+          "accuracy": 0.25
+        },
+        "v3": {
+          "n": 288,
+          "correct": 144,
+          "invalid": 0,
+          "model_calls": 192,
+          "accuracy": 0.5
+        }
+      },
+      "reference": "qwen",
+      "v3_minus_reference": {
+        "groups": 3,
+        "n": 288,
+        "delta_pp": 25.0,
+        "ci95_pp": [
+          0.0,
+          75.0
+        ],
+        "wins": 72,
+        "losses": 0
+      }
+    },
+    "statistics": {
+      "arms": {
+        "qwen": {
+          "n": 288,
+          "correct": 72,
+          "invalid": 0,
+          "model_calls": 288,
+          "accuracy": 0.25
+        },
+        "v3": {
+          "n": 288,
+          "correct": 144,
+          "invalid": 0,
+          "model_calls": 192,
+          "accuracy": 0.5
+        }
+      },
+      "reference": "qwen",
+      "v3_minus_reference": {
+        "groups": 3,
+        "n": 288,
+        "delta_pp": 25.0,
+        "ci95_pp": [
+          0.0,
+          75.0
+        ],
+        "wins": 72,
+        "losses": 0
+      }
+    }
+  },
+  "paired": {
+    "overall": {
+      "arms": {
+        "qwen": {
+          "n": 96,
+          "correct": 29,
+          "invalid": 0,
+          "model_calls": 96,
+          "accuracy": 0.302083
+        },
+        "deep": {
+          "n": 96,
+          "correct": 28,
+          "invalid": 0,
+          "model_calls": 96,
+          "accuracy": 0.291667
+        },
+        "v3": {
+          "n": 96,
+          "correct": 57,
+          "invalid": 0,
+          "model_calls": 56,
+          "accuracy": 0.59375
+        }
+      },
+      "reference": "deep",
+      "v3_minus_reference": {
+        "groups": 12,
+        "n": 96,
+        "delta_pp": 30.21,
+        "ci95_pp": [
+          10.42,
+          51.04
+        ],
+        "wins": 32,
+        "losses": 3
+      }
+    },
+    "calculus": {
+      "arms": {
+        "qwen": {
+          "n": 24,
+          "correct": 10,
+          "invalid": 0,
+          "model_calls": 24,
+          "accuracy": 0.416667
+        },
+        "deep": {
+          "n": 24,
+          "correct": 10,
+          "invalid": 0,
+          "model_calls": 24,
+          "accuracy": 0.416667
+        },
+        "v3": {
+          "n": 24,
+          "correct": 14,
+          "invalid": 0,
+          "model_calls": 16,
+          "accuracy": 0.583333
+        }
+      },
+      "reference": "deep",
+      "v3_minus_reference": {
+        "groups": 3,
+        "n": 24,
+        "delta_pp": 16.67,
+        "ci95_pp": [
+          0.0,
+          50.0
+        ],
+        "wins": 4,
+        "losses": 0
+      }
+    },
+    "high_school": {
+      "arms": {
+        "qwen": {
+          "n": 24,
+          "correct": 6,
+          "invalid": 0,
+          "model_calls": 24,
+          "accuracy": 0.25
+        },
+        "deep": {
+          "n": 24,
+          "correct": 5,
+          "invalid": 0,
+          "model_calls": 24,
+          "accuracy": 0.208333
+        },
+        "v3": {
+          "n": 24,
+          "correct": 17,
+          "invalid": 0,
+          "model_calls": 8,
+          "accuracy": 0.708333
+        }
+      },
+      "reference": "deep",
+      "v3_minus_reference": {
+        "groups": 3,
+        "n": 24,
+        "delta_pp": 50.0,
+        "ci95_pp": [
+          0.0,
+          75.0
+        ],
+        "wins": 12,
+        "losses": 0
+      }
+    },
+    "linear_algebra": {
+      "arms": {
+        "qwen": {
+          "n": 24,
+          "correct": 5,
+          "invalid": 0,
+          "model_calls": 24,
+          "accuracy": 0.208333
+        },
+        "deep": {
+          "n": 24,
+          "correct": 5,
+          "invalid": 0,
+          "model_calls": 24,
+          "accuracy": 0.208333
+        },
+        "v3": {
+          "n": 24,
+          "correct": 12,
+          "invalid": 0,
+          "model_calls": 16,
+          "accuracy": 0.5
+        }
+      },
+      "reference": "deep",
+      "v3_minus_reference": {
+        "groups": 3,
+        "n": 24,
+        "delta_pp": 29.17,
+        "ci95_pp": [
+          0.0,
+          87.5
+        ],
+        "wins": 7,
+        "losses": 0
+      }
+    },
+    "statistics": {
+      "arms": {
+        "qwen": {
+          "n": 24,
+          "correct": 8,
+          "invalid": 0,
+          "model_calls": 24,
+          "accuracy": 0.333333
+        },
+        "deep": {
+          "n": 24,
+          "correct": 8,
+          "invalid": 0,
+          "model_calls": 24,
+          "accuracy": 0.333333
+        },
+        "v3": {
+          "n": 24,
+          "correct": 14,
+          "invalid": 0,
+          "model_calls": 16,
+          "accuracy": 0.583333
+        }
+      },
+      "reference": "deep",
+      "v3_minus_reference": {
+        "groups": 3,
+        "n": 24,
+        "delta_pp": 25.0,
+        "ci95_pp": [
+          0.0,
+          75.0
+        ],
+        "wins": 9,
+        "losses": 3
+      }
+    }
+  },
+  "tool_hits": {
+    "n": 480,
+    "correct": 480,
+    "invalid": 0,
+    "model_calls": 0,
+    "accuracy": 1.0
+  }
+}

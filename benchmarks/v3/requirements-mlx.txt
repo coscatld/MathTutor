@@ -5,3 +5,4 @@ tokenizers==0.23.3
 fastapi==0.168.5
 uvicorn==0.58.0
 matplotlib==3.11.2
+httpx==0.29.0

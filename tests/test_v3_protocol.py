@@ -45,3 +45,13 @@ def test_balanced_controls():
     assert len({x["group"] for x in examples}) == 90
     assert [list(gold.values()).count(str(n)) for n in range(3)] == [90,45,45]
     assert all(first_error_reply(x["text"]) == gold[x["id"]] for x in examples)
+
+
+def test_short_reasoning_format_and_prefix():
+    from benchmarks.v3.reason import letter, prefix
+    assert letter("先计算。\n答案：D") == "D"
+    assert letter(r"答案：$\boxed{C}$") == "C"
+    assert not letter("答案：A 或 B")
+    assert not letter("答案：A\n但是")
+    assert prefix([[1,2,3,4],[1,2,7,4]]) == 2
+    assert prefix([[1,2],[1,2,3]]) == 1
