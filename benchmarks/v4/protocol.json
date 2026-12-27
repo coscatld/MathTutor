@@ -1,0 +1,31 @@
+{
+  "version": 4,
+  "dataset": "coscatld/mathtutor@bcaebc448135fcc215603628a297e00820e7dca5/benchmark_v3",
+  "model": "Qwen/Qwen3-4B",
+  "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+  "weights": "fp16",
+  "temperature": 0.6, "top_p": 0.95, "top_k": 20,
+  "fast_tokens": 512, "think_tokens": 2048,
+  "seed": 27122026,
+  "concurrency": 16, "prefill": 4,
+  "dev": {
+    "arms": ["fast", "think"], "n": 3456, "wave": 64,
+    "blinded_sha256": "a0755dde2d2d622b72304dcbd0ff8e9f63f81589134422226c5f87ef2dba0c49"
+  },
+  "test": {"arms": ["fast", "think", "adaptive"], "n": 1152, "wave": 16},
+  "selection": {
+    "groups": 36, "outer_folds": 6, "inner_folds": 5,
+    "model": "regularized linear fit to per-question correctness gain on solver misses",
+    "threshold": {"min": -1.0, "max": 1.01, "step": 0.01, "on_equal": "think"},
+    "budget": "development mean generated tokens <= 50% of thinking baseline for both out-of-fold and refit decisions",
+    "objective": "maximize out-of-fold correct count, then minimize generated tokens, then highest threshold",
+    "features": "structural counts on stem only; tools take priority"
+  },
+  "measurement": {
+    "latency": "monotonic time from wave entry including routing, encoding and intra-wave wait to per-item final choice",
+    "tokens": "actual model input and generated IDs including private reasoning, excluding stop ID; exact tools use zero model tokens",
+    "invalid": "empty, ambiguous, missing reasoning close or capped outputs score zero; no retries",
+    "design": "rotate arms per wave, one independent trial per arm, no sampling replacement or lookup",
+    "uncertainty": "paired family bootstrap with 10000 draws, seed 0"
+  }
+}
