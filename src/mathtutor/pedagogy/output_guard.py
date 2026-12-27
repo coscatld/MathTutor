@@ -286,7 +286,11 @@ def _stated_values(text, final, expected):
         if len(binding) != 2:
             return False
         pattern = rf"(?<![A-Za-z0-9])([A-Za-z]){_SEP}([A-Za-z])(?:的值)?{_LINK}({number}){_SEP}({number})"
-        for a, b, x, y in re.findall(pattern, normalized):
+        pair = rf"\(([A-Za-z]){_SEP}([A-Za-z])\)(?:=|{_LINK})\(({number}){_SEP}({number})\)"
+        separate = rf"(?<![A-Za-z0-9])([A-Za-z]){_LINK}({number}){_SEP}([A-Za-z]){_LINK}({number})"
+        candidates = re.findall(pattern, normalized) + re.findall(pair, normalized)
+        candidates.extend((a, b, x, y) for a, x, b, y in re.findall(separate, normalized))
+        for a, b, x, y in candidates:
             try:
                 if a != b and binding.get(a) == Fraction(x) and binding.get(b) == Fraction(y):
                     return True
@@ -300,7 +304,8 @@ def _stated_values(text, final, expected):
     tokens = rf"{number}(?:{_SEP}{number})?"
     direct = rf"{subject}{_LINK}[\[{{(]?({tokens})"
     inverse = rf"(?<![A-Za-z0-9.^/+-])({tokens})(?:就是|即为|正是|是)(?:所求的?|要求的?|最终的?)?{subject}(?!的|前|项|系数|次方|[A-Za-z0-9])"
-    for pattern in (direct, inverse):
+    brief = rf"(?:^|[。;!?\n])答:({tokens})(?=$|[。;!?\n])"
+    for pattern in (direct, inverse, brief):
         for values in re.findall(pattern, normalized):
             try:
                 if {Fraction(x) for x in re.split(_SEP, values)} == set(expected):

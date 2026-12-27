@@ -72,3 +72,22 @@ def test_ws_revision_and_mode_do_not_award_mastery(tmp_path):
         assert 'y=-2x+7' in full['payload']['final_text']
         assert full['problem_context']['solution_seen']
         assert not count(db,'attempt_assessments') and not count(db,'learning_events')
+
+
+@pytest.mark.parametrize("suffix,expected", [
+    ("给出完整解答", True), ("请直接解答。", True), ("只给提示，别直接解答", False),
+    ("只给提示，给出完整解答", False), ("老师写了“给出完整解答”", False),
+    ("不要给出完整解答", False), ("可以解释直接解答的意思吗", False),
+])
+def test_disclosure_requires_a_current_imperative(suffix, expected):
+    from mathtutor.application.teaching_intent import explicit_solution_request
+    assert explicit_solution_request("求切线方程，" + suffix) is expected
+
+
+def test_direct_solution_without_button(tmp_path):
+    text = "曲线 y=x² 在点 (1,1) 处的切线方程，给出完整解答"
+    with client_at(tmp_path / 'direct.db') as c, c.websocket_connect('/api/v2/math-tutor/ws') as ws:
+        frames = send(ws, "send_message", "direct-tangent", {"text": text})
+        end = next(f for f in frames if f["event_type"] == "assistant_complete")
+        assert "y=2x-1" in end["payload"]["final_text"]
+        assert end["problem_context"]["solution_seen"]

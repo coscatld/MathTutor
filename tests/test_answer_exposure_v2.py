@@ -96,3 +96,14 @@ def test_explicit_binding_when_answer_occurs_as_a_coefficient(problem,positive,n
     for target_only in (False, True):
         assert guard._detect_leak(positive, solved, target_answer_only=target_only)
         assert not guard._detect_leak(negative, solved, target_answer_only=target_only)
+
+
+@pytest.mark.parametrize("problem,answer,control", [
+    ("3x-5=10", "答：5", "答：5 是题中的常数。"),
+    ("2x+y=7;x-y=2", "(y,x)=(1,3)", "已知 (x,y)=(1,3) 吗？"),
+    ("2x+y=7;x-y=2", "x 是 3，y 是 1。", "x 的系数是 3，y 的系数是 1。"),
+])
+def test_named_pair_and_compact_answer(problem, answer, control):
+    guard, solved = TutorOutputGuard(), candidate(problem)
+    assert guard._detect_leak(answer, solved, target_answer_only=True)
+    assert not guard._detect_leak(control, solved, target_answer_only=True)
