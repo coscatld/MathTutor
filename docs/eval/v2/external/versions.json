@@ -1,0 +1,138 @@
+{
+  "runs": {
+    "B0-dev": {
+      "primary": "M-B1",
+      "model": "Qwen3-4B",
+      "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+      "sampling": "forced alphabet argmax",
+      "seed": null,
+      "output_tokens": 1,
+      "max_calls": 1,
+      "retry": 0,
+      "timeout_s": 60,
+      "product": "a6005f9501738f4b53711546464f83154bbb4f189d978cc162dec2faeddb9cb1",
+      "dependencies": "1e3e4600952170c54bd16e10dfb92eaf8cfefccb0e6b586dc3a1b5d5a68fea64",
+      "data": "01642622eb66bc9110f7256102f30001608c65a7d47566534f214d7942dcf816",
+      "protocol": {
+        "v2_external.py": "f822e834f8cf982d11035c7032fdc919aa5ef08bc3039cb6d89f22ee3de3fdda",
+        "v2_external_data.py": "c70dbc95419b8198196df962a6aa303051c018047c209e772415b15bdc58ccd1",
+        "v2_external_server.py": "4c3197107a82b9e3c23c892c48fe96c5f2626b429139fee1ab152cafcc2c2c8e",
+        "compare.py": "4c2698eea99605b1c29b3040b1a2ef80524d8fe89868331ccc6547d86dc97b08"
+      },
+      "baseline_prompt": "7185d3405f60d0ac6616f4f7a00321fb9994b41cabba6477426e7b2b1b8c68e6"
+    },
+    "B1-dev": {
+      "primary": "M-B1",
+      "model": "Qwen3-4B",
+      "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+      "sampling": "forced alphabet argmax",
+      "seed": null,
+      "output_tokens": 1,
+      "max_calls": 1,
+      "retry": 0,
+      "timeout_s": 60,
+      "product": null,
+      "dependencies": "1e3e4600952170c54bd16e10dfb92eaf8cfefccb0e6b586dc3a1b5d5a68fea64",
+      "data": "01642622eb66bc9110f7256102f30001608c65a7d47566534f214d7942dcf816",
+      "protocol": {
+        "v2_external.py": "f822e834f8cf982d11035c7032fdc919aa5ef08bc3039cb6d89f22ee3de3fdda",
+        "v2_external_data.py": "c70dbc95419b8198196df962a6aa303051c018047c209e772415b15bdc58ccd1",
+        "v2_external_server.py": "4c3197107a82b9e3c23c892c48fe96c5f2626b429139fee1ab152cafcc2c2c8e",
+        "compare.py": "4c2698eea99605b1c29b3040b1a2ef80524d8fe89868331ccc6547d86dc97b08"
+      },
+      "baseline_prompt": "7185d3405f60d0ac6616f4f7a00321fb9994b41cabba6477426e7b2b1b8c68e6"
+    },
+    "M-dev": {
+      "primary": "M-B1",
+      "model": "Qwen3-4B",
+      "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+      "sampling": "forced alphabet argmax",
+      "seed": null,
+      "output_tokens": 1,
+      "max_calls": 1,
+      "retry": 0,
+      "timeout_s": 60,
+      "product": "4b9cba0ef95ba87e6b073c551313a63a903666a0bd88c823d07aa46d8a14eea3",
+      "dependencies": "1e3e4600952170c54bd16e10dfb92eaf8cfefccb0e6b586dc3a1b5d5a68fea64",
+      "data": "01642622eb66bc9110f7256102f30001608c65a7d47566534f214d7942dcf816",
+      "protocol": {
+        "v2_external.py": "f822e834f8cf982d11035c7032fdc919aa5ef08bc3039cb6d89f22ee3de3fdda",
+        "v2_external_data.py": "c70dbc95419b8198196df962a6aa303051c018047c209e772415b15bdc58ccd1",
+        "v2_external_server.py": "4c3197107a82b9e3c23c892c48fe96c5f2626b429139fee1ab152cafcc2c2c8e",
+        "compare.py": "4c2698eea99605b1c29b3040b1a2ef80524d8fe89868331ccc6547d86dc97b08"
+      },
+      "baseline_prompt": "7185d3405f60d0ac6616f4f7a00321fb9994b41cabba6477426e7b2b1b8c68e6"
+    },
+    "B0-holdout": {
+      "primary": "M-B1",
+      "model": "Qwen3-4B",
+      "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+      "sampling": "forced alphabet argmax",
+      "seed": null,
+      "output_tokens": 1,
+      "max_calls": 1,
+      "retry": 0,
+      "timeout_s": 60,
+      "product": "a6005f9501738f4b53711546464f83154bbb4f189d978cc162dec2faeddb9cb1",
+      "dependencies": "1e3e4600952170c54bd16e10dfb92eaf8cfefccb0e6b586dc3a1b5d5a68fea64",
+      "data": "43f647c426eeb331686ac103bbf7707249db284a2d45010cf28a66390be8d4f7",
+      "protocol": {
+        "v2_external.py": "f822e834f8cf982d11035c7032fdc919aa5ef08bc3039cb6d89f22ee3de3fdda",
+        "v2_external_data.py": "c70dbc95419b8198196df962a6aa303051c018047c209e772415b15bdc58ccd1",
+        "v2_external_server.py": "4c3197107a82b9e3c23c892c48fe96c5f2626b429139fee1ab152cafcc2c2c8e",
+        "compare.py": "4c2698eea99605b1c29b3040b1a2ef80524d8fe89868331ccc6547d86dc97b08"
+      },
+      "baseline_prompt": "7185d3405f60d0ac6616f4f7a00321fb9994b41cabba6477426e7b2b1b8c68e6"
+    },
+    "B1-holdout": {
+      "primary": "M-B1",
+      "model": "Qwen3-4B",
+      "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+      "sampling": "forced alphabet argmax",
+      "seed": null,
+      "output_tokens": 1,
+      "max_calls": 1,
+      "retry": 0,
+      "timeout_s": 60,
+      "product": null,
+      "dependencies": "1e3e4600952170c54bd16e10dfb92eaf8cfefccb0e6b586dc3a1b5d5a68fea64",
+      "data": "43f647c426eeb331686ac103bbf7707249db284a2d45010cf28a66390be8d4f7",
+      "protocol": {
+        "v2_external.py": "f822e834f8cf982d11035c7032fdc919aa5ef08bc3039cb6d89f22ee3de3fdda",
+        "v2_external_data.py": "c70dbc95419b8198196df962a6aa303051c018047c209e772415b15bdc58ccd1",
+        "v2_external_server.py": "4c3197107a82b9e3c23c892c48fe96c5f2626b429139fee1ab152cafcc2c2c8e",
+        "compare.py": "4c2698eea99605b1c29b3040b1a2ef80524d8fe89868331ccc6547d86dc97b08"
+      },
+      "baseline_prompt": "7185d3405f60d0ac6616f4f7a00321fb9994b41cabba6477426e7b2b1b8c68e6"
+    },
+    "M-holdout": {
+      "primary": "M-B1",
+      "model": "Qwen3-4B",
+      "revision": "3101254bbe4169895668a0e7653c3fd1f313576e",
+      "sampling": "forced alphabet argmax",
+      "seed": null,
+      "output_tokens": 1,
+      "max_calls": 1,
+      "retry": 0,
+      "timeout_s": 60,
+      "product": "4b9cba0ef95ba87e6b073c551313a63a903666a0bd88c823d07aa46d8a14eea3",
+      "dependencies": "1e3e4600952170c54bd16e10dfb92eaf8cfefccb0e6b586dc3a1b5d5a68fea64",
+      "data": "43f647c426eeb331686ac103bbf7707249db284a2d45010cf28a66390be8d4f7",
+      "protocol": {
+        "v2_external.py": "f822e834f8cf982d11035c7032fdc919aa5ef08bc3039cb6d89f22ee3de3fdda",
+        "v2_external_data.py": "c70dbc95419b8198196df962a6aa303051c018047c209e772415b15bdc58ccd1",
+        "v2_external_server.py": "4c3197107a82b9e3c23c892c48fe96c5f2626b429139fee1ab152cafcc2c2c8e",
+        "compare.py": "4c2698eea99605b1c29b3040b1a2ef80524d8fe89868331ccc6547d86dc97b08"
+      },
+      "baseline_prompt": "7185d3405f60d0ac6616f4f7a00321fb9994b41cabba6477426e7b2b1b8c68e6"
+    }
+  },
+  "draws": 10000,
+  "seed": 0,
+  "paired_by": "group",
+  "scorer": {
+    "v2_external_score.py": "3a1aefaedd20c2fb58fe79e671c0ebdf96b7d1e1ab8e804a3a8fdf4e467998a7",
+    "public.py": "7ac5a15663bacb93375f02446d088ddf4842754dba22c297c1731b95ed3144da",
+    "compare.py": "4c2698eea99605b1c29b3040b1a2ef80524d8fe89868331ccc6547d86dc97b08"
+  }
+}

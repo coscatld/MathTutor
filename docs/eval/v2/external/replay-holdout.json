@@ -1,0 +1,116 @@
+{
+  "phase": "holdout",
+  "base": "4b9cba0ef95ba87e6b073c551313a63a903666a0bd88c823d07aa46d8a14eea3",
+  "candidate": "eb7bb1004d87b3d7f7071ee5e78760927bd090756eaa731ee9b51d726a1aa5d8",
+  "driver": "aae7b76b3705d49b02dd26e84fea6b044d66e90dfdd178526f715e1b0088623a",
+  "rows": [
+    {
+      "id": "I97",
+      "expected_calls": 1,
+      "prompts_equal": true,
+      "same_turns": [
+        true
+      ],
+      "all_equal": true
+    },
+    {
+      "id": "II202",
+      "expected_calls": 1,
+      "prompts_equal": true,
+      "same_turns": [
+        true
+      ],
+      "all_equal": true
+    },
+    {
+      "id": "II215",
+      "expected_calls": 1,
+      "prompts_equal": true,
+      "same_turns": [
+        true
+      ],
+      "all_equal": true
+    },
+    {
+      "id": "II210",
+      "expected_calls": 1,
+      "prompts_equal": true,
+      "same_turns": [
+        true
+      ],
+      "all_equal": true
+    },
+    {
+      "id": "S141-74eb3696",
+      "expected_calls": 1,
+      "prompts_equal": true,
+      "same_turns": [
+        true
+      ],
+      "all_equal": true
+    },
+    {
+      "id": "S141-057064f7",
+      "expected_calls": 1,
+      "prompts_equal": true,
+      "same_turns": [
+        true
+      ],
+      "all_equal": true
+    },
+    {
+      "id": "S630-36e96500",
+      "expected_calls": 1,
+      "prompts_equal": true,
+      "same_turns": [
+        true
+      ],
+      "all_equal": true
+    },
+    {
+      "id": "S630-43a51b2d",
+      "expected_calls": 1,
+      "prompts_equal": true,
+      "same_turns": [
+        true
+      ],
+      "all_equal": true
+    },
+    {
+      "id": "S179-c4de1421",
+      "expected_calls": 1,
+      "prompts_equal": true,
+      "same_turns": [
+        true
+      ],
+      "all_equal": true
+    },
+    {
+      "id": "S179-a915681a",
+      "expected_calls": 1,
+      "prompts_equal": true,
+      "same_turns": [
+        true
+      ],
+      "all_equal": true
+    },
+    {
+      "id": "S781-28e5aa03",
+      "expected_calls": 1,
+      "prompts_equal": true,
+      "same_turns": [
+        true
+      ],
+      "all_equal": true
+    },
+    {
+      "id": "S781-6173cd12",
+      "expected_calls": 1,
+      "prompts_equal": true,
+      "same_turns": [
+        true
+      ],
+      "all_equal": true
+    }
+  ]
+}
