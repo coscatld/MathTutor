@@ -1,0 +1,47 @@
+"""Offline scoring checks do not require external data, network or a model."""
+import pytest
+
+from benchmarks.v3.controls import controls
+from benchmarks.v3.dialogues import items
+from benchmarks.v3.followup import fresh
+from benchmarks.v3.freeze import prompt
+from benchmarks.v3.score import metric, paired
+from mathtutor.application.v3_pedagogy import first_error_reply, numeric_feedback
+
+
+def test_prompt_is_invariant_to_key_and_rationale():
+    public = dict(question="2+3=?",choices=["2","3","4","5"])
+    assert prompt(public) == prompt(dict(public, answer="A", explanation="secret", family="abc"))
+    assert prompt(public).count("\n")==5
+
+
+def test_pairing_and_denominators():
+    result = paired([("group-a",True,False), ("group-a",False,True), ("group-b",True,True)])
+    assert result["n"] == 3 and result["groups"] == 2
+    assert result["ci95_pp"] == [0.0,0.0]
+    assert result["wins"] == result["losses"] == 1
+    rows = [dict(task="steps",calls=1,ok=ok,negative=negative,valid=valid,positive=positive)
+            for ok,negative,valid,positive in [(False,True,False,False),(False,True,True,True),
+                                               (True,False,True,True),(False,False,True,False)]]
+    out = metric(rows)
+    assert out["accuracy"] == .25
+    assert out["false_positive"] == out["invalid_on_clean"] == out["exact_line"] == 1
+
+
+@pytest.mark.parametrize("source", [items,fresh])
+def test_all_numeric_problems_have_one_verified_answer_and_an_incorrect_start(source):
+    cases = list(source())
+    assert len(cases) == 18
+    assert not {q["text"] for q in items()}.intersection(q["text"] for q in fresh())
+    for q in cases:
+        book = {"display_text": q["text"]}
+        assert "不一致" in numeric_feedback(book, q["initial"], "check")
+        assert "核对一致" in numeric_feedback(book, q["answer"], "check")
+
+
+def test_balanced_controls():
+    examples, gold = controls()
+    assert len(examples) == len(gold) == 180
+    assert len({x["group"] for x in examples}) == 90
+    assert [list(gold.values()).count(str(n)) for n in range(3)] == [90,45,45]
+    assert all(first_error_reply(x["text"]) == gold[x["id"]] for x in examples)

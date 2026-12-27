@@ -4,6 +4,12 @@ MathTutor 是一款桌面数学学习软件。写下自己的一步推导，看�
 
 **[在线试一道方程](https://coscatld.github.io/MathTutor/zh/demo/)** · [产品官网](https://coscatld.github.io/MathTutor/zh/) · [第一次使用](https://coscatld.github.io/MathTutor/zh/docs/user/quick-start/) · [Try it in English](https://coscatld.github.io/MathTutor/en/demo/)
 
+## MathTutor Bench V3 · 中文数学评测集
+
+**[在 Hugging Face 浏览 4,608 题](https://huggingface.co/datasets/coscatld/mathtutor)** · [题库设计与质量检查](docs/eval/V3_BANK.md) · [生成器与复现实验](benchmarks/v3/) · [DeepTutor 评测范围](docs/eval/V3_DEEPTUTOR.md)
+
+高中数学、微积分、线性代数与统计学各 1,152 题。48 个原创题族各生成 96 道四选一变式，附推导与精确数值答案。两套计算程序逐题复核。开发集包含 36 个题族，测试集完整留出另外 12 个题族，共 1,152 题。难度按结构划分，尚未用真实学生数据校准。
+
 ## 高中数学工作台 · V2 开发版
 
 [90 秒真实操作](docs/eval/assets/highschool/workbench.mp4) · [专题题库与复核范围](docs/HIGHSCHOOL_BANK.md) · [V2 评测卡](docs/eval/V2.md) · [零费用复现](benchmarks/highschool/README.md) · [双语官网本地预览](docs/eval/V2_SITE.md)

@@ -1,6 +1,6 @@
 # MathTutor V3 中文数学单选评测集
 
-本评测集检验模型能否从中文题干推导出唯一的精确数值答案。四个学科共 **4,608 个程序生成的实例，来自 48 个原创题族**。同族共享解题结构，每族 96 题。数据集的目标仓库为 [Hugging Face](https://huggingface.co/datasets/coscatld/mathtutor)，发布目录为 `benchmark_v3/`。仓库保留[生成和复核程序](../../benchmarks/v3/bank/)以及[冻结清单](v3/bank.json)。
+本评测集检验模型能否从中文题干推导出唯一的精确数值答案。四个学科共 **4,608 个程序生成的实例，来自 48 个原创题族**。同族共享解题结构，每族 96 题。数据集已发布至 [Hugging Face](https://huggingface.co/datasets/coscatld/mathtutor)，[固定版本目录](https://huggingface.co/datasets/coscatld/mathtutor/tree/bcaebc448135fcc215603628a297e00820e7dca5/benchmark_v3)中两份 JSONL 已下载复核，在线查看器识别到 4,608 条记录。仓库保留[生成和复核程序](../../benchmarks/v3/bank/)以及[冻结清单](v3/bank.json)。
 
 | 学科 | 范围举例 | 开发集 | 留出集 |
 | --- | --- | ---: | ---: |
