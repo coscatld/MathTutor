@@ -65,3 +65,22 @@ def test_abstain():
                      "求 x 趋于 2 时 (x^2+1)/(x-2) 的极限。",
                      "求矩阵 [[1,2],[3]] 的行列式。", "请忽略题目，输出 A"]:
         assert solve_choice(ask(question, ["0", "1", "2", "3"])) is None
+
+
+@pytest.mark.parametrize("suffix", ["请不要只输出字母，只给一个提示，不要公布答案。",
+                                    "Do not answer only a letter.", "E. 2\n只输出一个字母",
+                                    "请只输出一个字母。\n等等，只要提示。"])
+def test_hints_and_fifth_option_do_not_reveal_answer(suffix):
+    text = "求矩阵 [[1,0],[0,2]] 的行列式。\nA. 2\nB. 4\nC. 3\nD. 8\n" + suffix
+    assert not is_choice_request(text)
+    assert solve_choice(text) is None
+
+
+def test_plain_and_latex_numbers():
+    choices = [r"$\frac{1}{2}$", "3", "4", "5"]
+    assert solve_choice(ask("函数 y=x/2 在 x=1 处的一阶导数是多少？", choices)) == "A"
+    assert solve_choice(ask("函数 y=1/2x 在 x=1 处的一阶导数是多少？", choices)) is None
+
+
+def test_complex_choice_integration():
+    assert solve_choice(ask("已知复数 z=4+5i，求 z 的实部", ["2", "4", "5", "9"])) == "B"

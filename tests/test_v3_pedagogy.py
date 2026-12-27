@@ -172,3 +172,28 @@ def test_counterexample_then_transfer_for_repeated_misconception(tmp_path):
         corrected = _send(ws, "ok", "a=0 时左右不变号，所以没有极值")
         assert not corrected["problem_context"]["diagnostic_probe"]
         assert count(db, "learning_events") == count(db, "attempt_assessments") == 0
+
+
+def test_step_number_preserves_sign_and_decimal():
+    end = "\n请返回首个错误步骤编号，全部正确返回0"
+    assert first_error_reply("解方程 x+1=0\n第1步 -x=1" + end) == "0"
+    assert first_error_reply("解方程 x-1=0\n第1步 -x=1" + end) == "1"
+    assert first_error_reply("化简 1-4\n第1步 -3" + end) == "0"
+    assert first_error_reply("化简 1/2\n第1步 .5" + end) == "0"
+    text = "解方程 x+1=0\n第1步 -x=2\n不要只给首个错误步骤编号，解释原因。"
+    assert "不等价" in first_error_reply(text)
+
+
+def test_numeric_collision_still_progresses():
+    notebook = {"display_text": "曲线 f(x)=x² 在 x=1 处的切线斜率是多少？"}
+    hints = [numeric_feedback(notebook, CHECK.format(11), "hint") for _ in range(5)]
+    assert len(set(hints)) == 5
+    assert not any("2" in h for h in hints)
+
+
+def test_feedback_scope():
+    n = {"display_text": "曲线 f(x)=x² 在 x=3 处的切线斜率是多少？"}
+    assert numeric_feedback(n, "我的答案是 3。请只告诉我对不对，别给提示。", "check") == "数值还不一致。"
+    assert "numeric_help" not in n
+    text = "Solve 2x=4\nStep 1 - x=3\nExplain the first incorrect step only."
+    assert "first mismatch" in first_error_reply(text)

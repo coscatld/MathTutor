@@ -4,9 +4,15 @@ import re
 from fractions import Fraction as F
 
 from .bounded_calculus import _parse_polynomial
+from .complex_choice import complex_matches
 
 _LABEL = re.compile(r"(?m)^[ \t]*([ABCD])[.．、:：)]\s*")
-_DIRECT = re.compile(r"(?:只(?:需)?(?:输出|给出|回答|返回).{0,22}(?:字母|选项)|only.{0,22}letter)", re.I)
+_DIRECT = re.compile(
+    r"(?:请)?(?:直接给出最终答案[。.]?)?只(?:需|要)?(?:输出|给出|回答|返回|答)"
+    r"(?:正确选项的)?(?:一个)?(?:大写)?(?:选项)?(?:的)?(?:大写)?字母"
+    r"(?:\s*A、B、C\s*或\s*D)?(?:[，,]不要解释)?[。.！!]?"
+    r"|(?:please\s+)?(?:answer|respond|return|output)\s+(?:with\s+)?only\s+"
+    r"(?:a\s+|one\s+)?(?:single\s+)?(?:capital\s+)?letter[.!]?", re.I)
 
 
 def _split(text: str):
@@ -15,10 +21,12 @@ def _split(text: str):
     labels = list(_LABEL.finditer(text))
     if "".join(m[1] for m in labels) != "ABCD":
         return None
-    tail = text[labels[-1].end():].strip().splitlines()
-    if not tail or not _DIRECT.search("\n".join(tail[1:])):
+    tail = [s.strip() for s in text[labels[-1].end():].splitlines() if s.strip()]
+    if len(tail) != 2 or not _DIRECT.fullmatch(tail[1].strip()):
         return None
     choices = [text[a.end():b.start()].strip() for a, b in zip(labels, labels[1:])] + [tail[0]]
+    if any("\n" in c or re.search(r"(?:^|\s)[E-H][.．、:：)]", c) for c in choices):
+        return None
     if all(choices) and text[:labels[0].start()].strip():
         return text[:labels[0].start()].strip(), choices
     return None
@@ -37,6 +45,7 @@ def _normalize(text: str) -> str:
 
 
 def _number(s: str) -> F:
+    s = re.sub(r"^\(([+-]?\d+)\)/\((\d+)\)$", r"\1/\2", s)
     if not re.fullmatch(r"[-+]?\d{1,12}(?:/\d{1,12}|\.\d{1,10})?", s):
         raise ValueError("non-numeric option")
     return F(s)
@@ -308,13 +317,15 @@ def solve_choice(text: str) -> str | None:
     if not parts:
         return None
     stem, raw = parts
+    if re.search(r"/\s*[-+]?\d+\s*[a-zA-Z(]", stem):
+        return None
     if re.search(r"\d\s+\d", stem) or any(re.search(r"\d\s+\d", o) for o in raw):
         return None
     s = re.sub(r"^\d{1,3}[.．](?!\d)(?:\(\d+分\))?", "", _normalize(stem))
     s = re.sub(r"\(\)?$", "", s.rstrip("？?。"))
     options = [_normalize(o) for o in raw]
     try:
-        matches = _tangent(s, options) or _sphere(s, options)
+        matches = _tangent(s, options) or _sphere(s, options) or complex_matches(s, options)
         if matches is None:
             numbers = [_number(o) for o in options]
             for operation in (_calculus, _linear, _basic, _advanced):

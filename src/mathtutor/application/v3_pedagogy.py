@@ -8,7 +8,7 @@ import re
 
 from .bounded_calculus import Polynomial, _parse_polynomial
 
-_STEP = re.compile(r"^(?:Step\s*(\d{1,3})\s*[-–—:：.)]|第\s*(\d{1,3})\s*步\s*[:：.、-]?|(?:步骤\s*)?(\d{1,3})[.、):：])\s*(.*)$", re.I)
+_STEP = re.compile(r"^(?:Step\s*(\d{1,3})\s*[-–—:：.)]|第\s*(\d{1,3})\s*步\s*(?:[:：、]|\.(?!\d))?|(?:步骤\s*)?(\d{1,3})[.、):：])\s*(.*)$", re.I)
 _ASK = re.compile(r"first\s+(?:incorrect|wrong|erroneous)\s+step|first\s+(?:error|mistake)|首(?:个|次)?错|第一(?:处|个|步).{0,32}?错|最早.{0,32}?错|哪一步.{0,32}?错", re.I)
 _STRICT = re.compile(r"\bonly\b|do not explain|只(?:需|要)?(?:返回|答|输出|给)|(?:返回|输出)\s*[0０]|无需解释", re.I)
 _NUMBER = r"[+\-−]?(?:\d{1,32}(?:/\d{1,32}|\.\d{1,32})?|\.\d{1,32})"
@@ -212,15 +212,20 @@ def review_steps(text: str) -> StepReview | None:
             questions.append(row)
     if len(questions) != 1 or not requests or not steps:
         return StepReview(abstain)
+    request = " ".join(requests)
+    strict = (_STRICT.search(request) and re.search(
+        r"编号|数字|序号|行号|[0０]|\b(?:number|line|index|digit)\b", request, re.I) and not re.search(
+        r"(?:不要|别|不应|不可以|不能|无需)只|(?:不|别).{0,8}(?:编号|行号)|只给提示|解释原因"
+        r"|(?:not|never|don['’]t)\s+(?:\w+\s+){0,2}only\b|^explain\b", request, re.I))
     try:
         bad = _first_bad(questions[0], steps)
     except (ValueError, ArithmeticError, RecursionError):
-        if (english and _STRICT.search(" ".join(requests))
+        if (english and strict
                 and len(re.findall(r"[A-Za-z]{2,}", questions[0])) >= 6
                 and any(re.search(r"\d", s) for s in steps)):
             return StepReview(abstain, len(steps), _arithmetic_evidence(steps))
         return StepReview(abstain)
-    if _STRICT.search(" ".join(requests)):
+    if strict:
         return StepReview(str(bad))
     if not bad:
         return StepReview("The written steps are equivalent. This checks only the steps shown."
@@ -378,16 +383,22 @@ def numeric_feedback(notebook: dict, text: str, mode: str) -> str | None:
     if attempt == lesson.answer:
         notebook.pop("numeric_help", None)
         return f"数值核对一致。{lesson.rationale}，可以复现这个结果。这里只核对了数值，未核验你的推导。"
+    if re.search(r"只(?:告诉我|说|需|要)?(?:正误|对错|对不对|是否正确)|(?:别|不要|无需)(?:给)?提示", text):
+        return "数值还不一致。"
     index = notebook.get("numeric_help", 0)
     # A supplied coefficient can by coincidence be the target. In that case
     # choose a conceptual prompt instead of echoing the final number.
-    while index < len(lesson.prompts) - 1:
-        prompt = lesson.prompts[index]
-        if not any(abs(Fraction(token)) == abs(lesson.answer) for token in re.findall(r"-?\d+(?:/\d+)?", prompt)):
-            break
-        index += 1
+    prompt = lesson.prompts[index]
+    if any(abs(Fraction(token)) == abs(lesson.answer) for token in re.findall(r"-?\d+(?:/\d+)?", prompt)):
+        prompt = (
+            "先区分已知量和待求量。能把它们分别写在纸上吗？",
+            "先写出把这些量联系起来的公式。哪一项决定了结果的符号？",
+            "保留字母整理表达式，再检查括号和乘方的顺序。",
+            "把已知量逐项代入刚才的表达式，先分别计算各项再合并。",
+            "把结果代回原来的关系，检查它是否满足题目给出的条件。",
+        )[index]
     notebook["numeric_help"] = min(index + 1, len(lesson.prompts) - 1)
-    return ("数值还不一致。" if attempt is not None else "") + lesson.prompts[index]
+    return ("数值还不一致。" if attempt is not None else "") + prompt
 
 
 def misconception_followup(notebook: dict, probe: str | None) -> str | None:
