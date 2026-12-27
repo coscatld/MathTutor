@@ -63,8 +63,8 @@ def test_incomplete_log_and_source_conflict_are_rejected(tmp_path):
     bad["input_hash"] = "unrelated"
     with pytest.raises(ValueError, match="source"):
         score.score_row(item, bad, "A", "B0")
-    (tmp_path / "B0-dev.json").write_text(json.dumps(dict(product="b0", data=digest([item]))))
-    (tmp_path / "B0-dev.jsonl").write_text("")
+    (tmp_path / "B0-dev.json").write_text(json.dumps(dict(product="b0", data=digest([item]))), encoding="utf-8")
+    (tmp_path / "B0-dev.jsonl").write_text("", encoding="utf-8")
     with pytest.raises(ValueError, match="Missing"):
         score.load_rows([item], {"one": "C"}, tmp_path)
 
@@ -107,14 +107,14 @@ def test_public_audit_recomputes_rates_and_paired_scores(tmp_path):
         records.extend(map(score.public_row, rows))
     score.write(tmp_path/"summary.json", summary)
     evidence = tmp_path/"outcomes.jsonl"
-    evidence.write_text("".join(json.dumps(row)+"\n" for row in records))
-    assert "not for publication" not in evidence.read_text()
+    evidence.write_text("".join(json.dumps(row)+"\n" for row in records), encoding="utf-8")
+    assert "not for publication" not in evidence.read_text(encoding="utf-8")
     assert score.audit_public(tmp_path) == len(records)
     summary["dev"]["exam"]["B1"]["hits"] += 1
     score.write(tmp_path/"summary.json", summary)
     with pytest.raises(ValueError, match="disagree"):
         score.audit_public(tmp_path)
-    evidence.write_text(evidence.read_text()+json.dumps(records[0])+"\n")
+    evidence.write_text(evidence.read_text(encoding="utf-8")+json.dumps(records[0])+"\n", encoding="utf-8")
     with pytest.raises(ValueError, match="duplicate"):
         score.audit_public(tmp_path)
 
@@ -126,7 +126,7 @@ def test_exposure_audit_matches_attempt_names_and_both_product_snapshots(tmp_pat
     archive = tmp_path/"full_20261016"
     (archive/"attempts").mkdir(parents=True)
     (tmp_path/"src").mkdir()
-    (tmp_path/"src"/"demo.json").write_text('{"prompt":"The problem"}')
+    (tmp_path/"src"/"demo.json").write_text('{"prompt":"The problem"}', encoding="utf-8")
     g = group("the Problem")
     score.write(tmp_path/"public"/"dev.json", [])
     score.write(tmp_path/"public"/"test.json", [{"group": g}])

@@ -147,8 +147,8 @@ print(json.dumps([tokenizers.__version__, [len(t.encode(p, add_special_tokens=Fa
                                           for p in json.load(sys.stdin)]]))
 """
     result = subprocess.run(
-        [python, "-c", code, str(path)], check=True, text=True, input=json.dumps(prompts),
-        stdout=subprocess.PIPE, env={**os.environ, "TOKENIZERS_PARALLELISM": "false"},
+        [python, "-c", code, str(path)], check=True, encoding="utf-8", input=json.dumps(prompts),
+        stdout=subprocess.PIPE, env={**os.environ, "PYTHONIOENCODING": "utf-8", "TOKENIZERS_PARALLELISM": "false"},
     )
     version, counts = json.loads(result.stdout)
     return dict(library=version, file_sha256=sha256(path.read_bytes()).hexdigest()), counts
@@ -260,11 +260,11 @@ def diagnoses(tmp):
     subprocess.run([sys.executable, str(base / "eval.py"), "--data-dir", str(base / "fixtures"),
                     "--checkpoint-dir", str(base / "checkpoints"), "--seed", "0",
                     "--output-dir", str(tmp)], check=True, stdout=subprocess.DEVNULL)
-    metrics = json.loads((tmp / "metrics.json").read_text())
+    metrics = json.loads((tmp / "metrics.json").read_text(encoding="utf-8"))
     data = (tmp / "episodes.jsonl").read_bytes()
     rows = [json.loads(line) for line in data.splitlines()]
     assert len(rows) == 2400
-    fixtures = json.loads((base / "fixtures/fixtures.json").read_text())
+    fixtures = json.loads((base / "fixtures/fixtures.json").read_text(encoding="utf-8"))
     for policy in ("split_second", "split_third"):
         controls = [control_episode(case, policy) for case in fixtures]
         metrics["results"][policy] = {
@@ -344,7 +344,7 @@ def main():
                   platform=platform.system() + "-" + platform.machine(),
                   memory=memory, diagnostics=diagnostics)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps([memory["summary"], diagnostics["results"]], ensure_ascii=False))
 
 

@@ -277,7 +277,7 @@ def run(args):
     endpoint = urlsplit(args.base_url)
     if endpoint.scheme != "http" or endpoint.hostname not in {"localhost", "127.0.0.1", "::1"} or endpoint.username:
         raise ValueError("Loopback local text models only")
-    items = json.loads(incoming.read_text())[:args.limit]
+    items = json.loads(incoming.read_text(encoding="utf-8"))[:args.limit]
     if not items or len({q["id"] for q in items}) != len(items):
         raise ValueError("Need distinct, non-empty question IDs")
     for q in items:
@@ -297,28 +297,28 @@ def run(args):
     manifest_path = output / "manifest.json"
     records = output / "records.jsonl"
     if manifest_path.exists():
-        if not args.resume or json.loads(manifest_path.read_text()) != manifest:
+        if not args.resume or json.loads(manifest_path.read_text(encoding="utf-8")) != manifest:
             raise ValueError("Run exists or fingerprint changed. Use --resume with the original checkout and options.")
     else:
-        manifest_path.write_text(json.dumps(manifest, indent=2))
-    rows = [json.loads(line) for line in records.read_text().splitlines()] if records.exists() else []
+        manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    rows = [json.loads(line) for line in records.read_text(encoding="utf-8").splitlines()] if records.exists() else []
     completed = {(r["system"], r["id"]) for r in rows}
     for item in items:
         for system in systems:
             if (system, item["id"]) in completed:
                 continue
             print(item["id"], system, flush=True)
-            env = {**os.environ, "PYTHONPATH": str(sources[system] / "src"), "MATHTUTOR_DISABLE_BANK_LOOKUP": "1"}
+            env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONPATH": str(sources[system] / "src"), "MATHTUTOR_DISABLE_BANK_LOOKUP": "1"}
             proc = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--worker"],
                                   input=json.dumps([item, system, options]), capture_output=True, check=True,
-                                  cwd=sources[system], env=env, text=True)
+                                  cwd=sources[system], env=env, encoding="utf-8")
             row = json.loads(proc.stdout.strip().splitlines()[-1])
-            with records.open("a") as sink:
+            with records.open("a", encoding="utf-8") as sink:
                 sink.write(json.dumps(row, ensure_ascii=False) + "\n")
             rows.append(row)
             print(row["status"], row.get("error", ""), "calls", len(row["calls"]), flush=True)
     summary = summarize(rows, args.task)
-    (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
 

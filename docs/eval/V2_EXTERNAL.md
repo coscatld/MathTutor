@@ -99,6 +99,8 @@ B0 后三轮重复相同的泛化提示。B1 在首轮直接给出了正确值�
 
 ## 复现与中断恢复
 
+归档的执行驱动见 [c66a5e8](https://github.com/coscatld/MathTutor/tree/c66a5e823f72a8c5e116b0beefb47e52274642eb/benchmarks/highschool)。后续 Windows 兼容性修订显式指定 UTF-8，改变部分驱动的文件指纹。恢复旧日志时使用原版本的驱动，新版另建空目录，不混用分数。
+
 从仓库根目录运行。环境为 Apple M4、24 GB、macOS 26.6.2，驱动使用 Python 3.12.16 与项目开发依赖，预处理使用 DuckDB 2.0.1。回环服务使用 Python 3.10.21、PyTorch 2.14.0、Transformers 5.17.0、tokenizers 0.23.2、safetensors 0.8.0、FastAPI 0.162.5 与 uvicorn 0.54.0。命令中的 `python` 指向驱动环境，`DATA_PYTHON`、`MODEL_PYTHON` 指向另两个环境的 Python 可执行文件。`MODEL_DIR` 指向该修订的本地快照，目录名须为完整修订号。
 
 **无需模型的核对**。从脱敏明细重算命中、失败、有效输出、时延、用量和配对差异，无法据此重建私有标签或 F1。

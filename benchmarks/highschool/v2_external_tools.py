@@ -52,7 +52,7 @@ def run(work):
         raise ValueError("Incompatible run")
     score.write(directory/"manifest.json", info)
     log = directory/"records.jsonl"
-    seen = {json.loads(s)["id"] for s in log.read_text().splitlines()} if log.exists() else set()
+    seen = {json.loads(s)["id"] for s in log.read_text(encoding="utf-8").splitlines()} if log.exists() else set()
     for item in items:
         if item["id"] in seen:
             continue
@@ -72,7 +72,7 @@ def report(work, output):
     items = {i["id"]: i for i in subset(work)}
     records, detail = [], []
     for name, path in [("B1", work/"records"/"B1-dev.jsonl"), ("B1+tools", work/"tools"/"records.jsonl")]:
-        raw = [json.loads(s) for s in path.read_text().splitlines()]
+        raw = [json.loads(s) for s in path.read_text(encoding="utf-8").splitlines()]
         rows = [score.score_row(items[r["id"]], r, gold[r["id"]], name) for r in raw if r["id"] in items]
         if Counter(r["id"] for r in rows) != Counter(items.keys()):
             raise ValueError("Missing or duplicate development cases")

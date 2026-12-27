@@ -101,10 +101,10 @@ def main():
     args.output.mkdir(exist_ok=True, parents=True)
     header = args.output/f"{ident}.json"
     log = args.output/f"{ident}.jsonl"
-    if header.exists() and json.loads(header.read_text()) != manifest:
+    if header.exists() and json.loads(header.read_text(encoding="utf-8")) != manifest:
         raise ValueError("Fingerprints differ. Use a new output directory.")
-    header.write_text(json.dumps(manifest, indent=2)+"\n")
-    done = {json.loads(line)["id"] for line in log.read_text().splitlines()} if log.exists() else set()
+    header.write_text(json.dumps(manifest, indent=2)+"\n", encoding="utf-8")
+    done = {json.loads(line)["id"] for line in log.read_text(encoding="utf-8").splitlines()} if log.exists() else set()
     for q in tasks:
         if q["id"] in done:
             continue

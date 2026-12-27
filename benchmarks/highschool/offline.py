@@ -67,7 +67,7 @@ def run():
     parser.add_argument("--modes", default="direct,hint,solution,check")
     opts = parser.parse_args()
     opts.output.mkdir(parents=True, exist_ok=True)
-    frozen = json.loads((ROOT/"seen.json").read_text())
+    frozen = json.loads((ROOT/"seen.json").read_text(encoding="utf-8"))
     assert len(frozen["items"]) == 42
     backend = InProcessVerificationBackend()
     notes = asyncio.run(notation(backend))
@@ -94,7 +94,7 @@ def run():
                                  p50_ms=statistics.median(times), p95_ms=sorted(times)[math.ceil(.95*len(times))-1])
             print(mode, summary[mode], flush=True)
     for name, data in dict(summary=summary, routes=routes, notation=notes, turns=rows).items():
-        (opts.output/f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=2)+"\n")
+        (opts.output/f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     print(summary)
 
 

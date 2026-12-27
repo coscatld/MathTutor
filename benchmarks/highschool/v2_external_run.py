@@ -20,7 +20,7 @@ ROOT = HERE.parents[1]
 
 def verify_log(log, expected):
     if (not log.exists() or not log.with_suffix(".json").exists() or
-            Counter(json.loads(line)["id"] for line in log.read_text().splitlines()) != expected):
+            Counter(json.loads(line)["id"] for line in log.read_text(encoding="utf-8").splitlines()) != expected):
         raise ValueError(f"Incomplete {log.stem}. Finish development before holdout.")
 
 

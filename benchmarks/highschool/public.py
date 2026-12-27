@@ -133,8 +133,8 @@ if __name__ == "__main__":
     if args.screen:
         result = screen(checkout(args.screen))
     elif args.task and args.labels and args.predictions:
-        result = evaluate(args.task, json.loads(args.labels.read_text()), json.loads(args.predictions.read_text()))
+        result = evaluate(args.task, json.loads(args.labels.read_text(encoding="utf-8")), json.loads(args.predictions.read_text(encoding="utf-8")))
     else:
         parser.error("Provide --screen or --task, --labels and --predictions")
     args.output.parent.mkdir(exist_ok=True, parents=True)
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2)+"\n")
+    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")

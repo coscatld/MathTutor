@@ -20,7 +20,7 @@ def test_first_correction_stops_after_feedback_and_probes_only_previous_hint(mon
         return next(scripted)
 
     monkeypatch.setattr(bench.LocalModel, "ask", answer)
-    item = json.loads((bench.HERE / "development.json").read_text())[0]
+    item = json.loads((bench.HERE / "development.json").read_text(encoding="utf-8"))[0]
     config = {"task": "correction", "model": "mock", "max_tokens": 128}
     # Use the persistent message list and test the exact single-hint restart.
     original = bench.LocalModel.ask
@@ -61,11 +61,15 @@ def test_only_the_requested_final_line_is_scored():
     assert bench.extract_final("最终答案：4/0") is None
 
 
-def test_resume_does_not_duplicate_a_finished_session_or_mix_budgets(tmp_path):
+def test_resume_does_not_duplicate_a_finished_session_or_mix_budgets(tmp_path, monkeypatch):
+    # Keep Windows console encoding separate from the UTF-8 records and worker pipes.
+    monkeypatch.setenv("PYTHONIOENCODING", "cp1252")
+    monkeypatch.setenv("PYTHONUTF8", "0")
     args = [sys.executable, str(bench.HERE / "compare.py"), "--simulate", "--limit", "1",
             "--systems", "B1", "--output", str(tmp_path)]
     subprocess.run(args, check=True, capture_output=True)
     before = (tmp_path / "records.jsonl").read_bytes()
+    assert json.loads(before.decode("utf-8"))["id"] == "dev-stationary"
     subprocess.run(args + ["--resume"], check=True, capture_output=True)
     assert (tmp_path / "records.jsonl").read_bytes() == before
     result = subprocess.run(args + ["--resume", "--max-tokens", "32"], capture_output=True)
