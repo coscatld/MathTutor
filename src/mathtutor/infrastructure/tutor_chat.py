@@ -194,6 +194,10 @@ class TutorChatResponder:
         system += extract_response_contract(request_text).system_instruction()
         try:
             if classification is not None:
+                if not classification:
+                    choice = await self._gateway.adaptive_choice(text)
+                    if choice is not None:
+                        return choice
                 labels = [{"role": "user", "content": text}]
                 if classification:
                     labels.insert(0, {"role": "system", "content": classification})

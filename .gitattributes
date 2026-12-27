@@ -10,3 +10,8 @@ web/features/math-tutor/desktop/generated/** text eol=lf
 # The offline learning-loop manifest locks the raw source and fixture bytes.
 src/mathtutor/learning/diagnostic_probes.py text eol=lf
 scripts/learning_loop/fixtures/fixtures.json text eol=lf
+
+# Stable calibration proofs, model policy and public evaluation ledgers.
+docs/eval/v4/*.json text eol=lf
+docs/eval/v4/*.jsonl text eol=lf
+src/mathtutor/question_bank/v4_policy.json text eol=lf
