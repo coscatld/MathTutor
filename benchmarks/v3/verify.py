@@ -1,6 +1,7 @@
 """Verify the published scores offline from the redacted per-item ledgers."""
 import json
 from collections import Counter
+from pathlib import Path
 
 from benchmarks.v3.score import OUT, metric, summarize
 
@@ -100,11 +101,49 @@ def verify_reasoning():
         assert summarize(data,["qwen","deep","v3"],"qwen")["v3_minus_reference"]==stats["v3_minus_reference"]
 
 
+
+def verify_full_reasoning():
+    from benchmarks.highschool.compare import digest
+    from benchmarks.v3.bank.build import assemble
+    from benchmarks.v3.freeze import prompt
+    from benchmarks.v3.full_reason import BUDGET
+    from benchmarks.v3.full_score import aggregate
+
+    data = rows("full_reason_predictions")
+    corpus = {q["id"]: q for q in assemble()["test"]}
+    scores = read("full_reason_scores")
+    assert scores["manifest"]["code"] == digest(Path(__file__).with_name("full_reason.py").read_text(encoding="utf8").encode())
+    assert scores["manifest"]["reused"] == 96 and scores["manifest"]["additional"] == 1056
+    assert scores["manifest"]["max_tokens"] == BUDGET
+    assert scores["manifest"]["data"] == digest([
+        dict(id=r["id"], group=r["group"], task=r["task"], text=prompt(corpus[r["id"]]))
+        for r in data
+    ])
+    solvers = {r["id"]: r for r in rows("bank_predictions") if r["system"] == "v3"}
+    original = {r["id"]: r for r in rows("reason_predictions") if r["system"] == "qwen"}
+    explicit = {r["id"]: r for r in rows("format_predictions") if r["system"] == "qwen"}
+    for r in data:
+        k = r["id"]
+        assert (r["group"], r["task"]) == (corpus[k]["family"], corpus[k]["domain"])
+        solver = solvers[k]
+        assert r["tool"] == ("" if solver["calls"] else solver["prediction"])
+        assert 0 <= r["tokens"] <= BUDGET and r["capped"] == (r["tokens"] == BUDGET)
+        assert not r["capped"] or not (r["strict"] or r["explicit"])
+        assert r["explicit"] in ("", "A", "B", "C", "D") and r["strict"] in ("", r["explicit"])
+        assert solver["paired"] == (k in original)
+        if k in original:
+            assert r["strict"] == original[k]["prediction"] and r["explicit"] == explicit[k]["prediction"]
+            assert all(r[field] == original[k][field] for field in ("tokens", "output_sha", "capped"))
+    computed = aggregate(data, {k:q["answer"] for k,q in corpus.items()}, original)
+    assert computed == {k:scores[k] for k in ("test", "strict", "additional")}
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
     verify_choices()
     verify_external()
     verify_reasoning()
+    verify_full_reasoning()
     verify_dialogues()
     print("Verified paired counts, intervals, first-error metrics and simulated correction scores.")

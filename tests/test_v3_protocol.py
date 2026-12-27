@@ -64,3 +64,21 @@ def test_only_relax_the_missing_line_break():
     assert not final_choice("答案：A，或许答案：B")
     assert not final_choice("尝试 A 或 B")
     assert not final_choice("答案：A/B")
+
+
+def test_full_trial_has_one_completion_and_a_separate_tool_result():
+    from benchmarks.highschool.compare import digest
+    from benchmarks.v3.full_score import BUDGET, compact, messages
+    from benchmarks.v3.reason import DIRECT
+    task = dict(id="math", task="calculus", group="test", text="求导\n" + DIRECT)
+    solver = dict(input_hash=digest(task["text"]), calls=[], response="D", status="COMPLETED")
+    response = dict(tokens=12, raw="先代入。答案：B", capped=False, message_sha=digest(messages(task)))
+    row = compact(task, response, solver)
+    assert (row["strict"], row["explicit"], row["tool"]) == ("", "B", "D")
+    capped = compact(task, dict(response, tokens=BUDGET, capped=True), solver)
+    assert (capped["strict"], capped["explicit"], capped["tool"]) == ("", "", "D")
+    assert messages(task) == messages(dict(task, answer="D", explanation="private"))
+    with pytest.raises(AssertionError):
+        compact(task, dict(response, message_sha="mismatch"), solver)
+    with pytest.raises(AssertionError):
+        compact(task, response, dict(solver, input_hash="mismatch"))

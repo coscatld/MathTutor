@@ -115,10 +115,15 @@ HF_HUB_OFFLINE=1 build/v3/llm/bin/python -m benchmarks.v3.reason generate \
 python -m benchmarks.v3.reason replay
 python -m benchmarks.v3.reason score
 python -m benchmarks.v3.format_audit
+HF_HUB_OFFLINE=1 build/v3/llm/bin/python -m benchmarks.v3.full_reason \
+  ~/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/3101254bbe4169895668a0e7653c3fd1f313576e
+python -m benchmarks.v3.full_score
 build/v3/llm/bin/python -m benchmarks.v3.plot
 ```
 
-评分时另附一项格式敏感性分析。若唯一明确的“答案：字母”紧跟上一句而未换行，format_audit 仍提取该字母。截断、含糊或多选仍按错计。图右侧采用这一宽松格式并列出严格分行分数。
+评分时另附一项格式敏感性分析。若唯一明确的“答案：字母”紧跟上一句而未换行，format_audit 仍提取该字母。截断、含糊或多选仍按错计。图中两侧都按末尾明确答案计分，右侧另列严格分行分数。若要生成单 token 诊断图，可加 `--one-token`。
+
+在最初 96 题上观察到格式差异后，固定这两套计分规则，再用相同底模、提示、解码与 192 tokens 上限补做另 1,056 题。生成步骤不读取答案和数学工具结果。原 96 题的输入摘要逐条一致时才复用已有输出。前一批每次最多同时生成 16 个序列，追加批为 48 个，批次与硬件可影响浮点计算。全量两组各 1,152 题，DeepTutor Chat 只参与子集。运行 `full_score` 时单独核对数学工具结果来自相同题干与选项的限选试验。工具未命中则沿用同题原生模型作答，没有再次生成。
 
 ## 6. 诊断与离线复算
 
