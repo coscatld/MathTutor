@@ -377,7 +377,11 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--verify-uninstall', action='store_true',
                         help='Run NSIS uninstallation inside the temporary runner profile')
+    parser.add_argument('--measure-install-only', action='store_true',
+                        help='Measure and uninstall a baseline on a disposable native runner')
     args = parser.parse_args()
+    if args.measure_install_only and not args.verify_uninstall:
+        parser.error("Baseline measurement requires --verify-uninstall")
     assert os.name == 'nt', 'Windows target required'
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -399,6 +403,21 @@ def main():
             if args.verify_uninstall:
                 cleanup.callback(verify_uninstall, root, install, report)
             report['install_path'] = str(install)
+            seen = set()
+            total = 0
+            for file in install.rglob("*"):
+                if file.is_symlink() or not file.is_file():
+                    continue
+                stat = file.stat()
+                key = (stat.st_dev, stat.st_ino) if stat.st_ino else file
+                if key not in seen:
+                    total += stat.st_size
+                    seen.add(key)
+            report['installed_bytes'] = total
+            report['installed_files'] = len(seen)
+            if args.measure_install_only:
+                report['status'] = 'MEASURED'
+                return
             normal_data = root / '全新用户数据'
             head = probe(python, normal_data, '''
 import json
@@ -467,6 +486,7 @@ print(json.dumps({'prepared': True}))
             report['cases'].append(refused)
         report['status'] = 'PASS'
     except BaseException:
+        report['status'] = 'FAIL'
         report['error'] = traceback.format_exc()
         raise
     finally:

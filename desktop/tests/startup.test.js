@@ -65,3 +65,33 @@ test("health can recover from a pending service and a hung response cannot bypas
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test("Windows smoke stops its own service tree before restart and rejects leftovers", async () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const vm = require("node:vm");
+  const main = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8");
+  const start = main.indexOf("async function stopSmokeChild(");
+  const end = main.indexOf("\n  const smokeDir", start);
+  assert.ok(start > 0 && end > start);
+  const calls = [];
+  const child = { pid: 901, exitCode: null, signalCode: null };
+  let gone = true;
+  const stop = vm.runInNewContext("(" + main.slice(start, end).trim() + ")", {
+    process: { platform: "win32", env: { SystemRoot: "C:\\Windows" } },
+    path: path.win32,
+    descendantPids: () => [902],
+    waitChildExit: async c => assert.equal(c, child),
+    waitForProcessesGone: async pids => {
+      assert.deepEqual([...pids], [901, 902]);
+      return gone;
+    },
+    spawnSync: (exe, args) => { calls.push([exe, ...args]); return { status: 0 }; },
+  });
+  await stop(child);
+  assert.deepEqual(calls, [["C:\\Windows\\System32\\taskkill.exe", "/PID", "901", "/T", "/F"]]);
+  gone = false;
+  await assert.rejects(stop(child), /survived shutdown/);
+  await assert.rejects(stop({ ...child, exitCode: 0 }), /Missing live/);
+  assert.equal(calls.length, 2);
+});

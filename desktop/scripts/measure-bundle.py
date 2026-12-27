@@ -78,7 +78,11 @@ def smoke(root, isolated_path):
     executable = root / ("MathTutor.exe" if os.name == "nt" else "Contents/MacOS/MathTutor")
     with tempfile.TemporaryDirectory(prefix="mt-fresh-") as directory:
         home = Path(directory)
-        env = {k: os.environ[k] for k in ("PATH", "SystemRoot", "WINDIR", "LANG", "COMSPEC") if k in os.environ}
+        allowed = {"PATH", "SYSTEMROOT", "WINDIR", "LANG", "COMSPEC"}
+        if os.name == "nt":
+            allowed.update({"PATHEXT", "PSMODULEPATH", "PROGRAMFILES", "PROGRAMFILES(X86)",
+                            "PROGRAMDATA", "PROGRAMW6432", "PROCESSOR_ARCHITECTURE", "SYSTEMDRIVE"})
+        env = {k: v for k, v in os.environ.items() if k.upper() in allowed}
         for key in ("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "TMPDIR"):
             env[key] = directory
         if isolated_path:
@@ -111,7 +115,8 @@ def smoke(root, isolated_path):
         output = log.read_text(encoding="utf-8", errors="replace")
         if child.returncode or "17/17" not in output or "first_ws_awaiting_ms" not in times:
             failed = re.findall(r"smoke-full: FAIL(?:ED —)? ([a-z-]+)", output)
-            raise RuntimeError(f"Desktop smoke did not complete ({child.returncode}), failures={failed}")
+            details = re.findall(r"tracked=\d+, processes_gone=\w+, temp_removed=\w+|cleanup error [A-Z]+", output)
+            raise RuntimeError(f"Desktop smoke did not complete ({child.returncode}), failures={sorted(set(failed))}, details={details}")
         for metric in ("backend_ready_ms", "frontend_ready_ms"):
             times[metric] = int(re.search(rf"{metric}=(\d+)", output).group(1))
         return times
