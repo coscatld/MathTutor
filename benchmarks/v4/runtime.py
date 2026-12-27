@@ -121,6 +121,8 @@ class LocalQwen:
                         row.update(prediction=option, output_tokens=len(tokens),
                                    capped=capped, latency_ms=elapsed())
                         del pending[event.uid]
+                    # Drop finished prompt-cache views before scheduling the next decode.
+                    del event, events
                 if pending:
                     raise RuntimeError("Missing generation")
             finally:

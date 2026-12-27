@@ -9,7 +9,7 @@
   "seed": 27122026,
   "concurrency": 16, "prefill": 4,
   "dev": {
-    "arms": ["fast", "think"], "n": 3456, "wave": 64,
+    "arms": ["fast", "think"], "n": 3456, "wave": 16,
     "blinded_sha256": "a0755dde2d2d622b72304dcbd0ff8e9f63f81589134422226c5f87ef2dba0c49"
   },
   "test": {"arms": ["fast", "think", "adaptive"], "n": 1152, "wave": 16},
