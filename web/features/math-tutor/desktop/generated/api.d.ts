@@ -1595,7 +1595,10 @@ export interface components {
         };
         /** Body_import_document_api_v2_math_tutor_desktop_documents_import_post */
         Body_import_document_api_v2_math_tutor_desktop_documents_import_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** BootstrapPayload */
