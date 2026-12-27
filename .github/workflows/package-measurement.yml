@@ -27,13 +27,19 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 70
     env:
+      PYTHONUTF8: '1'
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          # A historical tag has angle brackets, which are invalid on NTFS.
+          # Fetch the exact baselines separately, without importing remote tags.
+          fetch-depth: 1
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - name: Fetch just the two baseline commits
+        run: git fetch --no-tags --depth=1 origin 648c2ff7485daf7dead28cecf21af71e2c9d8710 12a79eb48c0cce3569c2438056be54be7a50055e
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
