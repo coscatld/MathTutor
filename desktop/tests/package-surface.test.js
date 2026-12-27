@@ -165,3 +165,29 @@ test("final artifact frontend uses the standalone v2 auth contract", {
   assert.match(bundled, /\/api\/v2\/auth\/login/);
   assert.doesNotMatch(bundled, /\/api\/v1\/auth\//);
 });
+
+test("distribution omits the build installer, preserving licenses and runtime modules", () => {
+  for (const site of ["Lib/site-packages", "lib/python3.12/site-packages"]) {
+    assert.equal(resourceSelected("python-runtime", site + "/pip/_internal/cli.py"), false);
+    for (const file of ["pip-26.dist-info/licenses/LICENSE.txt", "pypdf/__init__.py", "sqlcipher3/__init__.py"]) {
+      assert.equal(resourceSelected("python-runtime", site + "/" + file), true);
+    }
+  }
+  assert.equal(resourceSelected("python-runtime", "bin/python3.12"), true);
+  assert.equal(resourceSelected("python-runtime", "lib/python3.12/ensurepip/__init__.py"), true);
+  assert.equal(resourceSelected("python-runtime", "bin/pip3.12"), false);
+});
+
+test("remove only the duplicate Sharp fallback when native codec is verified", (t) => {
+  const { selectCodec } = require("../scripts/native-image-codec.cjs");
+  const root = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "mt-codec-"));
+  t.after(() => fs.rmSync(root, {recursive: true}));
+  const resource = { from: root, filter: ["**/*"] };
+  selectCodec(resource, () => true);
+  assert.deepEqual(resource.filter, ["**/*"]);
+  fs.mkdirSync(path.join(root, "@img", "sharp-wasm32"), {recursive: true});
+  selectCodec(resource, () => false);
+  assert.deepEqual(resource.filter, ["**/*"]);
+  selectCodec(resource, () => true);
+  assert.deepEqual(resource.filter, ["**/*", "!@img/sharp-wasm32/**"]);
+});

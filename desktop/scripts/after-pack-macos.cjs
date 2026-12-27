@@ -50,6 +50,11 @@ module.exports = async function afterPack(context) {
     if (!fs.existsSync(path.join(resources, relative))) throw new Error(`Missing packaged resource: ${relative}`);
   }
   await verifyRuntime({ runtime: path.join(resources, "python-runtime") });
+  const vendor = context.packager.config.extraResources.find(item => item.to === "web/vendor_modules");
+  if (vendor?.filter?.includes("!@img/sharp-wasm32/**") &&
+      !require("./native-image-codec.cjs").hasNativeCodec(path.join(resources, "web", "vendor_modules"))) {
+    throw new Error("Native Sharp failed its packaged PNG round trip");
+  }
   if (!mac) return;
   const publicRelease = process.env.MATHTUTOR_PUBLIC_RELEASE === "1";
   const adHoc = process.env.MATHTUTOR_ADHOC_SIGN === "1";

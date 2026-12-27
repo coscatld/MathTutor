@@ -73,6 +73,12 @@
       "lib/python3.*/test/**",
       "lib/python3.*/config-*/libpython*.a",
       "lib/libpython*.a",
+      "include/python3.*/**",
+      "bin/pip",
+      "bin/pip3",
+      "bin/pip3.*",
+      "bin/mathtutor",
+      "**/site-packages/pip/**",
       "**/site-packages/numpy/**/tests/**"
     ],
     "strategy": "retain relocatable base runtime; remove bytecode, editable checkout hooks, dev metadata, and audited feature-only packages",
