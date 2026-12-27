@@ -174,6 +174,14 @@ def boundary_discussion_allowed(constraint: ConstraintResult) -> bool:
     text = constraint.raw_text.strip().rstrip("。？?.")
     if not text or re.search(r"[=+*/^<>≤≥−-]$|猜猜|猜测|\bguess\b", text, re.I):
         return False
+    # Printed problem headers may mix full- and half-width delimiters. TeX
+    # escaped braces are set delimiters or an array's left brace, not groups.
+    text = text.translate(str.maketrans("（）［］", "()[]"))
+    text = re.sub(r"\\[{}]", "", text)
+    # An opening parenthesis can mark a blank in a choice question.
+    if all(re.search(letter + r"[.．]", text) for letter in "ABCD"):
+        text = re.sub(r"\(\s*\$?\s*(?=A[.．])", "", text)
+    text = text.replace(r"\infty", "∞")
     # A half-open interval deliberately uses unlike delimiters.
     grouped = re.sub(r"[\[(]\s*[-+−a-zA-Z0-9∞.]+\s*[,，]\s*[-+−a-zA-Z0-9∞.]+\s*[)\]]", "", text)
     if any(grouped.count(left) != grouped.count(right) for left, right in (("(", ")"), ("[", "]"), ("{", "}"))):

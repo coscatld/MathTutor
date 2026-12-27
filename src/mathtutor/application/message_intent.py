@@ -241,6 +241,9 @@ def classify_user_message(
             return RoutedIntent(ConversationIntent.ATTEMPT, ConversationMode.MATH_PROBLEM, answer_text=pending_math_text)
         if re.fullmatch(r"(?:这是|是)?(?:一道)?新题[。！!]?", compact):
             return RoutedIntent(ConversationIntent.MATH_PROBLEM, ConversationMode.MATH_PROBLEM, problem_text=pending_math_text)
+    from mathtutor.application.school_exercises import exercise_prompt
+    if not active and exercise_prompt(compact):
+        return RoutedIntent(ConversationIntent.MATH_PROBLEM, ConversationMode.MATH_PROBLEM)
     if requires_unstructured_math(str(text or "")) and not is_open_math_question(str(text or "")):
         # A derivative/extremum question cannot be submitted as an algebra
         # attempt or a simplification of the contained polynomial.  The

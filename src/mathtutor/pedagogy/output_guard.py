@@ -145,6 +145,9 @@ class TutorOutputGuard:
         coverage = _value_coverage(text, candidate)
         if coverage is not None:
             return coverage
+        expected_values = _expected_values(final)
+        if expected_values and _stated_values(text, final, expected_values):
+            return "explicit_answer_binding"
         fragments = _answer_fragments(text)
         asserted = bool(_ANSWER_ASSERTION.search(text))
         if kind == "rational":
@@ -261,6 +264,50 @@ def _statement_constants(candidate):
         first = candidate.steps[0]
         walk({key: first[key] for key in ("before", "a", "b", "c", "source_rows", "expr") if key in first})
     return found
+
+
+# A coefficient and the value of the unknown can coincide. In that case
+# compare explicit *bindings* in one clause, not a bag of all numbers in a hint.
+_LITERAL = r"[-+]?\d{1,32}(?:\.\d{1,18}|/\d{1,32})?(?![A-Za-z0-9.^/_(])"
+_LINK = r"(?:(?:分别|依次|应该|应当|可以|应|就|正好)?(?:等于|填入|填写|填|取值为|取|是|为|:|≈))"
+_SEP = r"(?:,|、|和|与|或|以及|及)"
+
+
+def _stated_values(text, final, expected):
+    kind = final.get("kind")
+    if kind not in {"roots", "assignments"}:
+        return False
+    # The subject itself may end with a CJK character. The link supplies
+    # the left boundary for its first value and the separators for the rest.
+    number = _LITERAL
+    normalized = re.sub(r"[ \t$]", "", text)
+    if kind == "assignments":
+        binding = {name: common.frac_from_dict(raw) for name, raw in final["values"].items()}
+        if len(binding) != 2:
+            return False
+        pattern = rf"(?<![A-Za-z0-9])([A-Za-z]){_SEP}([A-Za-z])(?:的值)?{_LINK}({number}){_SEP}({number})"
+        for a, b, x, y in re.findall(pattern, normalized):
+            try:
+                if a != b and binding.get(a) == Fraction(x) and binding.get(b) == Fraction(y):
+                    return True
+            except (ValueError, ZeroDivisionError):
+                continue
+        return False
+    var = str(final.get("latex", "x=")).split("=", 1)[0].strip() or "x"
+    if not re.fullmatch("[A-Za-z]", var):
+        return False
+    subject = rf"(?:(?<![A-Za-z0-9]){var}(?:的值)?|未知数|答案|(?:方程的?)?(?:根|解)(?:集)?)"
+    tokens = rf"{number}(?:{_SEP}{number})?"
+    direct = rf"{subject}{_LINK}[\[{{(]?({tokens})"
+    inverse = rf"(?<![A-Za-z0-9.^/+-])({tokens})(?:就是|即为|正是|是)(?:所求的?|要求的?|最终的?)?{subject}(?!的|前|项|系数|次方|[A-Za-z0-9])"
+    for pattern in (direct, inverse):
+        for values in re.findall(pattern, normalized):
+            try:
+                if {Fraction(x) for x in re.split(_SEP, values)} == set(expected):
+                    return True
+            except (ValueError, ZeroDivisionError):
+                continue
+    return False
 
 
 def _value_coverage(text, candidate):

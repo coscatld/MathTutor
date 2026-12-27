@@ -80,6 +80,9 @@ def teaching_mode(text: str, *, follow_up=False) -> str:
 
 def school_task(text: str) -> bool:
     """A concrete geometric configuration may contain no arithmetic symbols."""
+    from mathtutor.application.school_exercises import exercise_prompt
+    if exercise_prompt(text):
+        return True
     if not text.strip() or text.lstrip().startswith(">"):
         return False
     return bool(

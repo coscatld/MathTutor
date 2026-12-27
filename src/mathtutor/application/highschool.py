@@ -161,6 +161,10 @@ def teach(problem: str, request: str, mode: str) -> str | None:
     if not problem or len(problem) > 3000 or mode not in {"explore", "solution", "hint", "check"}:
         return None
     s, q = _compact(problem), _compact(request[:2000])
+    from .school_exercises import tangent, vertex_probability
+    result = tangent(s, mode, q) or vertex_probability(s, mode)
+    if result:
+        return result
     if mode == "check" and re.search("垂直|⊥", q) and re.search("一条|一根", q) and "平面" in q:
         return "只垂直于平面内一条直线还不够。例如底面两条邻边互相垂直，却都在底面内。还需要哪一条与已知直线相交的线？"
     if mode == "check":

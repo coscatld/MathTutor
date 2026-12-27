@@ -182,4 +182,15 @@ def test_guard_keeps_clean_hints(problem, utterance):
 
 def test_coverage_rule_stays_out_when_answer_equals_a_statement_constant():
     """3x-5=10 has root 5 and constant 5: a bare "5" may be the constant, so coverage abstains."""
-    assert not _guarded("3x-5=10", "x 应该填 5。").fallback_used
+    from mathtutor.pedagogy.output_guard import _value_coverage
+    from mathtutor.solving import parse_problem, solve_problem
+    from mathtutor.domain.problem import MathProblem
+
+    parsed = parse_problem("3x-5=10").problem
+    problem = MathProblem.canonicalize(parsed.problem_type, parsed.normalized_ast, parsed.display_latex)
+    solution = solve_problem(problem, parsed).candidate
+    # Bare numbers still cannot decide exposure. A binding can, even when
+    # the answer happens to be a coefficient in the source statement.
+    assert _value_coverage("x 应该填 5。", solution) is None
+    assert not _guarded("3x-5=10", "先处理常数 5。").fallback_used
+    assert _guarded("3x-5=10", "x 应该填 5。").leak == "explicit_answer_binding"
