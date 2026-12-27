@@ -111,8 +111,20 @@ def main():
         if not MAC:
             # Only install one NSIS version in the disposable profile, after
             # testing every unpacked version. Avoid stale registrations.
-            run(sys.executable, TOOLS / "verify-installed-windows-startup.py", "--installer", packages["P2"],
-                "--output", dist / "startup-acceptance")
+            results = dist / "startup-acceptance"
+            try:
+                run(sys.executable, TOOLS / "verify-installed-windows-startup.py", "--installer", packages["P2"],
+                    "--output", results, "--verify-uninstall")
+            finally:
+                # Do not upload local paths, provider data, raw logs, or the disposable database.
+                report = results / "startup-acceptance.json"
+                if report.is_file():
+                    raw = json.loads(report.read_text(encoding="utf-8"))
+                    fields = ("case", "seconds", "duplicate_exit", "migration", "migration_head",
+                              "expected_failure_reported", "version")
+                    clean = {k: raw[k] for k in ("status", "nsis_uninstall", "expected_migration_head") if k in raw}
+                    clean["cases"] = [{k: row[k] for k in fields if k in row} for row in raw.get("cases", [])]
+                    (root / "P2-installed.json").write_text(json.dumps(clean, indent=2))
         if failures:
             raise SystemExit(f"Failed smoke probes: {failures}")
 
