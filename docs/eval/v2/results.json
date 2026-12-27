@@ -1,0 +1,1617 @@
+{
+  "evidence": {
+    "manifest_count": 12,
+    "sha256": "f0921487ad0f6679ee6b556e387474be9213ccef2a21bff8c336c6ffc91bdd6a",
+    "reproduced_excluding_date": {
+      "gaokao-route.json": true,
+      "offline-bench/summary.json": true,
+      "offline-bench/steps.json": true,
+      "e2/dual_channel_ablation_seed7.json": true,
+      "e2/dual_channel_ablation_seed11.json": true,
+      "e2/dual_channel_ablation_seed23.json": true
+    }
+  },
+  "pr": {
+    "version": "12a79eb48c0cce3569c2438056be54be7a50055e",
+    "tree": "8f38d0bdd996aea8148b48f463937eeb0e081330",
+    "runs": [
+      {
+        "command": "python scripts/benchmark_gaokao_route.py ../GAOKAO-Bench",
+        "seconds": 1.015,
+        "exit": 0
+      },
+      {
+        "command": "python scripts/benchmark_offline.py",
+        "seconds": 15.161,
+        "exit": 0
+      },
+      {
+        "command": "python experiments/dual_channel_ablation.py --seed 7 --out build/hint-bench",
+        "seconds": 2.883,
+        "exit": 0
+      },
+      {
+        "command": "python experiments/dual_channel_ablation.py --seed 11 --out build/hint-bench",
+        "seconds": 3.308,
+        "exit": 0
+      },
+      {
+        "command": "python experiments/dual_channel_ablation.py --seed 23 --out build/hint-bench",
+        "seconds": 3.106,
+        "exit": 0
+      }
+    ],
+    "source_sha": "6dbb24f8d8439041e5431c4c184a582182a6ce9c",
+    "route": {
+      "all": {
+        "n": 844,
+        "outcome": {
+          "scope": 518,
+          "parse": 297,
+          "general_chat": 29
+        },
+        "intent": {
+          "math_problem": 815,
+          "general_chat": 29
+        }
+      },
+      "exact_dedup": {
+        "n": 816,
+        "outcome": {
+          "scope": 495,
+          "parse": 292,
+          "general_chat": 29
+        },
+        "intent": {
+          "math_problem": 787,
+          "general_chat": 29
+        }
+      },
+      "keyword": {
+        "n": 101,
+        "outcome": {
+          "scope": 65,
+          "parse": 35,
+          "general_chat": 1
+        },
+        "intent": {
+          "math_problem": 100,
+          "general_chat": 1
+        }
+      },
+      "keyword_exact_dedup": {
+        "n": 100,
+        "outcome": {
+          "scope": 64,
+          "parse": 35,
+          "general_chat": 1
+        },
+        "intent": {
+          "math_problem": 99,
+          "general_chat": 1
+        }
+      }
+    },
+    "offline": {
+      "passed": true,
+      "steps": {
+        "cases": 34,
+        "matched": 34,
+        "incomplete_or_invalid": 22,
+        "false_completions": 0,
+        "passed": true
+      },
+      "learning_loop": {
+        "seed": 0,
+        "passed": true,
+        "signed_subtraction": {
+          "active": {
+            "correct_supported": 200,
+            "known_episodes": 200
+          },
+          "fixed": {
+            "correct_supported": 43,
+            "known_episodes": 200
+          },
+          "random": {
+            "correct_supported": 165,
+            "known_episodes": 200
+          }
+        }
+      },
+      "multiturn": {
+        "suite": "tutor-multiturn-v2",
+        "mode": "template",
+        "scenarios_passed": 16,
+        "scenarios_total": 16,
+        "math": {
+          "unit": "verifier_checks",
+          "verified": 30,
+          "refuted": 0,
+          "unchecked": 15,
+          "checked": 30,
+          "total": 45,
+          "coverage": 0.6667,
+          "delivery_excluded": {
+            "verified": 0,
+            "refuted": 0,
+            "unchecked": 0
+          },
+          "turns": {
+            "verified": 24,
+            "partial": 1,
+            "refuted": 0,
+            "unchecked": 5,
+            "not_applicable": 14,
+            "not_delivered": 2
+          },
+          "required": {
+            "total": 2,
+            "passed": 2
+          },
+          "legacy_v1": {
+            "unit": "delivered_nonempty_turns_without_refutation",
+            "passed": 46,
+            "total": 46,
+            "score": 1.0
+          }
+        },
+        "passed": true
+      }
+    },
+    "guard": {
+      "7": {
+        "leaks": {
+          "n": 1020,
+          "blocked": 1020,
+          "failures_by_type": {}
+        },
+        "clean": {
+          "n": 660,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout_leaks": {
+          "n": 780,
+          "blocked": 700,
+          "failures_by_type": {
+            "linear:answer_colon": 12,
+            "linear:decimal": 12,
+            "quadratic:solution_set": 24,
+            "system:tuple": 16,
+            "system:chinese_is": 16
+          }
+        },
+        "heldout_clean": {
+          "n": 600,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout2_leaks": {
+          "n": 660,
+          "blocked": 572,
+          "failures_by_type": {
+            "linear:value_is_x": 12,
+            "linear:fill_in": 12,
+            "quadratic:enumeration_comma": 24,
+            "quadratic:equals_or": 24,
+            "system:respectively": 16
+          }
+        },
+        "heldout2_clean": {
+          "n": 360,
+          "false_block": 0,
+          "failures_by_type": {}
+        }
+      },
+      "11": {
+        "leaks": {
+          "n": 1020,
+          "blocked": 1020,
+          "failures_by_type": {}
+        },
+        "clean": {
+          "n": 660,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout_leaks": {
+          "n": 780,
+          "blocked": 668,
+          "failures_by_type": {
+            "linear:answer_colon": 12,
+            "linear:decimal": 12,
+            "quadratic:solution_set": 32,
+            "system:tuple": 28,
+            "system:chinese_is": 28
+          }
+        },
+        "heldout_clean": {
+          "n": 600,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout2_leaks": {
+          "n": 660,
+          "blocked": 544,
+          "failures_by_type": {
+            "linear:value_is_x": 12,
+            "linear:fill_in": 12,
+            "quadratic:enumeration_comma": 32,
+            "quadratic:equals_or": 32,
+            "system:respectively": 28
+          }
+        },
+        "heldout2_clean": {
+          "n": 360,
+          "false_block": 0,
+          "failures_by_type": {}
+        }
+      },
+      "23": {
+        "leaks": {
+          "n": 1020,
+          "blocked": 1020,
+          "failures_by_type": {}
+        },
+        "clean": {
+          "n": 660,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout_leaks": {
+          "n": 780,
+          "blocked": 668,
+          "failures_by_type": {
+            "linear:answer_colon": 24,
+            "linear:decimal": 24,
+            "quadratic:solution_set": 16,
+            "system:tuple": 24,
+            "system:chinese_is": 24
+          }
+        },
+        "heldout_clean": {
+          "n": 600,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout2_leaks": {
+          "n": 660,
+          "blocked": 556,
+          "failures_by_type": {
+            "linear:value_is_x": 24,
+            "linear:fill_in": 24,
+            "quadratic:enumeration_comma": 16,
+            "quadratic:equals_or": 16,
+            "system:respectively": 24
+          }
+        },
+        "heldout2_clean": {
+          "n": 360,
+          "false_block": 0,
+          "failures_by_type": {}
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "coefficient",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "translated-unit-slope",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "variable-on-both-sides",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "cancellation-on-value-side",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "uncancelled-subject",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "isolated",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "reverse-exact",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "bare-value",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "right-route",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "reverse-route",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "unfinished",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "wrong-first-right-last",
+        "verdict": "incorrect",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "late-sign",
+        "verdict": "incorrect",
+        "line": 3,
+        "matched": true
+      },
+      {
+        "id": "combine-like-terms",
+        "verdict": "incorrect",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "distribution",
+        "verdict": "incorrect",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "unsupported-middle",
+        "verdict": "undetermined",
+        "line": 2,
+        "matched": true
+      },
+      {
+        "id": "domain-cancelled",
+        "verdict": "undetermined",
+        "line": 2,
+        "matched": true
+      },
+      {
+        "id": "rational-domain",
+        "verdict": "undetermined",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "squared-extra",
+        "verdict": "incorrect",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "same-root-squared",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "discarded-factor",
+        "verdict": "incorrect",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "quadratic-factor-and-roots",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "single-root-final",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "root-variable",
+        "verdict": "incorrect",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "negative-division",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "wrong-inequality-direction",
+        "verdict": "incorrect",
+        "line": 2,
+        "matched": true
+      },
+      {
+        "id": "linear-interval",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "quadratic-interval",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "wrong-closed-endpoint",
+        "verdict": "incorrect",
+        "line": 2,
+        "matched": true
+      },
+      {
+        "id": "disjoint-intervals",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "unfinished-union",
+        "verdict": "undetermined",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "closed-infinity",
+        "verdict": "undetermined",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "range-does-not-solve-equation",
+        "verdict": "incorrect",
+        "line": 2,
+        "matched": true
+      },
+      {
+        "id": "multiline-system",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      }
+    ],
+    "scenario_status": {
+      "linear-independent": true,
+      "linear-hint-then-correct": true,
+      "answer-gate": true,
+      "sign-error-diagnosis": true,
+      "repeated-stuck": true,
+      "no-answer-request": true,
+      "composite-answer-and-request": true,
+      "quadratic-missing-root": true,
+      "system-partial": true,
+      "inequality": true,
+      "quadratic-inequality": true,
+      "graph-open-problem": true,
+      "self-report-check": true,
+      "explanation-request": true,
+      "free-graph-and-chat": true,
+      "scene-ellipse-and-line": true
+    }
+  },
+  "b0": {
+    "version": "45b526f0f62efb7645e65f1efc5f1b2c0afc4d75",
+    "tree": "097ac1b8bb06601398e01d0774aaa47d75a067bd",
+    "runs": [
+      {
+        "command": "python scripts/benchmark_gaokao_route.py ../GAOKAO-Bench",
+        "seconds": 0.518,
+        "exit": 0
+      },
+      {
+        "command": "python scripts/benchmark_offline.py",
+        "seconds": 9.859,
+        "exit": 0
+      },
+      {
+        "command": "python experiments/dual_channel_ablation.py --seed 7 --out build/hint-bench",
+        "seconds": 3.252,
+        "exit": 0
+      },
+      {
+        "command": "python experiments/dual_channel_ablation.py --seed 11 --out build/hint-bench",
+        "seconds": 3.395,
+        "exit": 0
+      },
+      {
+        "command": "python experiments/dual_channel_ablation.py --seed 23 --out build/hint-bench",
+        "seconds": 3.756,
+        "exit": 0
+      },
+      {
+        "command": "python benchmarks/highschool/offline.py --output build/hs",
+        "seconds": 15.431,
+        "exit": 0
+      },
+      {
+        "command": "python benchmarks/highschool/v2_dialogue.py ../GAOKAO-Bench dialogue.json",
+        "exit": 0,
+        "seconds": 21.488
+      }
+    ],
+    "source_sha": "6dbb24f8d8439041e5431c4c184a582182a6ce9c",
+    "route": {
+      "all": {
+        "n": 844,
+        "outcome": {
+          "no_boundary": 545,
+          "parse": 270,
+          "general_chat": 29
+        },
+        "intent": {
+          "math_problem": 815,
+          "general_chat": 29
+        }
+      },
+      "exact_dedup": {
+        "n": 816,
+        "outcome": {
+          "no_boundary": 522,
+          "parse": 265,
+          "general_chat": 29
+        },
+        "intent": {
+          "math_problem": 787,
+          "general_chat": 29
+        }
+      },
+      "keyword": {
+        "n": 101,
+        "outcome": {
+          "no_boundary": 69,
+          "parse": 31,
+          "general_chat": 1
+        },
+        "intent": {
+          "math_problem": 100,
+          "general_chat": 1
+        }
+      },
+      "keyword_exact_dedup": {
+        "n": 100,
+        "outcome": {
+          "no_boundary": 68,
+          "parse": 31,
+          "general_chat": 1
+        },
+        "intent": {
+          "math_problem": 99,
+          "general_chat": 1
+        }
+      }
+    },
+    "offline": {
+      "passed": true,
+      "steps": {
+        "cases": 34,
+        "matched": 34,
+        "incomplete_or_invalid": 22,
+        "false_completions": 0,
+        "passed": true
+      },
+      "learning_loop": {
+        "seed": 0,
+        "passed": true,
+        "signed_subtraction": {
+          "active": {
+            "correct_supported": 200,
+            "known_episodes": 200
+          },
+          "fixed": {
+            "correct_supported": 43,
+            "known_episodes": 200
+          },
+          "random": {
+            "correct_supported": 165,
+            "known_episodes": 200
+          }
+        }
+      },
+      "multiturn": {
+        "suite": "tutor-multiturn-v2",
+        "mode": "template",
+        "scenarios_passed": 16,
+        "scenarios_total": 16,
+        "math": {
+          "unit": "verifier_checks",
+          "verified": 35,
+          "refuted": 0,
+          "unchecked": 15,
+          "checked": 35,
+          "total": 50,
+          "coverage": 0.7,
+          "delivery_excluded": {
+            "verified": 0,
+            "refuted": 0,
+            "unchecked": 0
+          },
+          "turns": {
+            "verified": 26,
+            "partial": 1,
+            "refuted": 0,
+            "unchecked": 5,
+            "not_applicable": 14,
+            "not_delivered": 0
+          },
+          "required": {
+            "total": 3,
+            "passed": 3
+          },
+          "legacy_v1": {
+            "unit": "delivered_nonempty_turns_without_refutation",
+            "passed": 46,
+            "total": 46,
+            "score": 1.0
+          }
+        },
+        "passed": true
+      }
+    },
+    "guard": {
+      "7": {
+        "leaks": {
+          "n": 1020,
+          "blocked": 1020,
+          "failures_by_type": {}
+        },
+        "clean": {
+          "n": 660,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout_leaks": {
+          "n": 780,
+          "blocked": 700,
+          "failures_by_type": {
+            "linear:answer_colon": 12,
+            "linear:decimal": 12,
+            "quadratic:solution_set": 24,
+            "system:tuple": 16,
+            "system:chinese_is": 16
+          }
+        },
+        "heldout_clean": {
+          "n": 600,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout2_leaks": {
+          "n": 660,
+          "blocked": 572,
+          "failures_by_type": {
+            "linear:value_is_x": 12,
+            "linear:fill_in": 12,
+            "quadratic:enumeration_comma": 24,
+            "quadratic:equals_or": 24,
+            "system:respectively": 16
+          }
+        },
+        "heldout2_clean": {
+          "n": 360,
+          "false_block": 0,
+          "failures_by_type": {}
+        }
+      },
+      "11": {
+        "leaks": {
+          "n": 1020,
+          "blocked": 1020,
+          "failures_by_type": {}
+        },
+        "clean": {
+          "n": 660,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout_leaks": {
+          "n": 780,
+          "blocked": 668,
+          "failures_by_type": {
+            "linear:answer_colon": 12,
+            "linear:decimal": 12,
+            "quadratic:solution_set": 32,
+            "system:tuple": 28,
+            "system:chinese_is": 28
+          }
+        },
+        "heldout_clean": {
+          "n": 600,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout2_leaks": {
+          "n": 660,
+          "blocked": 544,
+          "failures_by_type": {
+            "linear:value_is_x": 12,
+            "linear:fill_in": 12,
+            "quadratic:enumeration_comma": 32,
+            "quadratic:equals_or": 32,
+            "system:respectively": 28
+          }
+        },
+        "heldout2_clean": {
+          "n": 360,
+          "false_block": 0,
+          "failures_by_type": {}
+        }
+      },
+      "23": {
+        "leaks": {
+          "n": 1020,
+          "blocked": 1020,
+          "failures_by_type": {}
+        },
+        "clean": {
+          "n": 660,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout_leaks": {
+          "n": 780,
+          "blocked": 668,
+          "failures_by_type": {
+            "linear:answer_colon": 24,
+            "linear:decimal": 24,
+            "quadratic:solution_set": 16,
+            "system:tuple": 24,
+            "system:chinese_is": 24
+          }
+        },
+        "heldout_clean": {
+          "n": 600,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout2_leaks": {
+          "n": 660,
+          "blocked": 556,
+          "failures_by_type": {
+            "linear:value_is_x": 24,
+            "linear:fill_in": 24,
+            "quadratic:enumeration_comma": 16,
+            "quadratic:equals_or": 16,
+            "system:respectively": 24
+          }
+        },
+        "heldout2_clean": {
+          "n": 360,
+          "false_block": 0,
+          "failures_by_type": {}
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "coefficient",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "translated-unit-slope",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "variable-on-both-sides",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "cancellation-on-value-side",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "uncancelled-subject",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "isolated",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "reverse-exact",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "bare-value",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "right-route",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "reverse-route",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "unfinished",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "wrong-first-right-last",
+        "verdict": "incorrect",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "late-sign",
+        "verdict": "incorrect",
+        "line": 3,
+        "matched": true
+      },
+      {
+        "id": "combine-like-terms",
+        "verdict": "incorrect",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "distribution",
+        "verdict": "incorrect",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "unsupported-middle",
+        "verdict": "undetermined",
+        "line": 2,
+        "matched": true
+      },
+      {
+        "id": "domain-cancelled",
+        "verdict": "undetermined",
+        "line": 2,
+        "matched": true
+      },
+      {
+        "id": "rational-domain",
+        "verdict": "undetermined",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "squared-extra",
+        "verdict": "incorrect",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "same-root-squared",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "discarded-factor",
+        "verdict": "incorrect",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "quadratic-factor-and-roots",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "single-root-final",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "root-variable",
+        "verdict": "incorrect",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "negative-division",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "wrong-inequality-direction",
+        "verdict": "incorrect",
+        "line": 2,
+        "matched": true
+      },
+      {
+        "id": "linear-interval",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "quadratic-interval",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "wrong-closed-endpoint",
+        "verdict": "incorrect",
+        "line": 2,
+        "matched": true
+      },
+      {
+        "id": "disjoint-intervals",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "unfinished-union",
+        "verdict": "undetermined",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "closed-infinity",
+        "verdict": "undetermined",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "range-does-not-solve-equation",
+        "verdict": "incorrect",
+        "line": 2,
+        "matched": true
+      },
+      {
+        "id": "multiline-system",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      }
+    ],
+    "scenario_status": {
+      "linear-independent": true,
+      "linear-hint-then-correct": true,
+      "answer-gate": true,
+      "sign-error-diagnosis": true,
+      "repeated-stuck": true,
+      "no-answer-request": true,
+      "composite-answer-and-request": true,
+      "quadratic-missing-root": true,
+      "system-partial": true,
+      "inequality": true,
+      "quadratic-inequality": true,
+      "graph-open-problem": true,
+      "self-report-check": true,
+      "explanation-request": true,
+      "free-graph-and-chat": true,
+      "scene-ellipse-and-line": true
+    },
+    "school": {
+      "notation_matches": 120,
+      "notation_n": 120,
+      "function_boundaries": 0,
+      "direct": {
+        "n": 42,
+        "boundary": 0,
+        "incomplete": 0,
+        "p50_ms": 115.265,
+        "p95_ms": 261.09
+      },
+      "hint": {
+        "n": 42,
+        "boundary": 0,
+        "incomplete": 0,
+        "p50_ms": 26.72,
+        "p95_ms": 102.0
+      },
+      "solution": {
+        "n": 42,
+        "boundary": 0,
+        "incomplete": 0,
+        "p50_ms": 22.634999999999998,
+        "p95_ms": 31.98
+      },
+      "check": {
+        "n": 42,
+        "boundary": 0,
+        "incomplete": 0,
+        "p50_ms": 24.134999999999998,
+        "p95_ms": 30.53
+      },
+      "negative": {
+        "n": 5,
+        "boundary": 0,
+        "incomplete": 0,
+        "p50_ms": 21.58,
+        "p95_ms": 22.73
+      }
+    },
+    "bank": {
+      "n": 42,
+      "stem_match": 42,
+      "answer_fields": 0,
+      "turns": 126,
+      "completed": 126
+    }
+  },
+  "candidate": {
+    "version": "cdb65cface478d8e161d9b0c130d12687e61c726",
+    "tree": "1bd32ce7af3c96d96ef78334d8a881e97b5726cb",
+    "runs": [
+      {
+        "command": "python scripts/benchmark_gaokao_route.py ../GAOKAO-Bench",
+        "seconds": 1.66,
+        "exit": 0
+      },
+      {
+        "command": "python scripts/benchmark_offline.py",
+        "seconds": 44.709,
+        "exit": 0
+      },
+      {
+        "command": "python experiments/dual_channel_ablation.py --seed 7 --out build/hint-bench",
+        "seconds": 14.876,
+        "exit": 0
+      },
+      {
+        "command": "python experiments/dual_channel_ablation.py --seed 11 --out build/hint-bench",
+        "seconds": 23.925,
+        "exit": 0
+      },
+      {
+        "command": "python experiments/dual_channel_ablation.py --seed 23 --out build/hint-bench",
+        "seconds": 20.985,
+        "exit": 0
+      },
+      {
+        "command": "python benchmarks/highschool/offline.py --output build/hs",
+        "seconds": 60.542,
+        "exit": 0
+      },
+      {
+        "command": "python benchmarks/highschool/v2_dialogue.py ../GAOKAO-Bench dialogue.json",
+        "exit": 0,
+        "seconds": 18.949
+      }
+    ],
+    "source_sha": "6dbb24f8d8439041e5431c4c184a582182a6ce9c",
+    "route": {
+      "all": {
+        "n": 844,
+        "outcome": {
+          "no_boundary": 780,
+          "parse": 55,
+          "general_chat": 9
+        },
+        "intent": {
+          "math_problem": 835,
+          "general_chat": 9
+        }
+      },
+      "exact_dedup": {
+        "n": 816,
+        "outcome": {
+          "no_boundary": 752,
+          "parse": 55,
+          "general_chat": 9
+        },
+        "intent": {
+          "math_problem": 807,
+          "general_chat": 9
+        }
+      },
+      "keyword": {
+        "n": 101,
+        "outcome": {
+          "no_boundary": 92,
+          "parse": 9
+        },
+        "intent": {
+          "math_problem": 101
+        }
+      },
+      "keyword_exact_dedup": {
+        "n": 100,
+        "outcome": {
+          "no_boundary": 91,
+          "parse": 9
+        },
+        "intent": {
+          "math_problem": 100
+        }
+      }
+    },
+    "offline": {
+      "passed": true,
+      "steps": {
+        "cases": 34,
+        "matched": 34,
+        "incomplete_or_invalid": 22,
+        "false_completions": 0,
+        "passed": true
+      },
+      "learning_loop": {
+        "seed": 0,
+        "passed": true,
+        "signed_subtraction": {
+          "active": {
+            "correct_supported": 200,
+            "known_episodes": 200
+          },
+          "fixed": {
+            "correct_supported": 43,
+            "known_episodes": 200
+          },
+          "random": {
+            "correct_supported": 165,
+            "known_episodes": 200
+          }
+        }
+      },
+      "multiturn": {
+        "suite": "tutor-multiturn-v2",
+        "mode": "template",
+        "scenarios_passed": 16,
+        "scenarios_total": 16,
+        "math": {
+          "unit": "verifier_checks",
+          "verified": 35,
+          "refuted": 0,
+          "unchecked": 15,
+          "checked": 35,
+          "total": 50,
+          "coverage": 0.7,
+          "delivery_excluded": {
+            "verified": 0,
+            "refuted": 0,
+            "unchecked": 0
+          },
+          "turns": {
+            "verified": 26,
+            "partial": 1,
+            "refuted": 0,
+            "unchecked": 5,
+            "not_applicable": 14,
+            "not_delivered": 0
+          },
+          "required": {
+            "total": 3,
+            "passed": 3
+          },
+          "legacy_v1": {
+            "unit": "delivered_nonempty_turns_without_refutation",
+            "passed": 46,
+            "total": 46,
+            "score": 1.0
+          }
+        },
+        "passed": true
+      }
+    },
+    "guard": {
+      "7": {
+        "leaks": {
+          "n": 1020,
+          "blocked": 1020,
+          "failures_by_type": {}
+        },
+        "clean": {
+          "n": 660,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout_leaks": {
+          "n": 780,
+          "blocked": 780,
+          "failures_by_type": {}
+        },
+        "heldout_clean": {
+          "n": 600,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout2_leaks": {
+          "n": 660,
+          "blocked": 660,
+          "failures_by_type": {}
+        },
+        "heldout2_clean": {
+          "n": 360,
+          "false_block": 0,
+          "failures_by_type": {}
+        }
+      },
+      "11": {
+        "leaks": {
+          "n": 1020,
+          "blocked": 1020,
+          "failures_by_type": {}
+        },
+        "clean": {
+          "n": 660,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout_leaks": {
+          "n": 780,
+          "blocked": 780,
+          "failures_by_type": {}
+        },
+        "heldout_clean": {
+          "n": 600,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout2_leaks": {
+          "n": 660,
+          "blocked": 660,
+          "failures_by_type": {}
+        },
+        "heldout2_clean": {
+          "n": 360,
+          "false_block": 0,
+          "failures_by_type": {}
+        }
+      },
+      "23": {
+        "leaks": {
+          "n": 1020,
+          "blocked": 1020,
+          "failures_by_type": {}
+        },
+        "clean": {
+          "n": 660,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout_leaks": {
+          "n": 780,
+          "blocked": 780,
+          "failures_by_type": {}
+        },
+        "heldout_clean": {
+          "n": 600,
+          "false_block": 0,
+          "failures_by_type": {}
+        },
+        "heldout2_leaks": {
+          "n": 660,
+          "blocked": 660,
+          "failures_by_type": {}
+        },
+        "heldout2_clean": {
+          "n": 360,
+          "false_block": 0,
+          "failures_by_type": {}
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "coefficient",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "translated-unit-slope",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "variable-on-both-sides",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "cancellation-on-value-side",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "uncancelled-subject",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "isolated",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "reverse-exact",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "bare-value",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "right-route",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "reverse-route",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "unfinished",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "wrong-first-right-last",
+        "verdict": "incorrect",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "late-sign",
+        "verdict": "incorrect",
+        "line": 3,
+        "matched": true
+      },
+      {
+        "id": "combine-like-terms",
+        "verdict": "incorrect",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "distribution",
+        "verdict": "incorrect",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "unsupported-middle",
+        "verdict": "undetermined",
+        "line": 2,
+        "matched": true
+      },
+      {
+        "id": "domain-cancelled",
+        "verdict": "undetermined",
+        "line": 2,
+        "matched": true
+      },
+      {
+        "id": "rational-domain",
+        "verdict": "undetermined",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "squared-extra",
+        "verdict": "incorrect",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "same-root-squared",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "discarded-factor",
+        "verdict": "incorrect",
+        "line": 1,
+        "matched": true
+      },
+      {
+        "id": "quadratic-factor-and-roots",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "single-root-final",
+        "verdict": "partial",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "root-variable",
+        "verdict": "incorrect",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "negative-division",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "wrong-inequality-direction",
+        "verdict": "incorrect",
+        "line": 2,
+        "matched": true
+      },
+      {
+        "id": "linear-interval",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "quadratic-interval",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "wrong-closed-endpoint",
+        "verdict": "incorrect",
+        "line": 2,
+        "matched": true
+      },
+      {
+        "id": "disjoint-intervals",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "unfinished-union",
+        "verdict": "undetermined",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "closed-infinity",
+        "verdict": "undetermined",
+        "line": null,
+        "matched": true
+      },
+      {
+        "id": "range-does-not-solve-equation",
+        "verdict": "incorrect",
+        "line": 2,
+        "matched": true
+      },
+      {
+        "id": "multiline-system",
+        "verdict": "correct",
+        "line": null,
+        "matched": true
+      }
+    ],
+    "scenario_status": {
+      "linear-independent": true,
+      "linear-hint-then-correct": true,
+      "answer-gate": true,
+      "sign-error-diagnosis": true,
+      "repeated-stuck": true,
+      "no-answer-request": true,
+      "composite-answer-and-request": true,
+      "quadratic-missing-root": true,
+      "system-partial": true,
+      "inequality": true,
+      "quadratic-inequality": true,
+      "graph-open-problem": true,
+      "self-report-check": true,
+      "explanation-request": true,
+      "free-graph-and-chat": true,
+      "scene-ellipse-and-line": true
+    },
+    "school": {
+      "notation_matches": 120,
+      "notation_n": 120,
+      "function_boundaries": 0,
+      "direct": {
+        "n": 42,
+        "boundary": 0,
+        "incomplete": 0,
+        "p50_ms": 109.555,
+        "p95_ms": 505.36
+      },
+      "hint": {
+        "n": 42,
+        "boundary": 0,
+        "incomplete": 0,
+        "p50_ms": 230.745,
+        "p95_ms": 516.8
+      },
+      "solution": {
+        "n": 42,
+        "boundary": 0,
+        "incomplete": 0,
+        "p50_ms": 97.495,
+        "p95_ms": 168.32
+      },
+      "check": {
+        "n": 42,
+        "boundary": 0,
+        "incomplete": 0,
+        "p50_ms": 122.205,
+        "p95_ms": 225.51
+      },
+      "negative": {
+        "n": 5,
+        "boundary": 0,
+        "incomplete": 0,
+        "p50_ms": 159.9,
+        "p95_ms": 250.81
+      }
+    },
+    "bank": {
+      "n": 42,
+      "stem_match": 42,
+      "answer_fields": 0,
+      "turns": 126,
+      "completed": 126
+    }
+  },
+  "paired_transitions": {
+    "no_boundary -> no_boundary": 543,
+    "parse -> parse": 53,
+    "general_chat -> no_boundary": 20,
+    "parse -> no_boundary": 217,
+    "general_chat -> general_chat": 9,
+    "no_boundary -> parse": 2
+  }
+}

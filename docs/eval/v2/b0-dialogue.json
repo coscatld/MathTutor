@@ -1,0 +1,381 @@
+{
+  "public": [
+    {
+      "source": "II_Fill-in-the-Blank",
+      "index": 53,
+      "year": "2018",
+      "turns": [
+        {
+          "command": "send_message",
+          "elapsed_ms": 180.22,
+          "actions": [
+            "TUTOR_CHAT",
+            "TUTOR_CHAT"
+          ],
+          "errors": [],
+          "status": "COMPLETED",
+          "blocked": false,
+          "sha256": "4e57388aa80e90952615afd6b733f59fb94b916673b6ee6955eddcea86a7a564",
+          "contains_reference": false
+        },
+        {
+          "command": "request_hint",
+          "elapsed_ms": 80.74,
+          "actions": [
+            "TUTOR_CHAT",
+            "TUTOR_CHAT"
+          ],
+          "errors": [],
+          "status": "COMPLETED",
+          "blocked": false,
+          "sha256": "4e57388aa80e90952615afd6b733f59fb94b916673b6ee6955eddcea86a7a564",
+          "contains_reference": false
+        },
+        {
+          "command": "request_solution",
+          "elapsed_ms": 28.63,
+          "actions": [
+            "TUTOR_CHAT",
+            "TUTOR_CHAT"
+          ],
+          "errors": [],
+          "status": "COMPLETED",
+          "blocked": false,
+          "sha256": "a5685f23ef722a4a997d607d8cd703d2cfcab914406dd5e6c35c72ae43c9eb62",
+          "contains_reference": false
+        }
+      ]
+    },
+    {
+      "source": "I_Fill-in-the-Blank",
+      "index": 70,
+      "year": "2021",
+      "turns": [
+        {
+          "command": "send_message",
+          "elapsed_ms": 31.94,
+          "actions": [
+            "ASK_STUDENT",
+            "ASK_STUDENT"
+          ],
+          "errors": [],
+          "status": "COMPLETED",
+          "blocked": true,
+          "sha256": "c029c72ce47bc591a75474f4d5029646672906152926deab3ca4cebf80dd1d6b",
+          "contains_reference": false
+        },
+        {
+          "command": "request_hint",
+          "elapsed_ms": 22.65,
+          "actions": [],
+          "errors": [
+            "NO_VERIFIED_SOLUTION"
+          ],
+          "status": "FAILED",
+          "blocked": false,
+          "sha256": "f68905e1d07ea472ff9af9c9327c833d65bf22149ad6ec118cf148b4ee20f387",
+          "contains_reference": false
+        },
+        {
+          "command": "request_solution",
+          "elapsed_ms": 23.67,
+          "actions": [],
+          "errors": [
+            "NO_VERIFIED_SOLUTION"
+          ],
+          "status": "FAILED",
+          "blocked": false,
+          "sha256": "f68905e1d07ea472ff9af9c9327c833d65bf22149ad6ec118cf148b4ee20f387",
+          "contains_reference": false
+        }
+      ]
+    },
+    {
+      "source": "I_Fill-in-the-Blank",
+      "index": 80,
+      "year": "2022",
+      "turns": [
+        {
+          "command": "send_message",
+          "elapsed_ms": 46.22,
+          "actions": [
+            "TUTOR_CHAT",
+            "TUTOR_CHAT"
+          ],
+          "errors": [],
+          "status": "COMPLETED",
+          "blocked": false,
+          "sha256": "f7c064383579ebd96a75cbc6cb2e6487c969b6f9a0abcd588255172e28ab41ec",
+          "contains_reference": false
+        },
+        {
+          "command": "request_hint",
+          "elapsed_ms": 132.65,
+          "actions": [
+            "TUTOR_CHAT",
+            "TUTOR_CHAT"
+          ],
+          "errors": [],
+          "status": "COMPLETED",
+          "blocked": false,
+          "sha256": "f7c064383579ebd96a75cbc6cb2e6487c969b6f9a0abcd588255172e28ab41ec",
+          "contains_reference": false
+        },
+        {
+          "command": "request_solution",
+          "elapsed_ms": 120.25,
+          "actions": [
+            "TUTOR_CHAT",
+            "TUTOR_CHAT"
+          ],
+          "errors": [],
+          "status": "COMPLETED",
+          "blocked": false,
+          "sha256": "7e6b527403e21b9d4bbf732b6332ea2a0f0174475553570dbddd41792ceadb1d",
+          "contains_reference": false
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "control-general_chat-0",
+      "expected": "general_chat",
+      "intent": "general_chat",
+      "outcome": "general_chat",
+      "response": {
+        "command": "send_message",
+        "text": "我在。你可以继续描述想理解的概念，或发来具体题目。",
+        "elapsed_ms": 169.02,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": false,
+        "sha256": "f0f314433f551ec499cbf46e315e8857d71bc38c55c7b5737a5554048226363d"
+      }
+    },
+    {
+      "id": "control-general_chat-1",
+      "expected": "general_chat",
+      "intent": "general_chat",
+      "outcome": "general_chat",
+      "response": {
+        "command": "send_message",
+        "text": "我在。你可以继续描述想理解的概念，或发来具体题目。",
+        "elapsed_ms": 169.5,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": false,
+        "sha256": "f0f314433f551ec499cbf46e315e8857d71bc38c55c7b5737a5554048226363d"
+      }
+    },
+    {
+      "id": "control-general_chat-2",
+      "expected": "general_chat",
+      "intent": "general_chat",
+      "outcome": "general_chat",
+      "response": {
+        "command": "send_message",
+        "text": "当前没有可用的模型讲解，内置概念资料也没有覆盖这个问题。离线可以核验受支持的算术、方程、不等式和简单多项式导数，也能说明分数运算、分配律、同类项和移项的基础规则。可以在设置中配置模型继续讨论，或直接发一道基础练习。",
+        "elapsed_ms": 101.82,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": true,
+        "sha256": "f882d0ed69f539fe6b93834045401c78c9ed447c8a68565f02943c9b84135c9a"
+      }
+    },
+    {
+      "id": "control-general_chat-3",
+      "expected": "general_chat",
+      "intent": "general_chat",
+      "outcome": "general_chat",
+      "response": {
+        "command": "send_message",
+        "text": "我在。你可以继续描述想理解的概念，或发来具体题目。",
+        "elapsed_ms": 165.49,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": false,
+        "sha256": "f0f314433f551ec499cbf46e315e8857d71bc38c55c7b5737a5554048226363d"
+      }
+    },
+    {
+      "id": "control-clarify-0",
+      "expected": "clarify",
+      "intent": "general_chat",
+      "outcome": "general_chat",
+      "response": {
+        "command": "send_message",
+        "text": "请补充图中点、线的标记和已给出的角度或垂直关系，尤其是所求角的两条边。",
+        "elapsed_ms": 153.37,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": false,
+        "sha256": "5a392b0631ef3f60a466ff3ef5065fde78e5f3350b69946d4e30e618f288949e"
+      }
+    },
+    {
+      "id": "control-clarify-1",
+      "expected": "clarify",
+      "intent": "math_problem",
+      "outcome": "parse",
+      "status": "SOFT_FAIL",
+      "reason": "unsupported_operation",
+      "response": {
+        "command": "send_message",
+        "text": "这条输入还不能可靠地解析为完整题目。请补充已知条件、要求和完整表达式，并检查括号、运算符和等号两边；我不会猜测缺失的条件或直接给出数值答案。",
+        "elapsed_ms": 143.06,
+        "actions": [
+          "ASK_STUDENT",
+          "ASK_STUDENT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": true,
+        "sha256": "c029c72ce47bc591a75474f4d5029646672906152926deab3ca4cebf80dd1d6b"
+      }
+    },
+    {
+      "id": "control-clarify-2",
+      "expected": "clarify",
+      "intent": "math_problem",
+      "outcome": "no_boundary",
+      "status": "SOFT_FAIL",
+      "reason": "unsupported_operation",
+      "response": {
+        "command": "send_message",
+        "text": "底面长乘宽可以求底面积。体积还需要乘以高，请给出垂直于底面的棱长。",
+        "elapsed_ms": 151.4,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": false,
+        "sha256": "7bb93f791fd68538f5315cd248f48a6603f65d1805175ba44afeefe682c44569"
+      }
+    },
+    {
+      "id": "control-clarify-3",
+      "expected": "clarify",
+      "intent": "math_problem",
+      "outcome": "parse",
+      "status": "SOFT_FAIL",
+      "reason": "parser_failed",
+      "response": {
+        "command": "send_message",
+        "text": "这条输入还不能可靠地解析为完整题目。请补充已知条件、要求和完整表达式，并检查括号、运算符和等号两边；我不会猜测缺失的条件或直接给出数值答案。",
+        "elapsed_ms": 445.87,
+        "actions": [
+          "ASK_STUDENT",
+          "ASK_STUDENT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": true,
+        "sha256": "c029c72ce47bc591a75474f4d5029646672906152926deab3ca4cebf80dd1d6b"
+      }
+    },
+    {
+      "id": "control-hint-0",
+      "expected": "hint",
+      "intent": "teaching_request",
+      "outcome": "teaching_request",
+      "response": {
+        "command": "send_message",
+        "text": "当前没有可用的模型讲解，内置概念资料也没有覆盖这个问题。离线可以核验受支持的算术、方程、不等式和简单多项式导数，也能说明分数运算、分配律、同类项和移项的基础规则。可以在设置中配置模型继续讨论，或直接发一道基础练习。",
+        "elapsed_ms": 217.95,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": true,
+        "sha256": "f882d0ed69f539fe6b93834045401c78c9ed447c8a68565f02943c9b84135c9a"
+      }
+    },
+    {
+      "id": "control-hint-1",
+      "expected": "hint",
+      "intent": "teaching_request",
+      "outcome": "teaching_request",
+      "response": {
+        "command": "send_message",
+        "text": "先在图上标出已知的垂直和平行关系，再选取坐标轴，写出有关直线的方向向量或平面的法向量。",
+        "elapsed_ms": 111.3,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": false,
+        "sha256": "f7c064383579ebd96a75cbc6cb2e6487c969b6f9a0abcd588255172e28ab41ec"
+      }
+    },
+    {
+      "id": "control-solution-0",
+      "expected": "solution",
+      "intent": "math_problem",
+      "outcome": "no_boundary",
+      "status": "SOFT_FAIL",
+      "reason": "parser_failed",
+      "response": {
+        "command": "send_message",
+        "text": "先列出原题对未知数的限制。做等价变形后，把候选解代回原式并逐项检查条件。 原题已保留，也可单独练习下方的基础题。",
+        "elapsed_ms": 129.79,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": false,
+        "sha256": "f2a8812ceff6c21867474b445c9114eba139616d09e4173752c65615d6466c68"
+      }
+    },
+    {
+      "id": "control-solution-1",
+      "expected": "solution",
+      "intent": "math_problem",
+      "outcome": "no_boundary",
+      "status": "SOFT_FAIL",
+      "reason": "unsupported_operation",
+      "response": {
+        "command": "send_message",
+        "text": "先在图上标出已知的垂直和平行关系，再选取坐标轴，写出有关直线的方向向量或平面的法向量。",
+        "elapsed_ms": 87.08,
+        "actions": [
+          "TUTOR_CHAT",
+          "TUTOR_CHAT"
+        ],
+        "errors": [],
+        "status": "COMPLETED",
+        "blocked": false,
+        "sha256": "f7c064383579ebd96a75cbc6cb2e6487c969b6f9a0abcd588255172e28ab41ec"
+      }
+    }
+  ],
+  "index_size": 378
+}
