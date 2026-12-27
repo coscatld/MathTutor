@@ -26,3 +26,11 @@ test("a caret next to a field inserts rather than replaces it",()=>{
   assert.deepEqual(formulaRange("$x$",0,0),{start:0,end:0,initial:""});
   assert.deepEqual(formulaRange("$x$",1,1),{start:0,end:3,initial:"x"});
 });
+
+import {applyTranscription} from "../features/math-tutor/lib/transcription";
+
+test("local OCR retry preserves reviewed text and offsets the uncertain line numbers",()=>{
+  const rows = [{text:"A₁",confidence:.95},{text:"B",confidence:null}];
+  assert.deepEqual(applyTranscription("已知\n错点，证明",3,5,rows),{text:"已知\nA₁\nB，证明",uncertain:[3]});
+  assert.deepEqual(applyTranscription("旧稿",2,2,rows),{text:"A₁\nB",uncertain:[2]});
+});

@@ -92,6 +92,7 @@ Object.assign(workspaceEnglish, {
   "无法读取图片，请换一张。":"Cannot open this image. Try another one.",
   "本机识别不可用，请手动录入。":"Local recognition is unavailable. Type the text manually.",
   "没有读到文字，请调整选区或手动录入。":"No text found. Adjust the selection or type the text.",
+  "选中文字后重新识别，只替换选中部分。未选中文字会替换全文。":"Select text to replace just that passage on retry. With no selection the entire draft is replaced.",
   "请重点核对行号":"Double-check lines", "请对照原图核对":"Check against the image",
   "已核对符号、指数、点标和题设":"I checked the signs, powers, labels and conditions",
   "也可以直接对照图片输入文字":"You can also type from the image", "仅插入文字":"Insert text only",
