@@ -1,6 +1,12 @@
 # Changelog
 
-## High school workbench · Unreleased
+## [v1.0.0](docs/RELEASE_1.0.0.md) · 2026-12-28
+
+- Publish the source and evaluation evidence. The previous desktop installers retain their original tag, `desktop-20261125`.
+- Add a tool-first router for standalone four-option questions, a CUDA backend alongside MLX and a reproducible evaluation with frozen predictions. See [Bench V4](docs/eval/V4.md) for accuracy, inference costs and limitations.
+- Explore a live sine field, correct an algebra step and compare four subjects on the bilingual website. The site reads the published V4 results at build time.
+
+### High school workbench
 
 - Explore stationary points and projections in linked interactive diagrams. Insert editable formulas or confirm a locally transcribed image selection before sending text.
 - Request hints or full explanations, edit a derivation and recheck its lines. Keep assisted corrections separate from independent first attempts.

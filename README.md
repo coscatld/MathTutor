@@ -1,4 +1,6 @@
-# MathTutor 数迹
+# MathTutor 数迹 · v1.0.0
+
+[发布说明](docs/RELEASE_1.0.0.md) · [获取 v1.0.0 源码与实验附件](https://github.com/coscatld/MathTutor/releases/tag/v1.0.0) · [交互评测图](https://coscatld.github.io/MathTutor/zh/#benchmark)
 
 MathTutor 是一款桌面数学学习软件。写下自己的一步推导，看看从哪一行开始出了问题；带着概念上的疑问，可以对照百科、教材或自己的讲义，再回到原文核对。中英文界面均可使用。
 
@@ -28,7 +30,7 @@ MathTutor 是一款桌面数学学习软件。写下自己的一步推导，看�
 
 ![四个学科的单选结果与同底模短推理对照](docs/eval/v3/comparison.png)
 
-## 高中数学工作台 · V2 开发版
+## 高中数学工作台 · v1.0.0 源码版
 
 [90 秒真实操作](docs/eval/assets/highschool/workbench.mp4) · [专题题库与复核范围](docs/HIGHSCHOOL_BANK.md) · [V2 评测卡](docs/eval/V2.md) · [零费用复现](benchmarks/highschool/README.md) · [双语官网本地预览](docs/eval/V2_SITE.md)
 
@@ -37,9 +39,15 @@ MathTutor 是一款桌面数学学习软件。写下自己的一步推导，看�
 - **订正与复测**　输入 `2x+3=7`，点「我来写」，分两行输入 `2x=10` 和 `x=2`。按 Ctrl / ⌘ + Enter 提交，订正首行，再点「重新核验」。从「题库 → 高中 → 专题练习」可练习 120 道新增题的指定中间量和最终数值。
 - **直接求解**　输入 `曲线 y=x² 在点 (1,1) 处的切线方程，给出完整解答`。对照斜率和点斜式，将图中横坐标拖到 1，核对切线 `y=2x−1`。若只要提示，把最后一句改为「只给提示」。
 
-按下方开发者入口启动。视频前 84 秒来自第一轮工作台，最后 6 秒展示 V2 求解和拖动切点。下列安装包和已部署的官网仍对应正式发布版。
+按下方开发者入口启动。视频前 84 秒来自第一轮工作台，最后 6 秒展示 V2 求解和拖动切点。官网可直接体验导数、投影和方程订正。
 
 ## 下载与安装
+
+**[v1.0.0 源码 ZIP](https://github.com/coscatld/MathTutor/archive/refs/tags/v1.0.0.zip)** 按[本地运行指南](#在本地运行)启动。此版本未发行桌面安装包。
+
+### 历史桌面安装包
+
+以下文件对应 `desktop-20261125`，不包含 v1.0.0 新增的高中工作台和自适应推理。
 
 | 平台 | 安装包 | 首次使用 |
 | --- | --- | --- |
@@ -105,7 +113,7 @@ npm --prefix web run dev
 
 安装开发依赖后，在仓库根目录运行 `python scripts/benchmark_offline.py`。无需模型密钥。结果保存在 `build/offline-bench/summary.json`，同目录保留逐行判定、合成回合和模板对话记录。任一检查失败时命令返回非零状态。
 
-对照[开发版评测记录](docs/eval/V2.md)，844 条高考题干中进入数学路径且未触发边界提示的数量从第一轮的 545 条增至 780 条。另有 55 条触发解析提示、9 条进入普通对话。该诊断只测路由。真实单选和首错定位见[同底模试验](docs/eval/V2_EXTERNAL.md)，其中包含严格计分时的退步与误报。
+对照[V2 评测记录](docs/eval/V2.md)，844 条高考题干中进入数学路径且未触发边界提示的数量从第一轮的 545 条增至 780 条。另有 55 条触发解析提示、9 条进入普通对话。该诊断只测路由。真实单选和首错定位见[同底模试验](docs/eval/V2_EXTERNAL.md)，其中包含严格计分时的退步与误报。
 
 仓库内含 226 道高中参考题和 120 道专题数值练习。持有配套 32 题文件时，在启动后端的终端先执行 `export MATHTUTOR_REFERENCE_PACK="$HOME/Downloads/MathTutor-HighSchool-32.json"`。仅匹配原文件校验值时加载，均为参考题。
 

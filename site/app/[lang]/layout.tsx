@@ -20,8 +20,8 @@ export async function generateMetadata({
   const copy = t(locale);
   const title =
     locale === 'zh'
-      ? '数迹 MathTutor——不止于解答，更关注真正掌握'
-      : 'MathTutor — Beyond Answers, Toward Real Understanding';
+      ? '数迹 MathTutor v1.0.0 · 数学辅导与互动实验室'
+      : 'MathTutor v1.0.0 · Guided math practice and interactive labs';
   const description = copy.hero.subtitle;
   const url = absUrl(`/${locale}/`);
   return {

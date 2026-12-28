@@ -1,5 +1,11 @@
-export const RELEASE_TAG = 'desktop-20261125';
+export const RELEASE_TAG = 'v1.0.0';
 export const RELEASE_URL = `https://github.com/coscatld/MathTutor/releases/tag/${RELEASE_TAG}`;
+export const SOURCE_URL = `https://github.com/coscatld/MathTutor/archive/refs/tags/${RELEASE_TAG}.zip`;
+export const REPORT_URL = `https://github.com/coscatld/MathTutor/blob/${RELEASE_TAG}/docs/eval/V4.md`;
+
+// The installers are a separate build. Their integrity data stays with their original tag.
+export const DESKTOP_TAG = 'desktop-20261125';
+export const DESKTOP_URL = `https://github.com/coscatld/MathTutor/releases/tag/${DESKTOP_TAG}`;
 
 export type PlatformId = 'windows-x64' | 'macos-arm64';
 
@@ -15,7 +21,7 @@ export type ReleaseAsset = {
   notesEn: string;
 };
 
-// Exact download sizes from the GitHub release assets for RELEASE_TAG.
+// Exact download sizes from the GitHub release assets for DESKTOP_TAG.
 const installers: Omit<ReleaseAsset, 'url'>[] = [
   {
     id: 'windows-x64',
@@ -44,5 +50,5 @@ const installers: Omit<ReleaseAsset, 'url'>[] = [
 
 export const CURRENT_ASSETS: ReleaseAsset[] = installers.map((asset) => ({
   ...asset,
-  url: `https://github.com/coscatld/MathTutor/releases/download/${RELEASE_TAG}/${asset.filename}`,
+  url: `https://github.com/coscatld/MathTutor/releases/download/${DESKTOP_TAG}/${asset.filename}`,
 }));

@@ -1,5 +1,11 @@
 # Third-party notices
 
+## Website typeface
+
+The website serves Manrope from @fontsource-variable/manrope.
+Copyright 2018 The Manrope Project Authors. Distributed under the
+[SIL Open Font License 1.1](site/public/Manrope-OFL.txt).
+
 ## Open textbook excerpts
 
 The knowledge explorer includes two English passages for offline reading.

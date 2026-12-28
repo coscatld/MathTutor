@@ -49,6 +49,38 @@ def exercise(browser: Browser, base: str, lang: str, width: int):
     def slider(text):
         return page.get_by_role("slider", name=text, exact=True)
 
+    # Separate the release links, interactive plots and published data from the lab.
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(f"{base}/{lang}/")
+    expect(page.locator(".launch-release")).to_have_attribute(
+        "href", "https://github.com/coscatld/MathTutor/releases/tag/v1.0.0"
+    )
+    wave = page.locator(".wave-canvas")
+    expect(page.locator(".wave-controls button")).to_have_attribute(
+        "aria-label", "播放波形" if zh else "Play waves"
+    )
+    page.wait_for_function("document.querySelector('.wave-canvas').width !== 300")
+    wave_before = wave.screenshot()
+    page.locator(".wave-controls input").press("End")
+    expect(page.locator(".wave-value")).to_contain_text("3.0")
+    assert wave.screenshot() != wave_before
+    page.locator(".step-math input").fill("4")
+    page.locator(".step-sheet button[type=submit]").click()
+    expect(page.locator("#step-feedback")).to_have_attribute("data-valid", "true")
+    page.locator(".step-top button").click()
+    expect(page.locator(".step-math input")).to_have_value("10")
+    page.locator('a[href="#benchmark"]').click()
+    adaptive = page.locator(".bench-row.adaptive")
+    expect(adaptive).to_contain_text("76.91%")
+    page.locator(".bench-head select").select_option("linear_algebra")
+    expect(adaptive).to_contain_text("221 / 288")
+    fit()
+    page.locator(".bench-head select").select_option("all")
+    button("平均输出" if zh else "Output tokens")
+    expect(adaptive).to_contain_text("480.03")
+    button("平均延迟" if zh else "Mean latency")
+    expect(adaptive).to_contain_text("15.60")
+    fit()
     page.goto(f"{base}/{lang}/demo/#solid")
     # Matching the fragment requires the exported client to have hydrated.
     expect(page.locator('a[href="#solid"]').first).to_have_attribute("aria-current", "location")
@@ -119,7 +151,7 @@ def exercise(browser: Browser, base: str, lang: str, width: int):
         summary.click()
     fit()
     page.goto(f"{base}/{lang}/docs/developer/testing-evaluation/")
-    expect(page.locator(f'a[href="/MathTutor/{lang}/demo/"]').first).to_be_visible()
+    expect(page.locator(f'article a[href="/MathTutor/{lang}/demo/"]').first).to_be_visible()
     fit()
     assert not errors, errors
     page.close()

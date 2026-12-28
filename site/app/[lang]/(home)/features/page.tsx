@@ -44,10 +44,10 @@ function Card({ feature, locale }: { feature: Feature; locale: Locale }) {
       : { problem: 'Problem', how: 'How it works', visible: 'What users see', limits: 'Scope and limits' };
   return (
     <article className="rounded-2xl border border-[var(--mt-border)] bg-[var(--mt-card)] p-6">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <Icon className="size-5 text-[var(--mt-blue)]" aria-hidden="true" />
-          <h2 className="text-xl font-semibold">{copy.name}</h2>
+          <h2 className="min-w-0 text-xl font-semibold [overflow-wrap:anywhere]">{copy.name}</h2>
         </div>
         <StatusBadge status={feature.status} locale={locale} />
       </div>
@@ -72,10 +72,10 @@ export default async function FeaturesPage({ params }: { params: Promise<{ lang:
       <h1 className="text-4xl font-semibold tracking-tight">{copy.title}</h1>
       <p className="mt-4 max-w-3xl text-lg leading-8 text-[var(--mt-muted)]">{copy.intro}</p>
       <section className="mt-8 border-y border-[var(--mt-border)] py-6">
-        <h2 className="text-xl font-semibold">{locale === 'zh' ? '开发版预览 · 高中数学' : 'Development preview · High school math'}</h2>
-        <p className="my-3 leading-7">{locale === 'zh' ? '探索参数变化对极值的影响，或作出空间对角线的投影。在线示例在浏览器里运行，当前桌面安装包尚未包含这些功能。' : 'Explore turning points or project a space diagonal. These examples run in your browser. The features are still in development for desktop.'}</p>
+        <h2 className="text-xl font-semibold">{locale === 'zh' ? 'v1.0.0 源码版 · 高中数学' : 'v1.0.0 source · High school math'}</h2>
+        <p className="my-3 leading-7">{locale === 'zh' ? '探索参数变化对极值的影响，或作出空间对角线的投影。在线示例在浏览器里运行，旧版桌面安装包尚未包含这些功能。' : 'Explore turning points or project a space diagonal. These examples run in your browser. The earlier desktop installers do not include these features.'}</p>
         <p className="mb-4 max-w-3xl text-sm leading-6 text-[var(--mt-muted)]">
-          {locale === 'zh' ? '桌面开发版还可编辑公式、对照题图核对本机转写，并在解题纸上逐行订正。专题练习可核验指定中间量与最终数值，图中读数和未经核验的证明不会记为掌握。' : 'The desktop development version also lets you edit formulas, check local transcriptions against images and revise individual steps. Topic exercises check specific intermediate values and numeric answers. Graph readings and unverified proofs do not count toward mastery.'}
+          {locale === 'zh' ? '源码版还可编辑公式、对照题图核对本机转写，并在解题纸上逐行订正。专题练习可核验指定中间量与最终数值，图中读数和未经核验的证明不会记为掌握。' : 'The source release also lets you edit formulas, check local transcriptions against images and revise individual steps. Topic exercises check specific intermediate values and numeric answers. Graph readings and unverified proofs do not count toward mastery.'}
         </p>
         <div className="flex flex-wrap gap-x-8 gap-y-3 font-medium text-[var(--mt-blue)]">
           <Link href={`/${locale}/demo/#calculus`} className="hover:underline">{locale === 'zh' ? '拖动导数图' : 'Explore derivatives'} →</Link>

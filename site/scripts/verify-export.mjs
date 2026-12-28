@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { CURRENT_ASSETS } from '../lib/releases.ts';
+import { CURRENT_ASSETS, RELEASE_TAG, RELEASE_URL, SOURCE_URL, REPORT_URL, DESKTOP_TAG } from '../lib/releases.ts';
 
 const outDir = join(process.cwd(), 'out');
 const errors = [];
@@ -60,6 +60,15 @@ for (const rel of required) {
 }
 
 for (const locale of ['zh', 'en']) {
+  const home = readFileSync(join(outDir, locale, 'index.html'), 'utf8');
+  const scores = JSON.parse(readFileSync('../docs/eval/v4/test_scores.json', 'utf8'));
+  for (const arm of Object.values(scores.arms)) {
+    const rate = (arm.accuracy * 100).toFixed(2) + '%';
+    if (!home.includes(rate)) fail(`${locale} does not show ${rate}`);
+  }
+  for (const fragment of [RELEASE_URL, REPORT_URL, 'id="benchmark"', 'class="wave-canvas"', 'id="step-feedback"']) {
+    if (!home.includes(fragment)) fail(`${locale} missing ${fragment}`);
+  }
   const demo = join(outDir, locale, 'demo/index.html');
   if (existsSync(demo)) {
     const source = readFileSync(demo, 'utf8');
@@ -70,6 +79,8 @@ for (const locale of ['zh', 'en']) {
   const page = join(outDir, locale, 'download/index.html');
   if (!existsSync(page)) continue;
   const html = readFileSync(page, 'utf8');
+  if (!html.includes(SOURCE_URL) || !html.includes(RELEASE_URL) || !html.includes(DESKTOP_TAG))
+    fail(`${locale} must distinguish the source release from the desktop build`);
   for (const asset of CURRENT_ASSETS) {
     const size = `${(asset.sizeBytes / 1_000_000).toFixed(1)} MB`;
     const label = html.split(`href="${asset.url}"`)[1]?.split('</a>')[0].replace(/^[^>]*>/, '');
@@ -88,6 +99,14 @@ for (const file of htmlFiles) {
   const text = readFileSync(file, 'utf8');
   if (text.includes('http://localhost') || text.includes('https://localhost')) {
     fail(`localhost URL in ${file.slice(outDir.length + 1)}`);
+  }
+}
+
+for (const dir of ['.', '../web', '../desktop']) {
+  for (const name of ['package.json', 'package-lock.json']) {
+    const manifest = JSON.parse(readFileSync(join(dir, name), 'utf8'));
+    if ('v' + manifest.version !== RELEASE_TAG || (manifest.packages && manifest.packages[''].version !== manifest.version))
+      fail(`${dir}/${name} differs from ${RELEASE_TAG}`);
   }
 }
 

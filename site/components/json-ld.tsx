@@ -1,3 +1,4 @@
+import { RELEASE_TAG, RELEASE_URL } from '@/lib/releases';
 import { SITE_NAME, SITE_URL, REPO_URL } from '@/lib/site';
 
 export function JsonLd() {
@@ -5,6 +6,8 @@ export function JsonLd() {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: SITE_NAME,
+    softwareVersion: RELEASE_TAG.slice(1),
+    releaseNotes: RELEASE_URL,
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'Windows, macOS',
     license: 'https://www.apache.org/licenses/LICENSE-2.0',
