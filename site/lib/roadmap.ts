@@ -9,6 +9,11 @@ export const roadmap: {
 }[] = [
   {
     status: 'completed',
+    zh: 'v1.0.0 源码加入高中数学工作台与四选一自适应推理，公开 1,152 道留出题的三组对照记录。',
+    en: 'The v1.0.0 source includes the high school workspace and adaptive routing for four-choice questions, with three runs on 1,152 held-out problems.',
+  },
+  {
+    status: 'completed',
     zh: '受支持题型的确定性求解与 verify_math；L0–L5 分级披露与教学状态机。',
     en: 'Deterministic solving and verify_math for supported families; L0–L5 disclosure and the teaching state machine.',
   },
@@ -29,8 +34,8 @@ export const roadmap: {
   },
   {
     status: 'completed',
-    zh: 'Windows x64 与 macOS arm64 安装包及跨平台源码 CI。',
-    en: 'Windows x64 and macOS arm64 installers, plus cross-platform source CI.',
+    zh: '跨平台源码 CI。Windows x64 和 macOS arm64 安装包对应 desktop-20261125。',
+    en: 'Cross-platform CI. The Windows x64 and macOS arm64 installers are from desktop-20261125.',
   },
   {
     status: 'completed',

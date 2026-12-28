@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Apple, Monitor } from 'lucide-react';
-import { CURRENT_ASSETS, RELEASE_TAG, RELEASE_URL } from '@/lib/releases';
+import { CURRENT_ASSETS, RELEASE_TAG, RELEASE_URL, DESKTOP_TAG, DESKTOP_URL, SOURCE_URL, REPORT_URL } from '@/lib/releases';
 import { t } from '@/lib/messages';
 import { absUrl, isLocale, localePath, type Locale } from '@/lib/site';
 
@@ -23,13 +23,24 @@ export default async function DownloadPage({ params }: { params: Promise<{ lang:
 
   return (
     <div className="mt-container py-16">
-      <a className="text-sm font-medium text-[var(--mt-blue)] hover:underline" href={RELEASE_URL}>
-        {locale === 'zh' ? '桌面版' : 'Desktop release'} · {RELEASE_TAG}
-      </a>
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">{copy.title}</h1>
       <p className="mt-4 max-w-3xl text-lg leading-8 text-[var(--mt-muted)]">{copy.intro}</p>
 
-      <div className="mt-10 grid gap-5 md:grid-cols-2">
+      <section className="my-10 rounded-3xl bg-[var(--mt-ink)] p-7 text-[var(--mt-card)] sm:p-10">
+        <h2 className="text-3xl font-semibold">MathTutor {RELEASE_TAG}</h2>
+        <p className="mt-4 max-w-2xl leading-7">{locale === 'zh'
+          ? '源码版包含高中数学工作台、四选一自适应推理与复现实验。本版未发布 EXE 或 DMG。'
+          : 'The source release includes the high school workspace, adaptive multiple-choice reasoning and the reproducible experiment. No EXE or DMG was built for this version.'}</p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4">
+          <a className="rounded-full bg-[var(--mt-card)] px-5 py-3 font-medium text-[var(--mt-ink)]" href={SOURCE_URL}>{locale === 'zh' ? '下载源码 ZIP' : 'Source ZIP'}</a>
+          <a className="underline underline-offset-4" href={RELEASE_URL}>{locale === 'zh' ? '发布说明与附件' : 'Release notes and files'}</a>
+          <a className="underline underline-offset-4" href={REPORT_URL}>{locale === 'zh' ? '评测报告' : 'Evaluation report'}</a>
+          <Link className="underline underline-offset-4" href={localePath(locale, '/docs/developer/development-setup')}>{locale === 'zh' ? '从源码启动' : 'Run from source'}</Link>
+        </div>
+      </section>
+      <h2 className="text-2xl font-semibold">{locale === 'zh' ? '历史桌面安装包' : 'Earlier desktop installers'}</h2>
+      <a className="mt-2 inline-block text-[var(--mt-blue)] hover:underline" href={DESKTOP_URL}>{DESKTOP_TAG}</a>
+      <div className="mt-5 grid gap-5 md:grid-cols-2">
         {CURRENT_ASSETS.map((asset) => {
           const Icon = asset.id === 'macos-arm64' ? Apple : Monitor;
           const download = locale === 'zh' ? '下载' : 'Download';
@@ -62,7 +73,7 @@ export default async function DownloadPage({ params }: { params: Promise<{ lang:
       </div>
 
       <p className="mt-6 text-sm leading-6 text-[var(--mt-muted)]">
-        {locale === 'zh' ? '当前安装包不含开发版的高中交互工作台。' : 'The high school workspace is in development and is not included in this release. '}
+        {locale === 'zh' ? '历史安装包不含 v1.0.0 的高中工作台和自适应推理。' : 'These installers predate the high school workspace and adaptive routing. '}
         <Link href={localePath(locale, '/demo')} className="text-[var(--mt-blue)] underline">
           {locale === 'zh' ? '在线体验导数与立体几何' : 'Try calculus and geometry online'}
         </Link>
@@ -76,7 +87,7 @@ export default async function DownloadPage({ params }: { params: Promise<{ lang:
           <h2 className="font-semibold">{copy.notes}</h2>
           <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-7">
             <li>
-              <a href={RELEASE_URL} className="underline">
+              <a href={DESKTOP_URL} className="underline">
                 {copy.releases}
               </a>
             </li>

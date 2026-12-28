@@ -44,6 +44,7 @@ export function baseOptions(locale: string): BaseLayoutProps {
     },
     githubUrl: REPO_URL,
     links: [
+      { type: 'main', text: locale === 'zh' ? '在线体验' : 'Math lab', url: `/${locale}/demo` },
       { type: 'main', text: copy.nav.features, url: `/${locale}/features` },
       { type: 'main', text: copy.nav.download, url: `/${locale}/download` },
       { type: 'main', text: copy.nav.roadmap, url: `/${locale}/roadmap` },

@@ -3,6 +3,19 @@ title: Testing and Evaluation
 description: Run offline checks, interpret the reports and reproduce evaluations on public tutoring benchmarks.
 ---
 
+## Adaptive reasoning in v1.0.0
+
+The router was fitted on 3,456 MathTutor questions using six folds separated by problem family. It tries exact tools first and enables thinking at a predicted gain of 0.21. The 50% output budget applies to development only.
+
+After freezing the policy, three independent Qwen3-4B Q4_K_M runs on 1,152 held-out questions yielded 554 correct with thinking off, 926 with thinking on and 886 with adaptive routing. Adaptive output averaged 55.59% of full thinking. The comparison covers four-choice problems.
+
+Install development dependencies and verify offline from the repository root. See the [reproduction guide](https://github.com/coscatld/MathTutor/tree/v1.0.0/benchmarks/v4) and [results by subject](https://github.com/coscatld/MathTutor/blob/v1.0.0/docs/eval/V4.md).
+
+```sh
+python -m benchmarks.v4.evidence verify
+python -m benchmarks.v4.report --check
+```
+
 ## Engineering checks
 
 `python scripts/check.py` runs the backend and web tests, the production frontend build and desktop source contract checks. The workflow in `.github/workflows/cross-platform.yml` covers Ubuntu, macOS and Windows.
@@ -49,7 +62,7 @@ To reproduce this separate evaluation, follow the [data setup instructions](http
 
 At baseline `12a79eb`, the offline router classified 815 of 844 raw GAOKAO-Bench math prompts as math problems and 29 as general chat. No answers were generated or graded. This measures routing only. See the [pinned inputs and reproduction steps](https://github.com/coscatld/MathTutor/blob/12a79eb48c0cce3569c2438056be54be7a50055e/docs/eval/GAOKAO_ROUTE.md).
 
-## High school development workspace
+## High school workspace
 
 The [math lab](/en/demo/) runs fixed examples in the browser. Move the parameter across zero to inspect derivative signs around a stationary point. Rotate the box, select its space diagonal and base, then change the height. Rotation changes the drawing while the actual line-to-plane angle depends on the height. The equations section keeps three editable problems. The lab calls no model and records no mastery.
 
@@ -59,7 +72,7 @@ python scripts/audit_highschool.py
 node --test site/scripts/practice.test.mjs
 ```
 
-The added bank covers 24 families and 120 problems. Each problem checks one specified intermediate value and a final numeric answer. The two checks share the same problems. Report routing on previously seen references, external answer accuracy, simulated corrections and real learning outcomes separately. See the [V2 evaluation report on the development branch](https://github.com/coscatld/MathTutor/blob/feat/high-school-v2/docs/eval/V2.md) for comparisons, candidate data and pending reviews.
+The added bank covers 24 families and 120 problems. Each problem checks one specified intermediate value and a final numeric answer. The two checks share the same problems. Report routing on previously seen references, external answer accuracy, simulated corrections and real learning outcomes separately. See the [V2 evaluation report](https://github.com/coscatld/MathTutor/blob/v1.0.0/docs/eval/V2.md) for comparisons, candidate data and pending reviews.
 
 ### Routing regression on high school exam prompts
 

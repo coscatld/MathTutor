@@ -16,7 +16,7 @@
 
 **在以上步骤完成并由维护者确认之前，不要把 workflow 改成 push 到 main 就自动正式发布。**
 
-当前线上 `https://coscatld.github.io/MathTutor/` 在建设时返回 404，说明还没有可覆盖的正式站点。即便如此，第一次发布仍应走手动 `workflow_dispatch`。
+线上站点已启用。发布前核对 main 提交与目标版本，通过手动 `workflow_dispatch` 部署。
 
 ## 2. GitHub Actions
 
