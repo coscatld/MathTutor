@@ -20,6 +20,7 @@ the path embeds both ids (both UUID strings, both validated).
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 from pathlib import Path
@@ -97,6 +98,14 @@ class DocumentStorage:
         path = (self._uploads_root / storage_ref).resolve()
         if not path.is_relative_to(self._uploads_root):
             raise StoragePathError(f"storage ref escapes uploads root: {storage_ref!r}")
+        # The owner's UUID, document UUID and atomic .tmp suffix can push
+        # valid names beyond Win32 MAX_PATH. Extend only after containment.
+        if os.name == "nt":
+            name = str(path)
+            if len((name + ".tmp").encode("utf-16-le")) >= 520 and not name.startswith("\\\\?\\"):
+                if name.startswith("\\\\"):
+                    return Path("\\\\?\\UNC\\" + name[2:])
+                return Path("\\\\?\\" + name)
         return path
 
     async def store_bytes(self, storage_ref: str, data: bytes) -> Path:

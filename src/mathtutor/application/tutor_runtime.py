@@ -479,7 +479,8 @@ async def complete_math_tools(provider, messages, *, verify, draw=False, tempera
         return result.model_copy(update={"text": text, "turn_result": turn.wire()})
 
 
-async def complete_auxiliary(provider, messages, *, temperature, max_tokens, max_retries):
+async def complete_auxiliary(provider, messages, *, temperature, max_tokens, max_retries,
+                             timeout_seconds=60):
     """Charge auxiliary generation to the same turn without treating it as final output.
 
     Structured candidate/practice responses cannot be given the Tutor's prose
@@ -502,7 +503,7 @@ async def complete_auxiliary(provider, messages, *, temperature, max_tokens, max
         turn.provider, turn.model = getattr(provider, 'provider_id', ''), getattr(provider, 'model', '')
     try:
         result = await asyncio.wait_for(provider.complete(messages, temperature=temperature,
-            max_tokens=available, max_retries=0), timeout=60)
+            max_tokens=available, max_retries=0), timeout=timeout_seconds)
     except asyncio.CancelledError:
         raise
     except Exception as exc:

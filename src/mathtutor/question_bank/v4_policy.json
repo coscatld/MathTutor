@@ -1,0 +1,27 @@
+{
+  "features": [
+    "numbers",
+    "max_digits",
+    "operators",
+    "relations",
+    "nesting",
+    "symbols",
+    "prose",
+    "clauses"
+  ],
+  "fit_n": 1728,
+  "input_sha256": "56bad67951ee303c7103e01046eef6dba12cf091923c451847008638c774696b",
+  "intercept": 0.2440484595,
+  "threshold": 0.21,
+  "version": "choice-gain-v1",
+  "weights": [
+    -0.0036681909,
+    0.0292888165,
+    -0.0198300069,
+    -0.0350300024,
+    0.0410342398,
+    0.0056208276,
+    -0.0002188468,
+    0.0082956039
+  ]
+}

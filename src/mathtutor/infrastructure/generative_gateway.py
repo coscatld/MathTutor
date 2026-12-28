@@ -27,6 +27,8 @@ from __future__ import annotations
 
 import asyncio
 from enum import Enum
+import os
+import re
 from typing import Awaitable, Callable, Protocol, Sequence
 
 import httpx
@@ -140,6 +142,7 @@ PRESETS: dict[str, ProviderPreset] = {
 }
 
 DEFAULT_TIMEOUT_SECONDS = 30.0
+_CHOICE_THINK_TIMEOUT = 300.0
 
 
 class GenerativeModelProvider(Protocol):
@@ -573,6 +576,111 @@ class OllamaProviderAdapter:
         raise GenerativeProviderError(f"provider 'ollama' transport error: {last_error}")
 
 
+class _ChoiceCall:
+    """One non-streaming Qwen3 request. Only an option can leave this adapter.
+
+    A custom endpoint's model name alone cannot establish vLLM compatibility.
+    Never probe the endpoint or retry a rejected request with a different mode.
+    """
+
+    @staticmethod
+    def supported(provider) -> bool:
+        if isinstance(provider, OllamaProviderAdapter):
+            return bool(re.fullmatch(
+                r"qwen3:4b(?:-(?:q\d(?:_[a-z0-9]+)*|f16|fp16|bf16))?", provider.model, re.I,
+            ))
+        return (isinstance(provider, OpenAICompatibleProvider)
+                and provider.provider_id == "custom"
+                and provider.model.lower() in {"qwen3-4b", "qwen/qwen3-4b"}
+                and os.environ.get("MATHTUTOR_QWEN3_BACKEND") == "vllm")
+
+    def __init__(self, provider, thinking: bool):
+        self._provider = provider
+        self.provider_id, self.model = provider.provider_id, provider.model
+        self.thinking = thinking
+
+    def _option(self, message) -> str:
+        from mathtutor.application.reasoning_contract import final_choice
+
+        content = message.get("content")
+        if not isinstance(content, str) or len(content) > 65536:
+            return ""
+        # Some templates supply the opening tag in the prompt. A missing
+        # closing tag, nested blocks or a second block are never final text.
+        tags = list(re.finditer(r"<(/?)think>", content, flags=re.I))
+        if tags:
+            if [tag[1] for tag in tags] not in (["/"], ["", "/"]):
+                return ""
+            content = content[tags[-1].end():]
+        elif self.thinking and not any(
+            isinstance(message.get(k), str) and message[k].strip()
+            for k in ("thinking", "reasoning_content", "reasoning")
+        ):
+            # An apparent final letter can still belong to an unclosed thought.
+            return ""
+        if re.search(r"<\s*/?\s*think", content, re.I):
+            return ""
+        return final_choice(content)
+
+    async def complete(self, messages, *, temperature, max_tokens, max_retries=0) -> CompletionResult:
+        from mathtutor.application.reasoning_contract import TOP_K, TOP_P
+        from mathtutor.application.tutor_runtime import current_turn
+
+        provider = self._provider
+        native = isinstance(provider, OllamaProviderAdapter)
+        sample = dict(temperature=temperature, top_p=TOP_P, top_k=TOP_K)
+        body = dict(model=self.model, messages=list(messages), stream=False)
+        headers = {}
+        if native:
+            path = "/api/chat"
+            body.update(think=self.thinking, options=dict(**sample, num_predict=max_tokens))
+        else:
+            path = "/chat/completions"
+            headers["Authorization"] = f"Bearer {await provider._key()}"
+            body.update(**sample, max_tokens=max_tokens,
+                        chat_template_kwargs={"enable_thinking": self.thinking})
+        async with provider._client() as client:
+            # Keep custom timeouts and all connect/write/pool limits. On a local
+            # CPU one non-streamed 2,048-token thought can take several minutes.
+            if self.thinking and client.timeout.read == DEFAULT_TIMEOUT_SECONDS:
+                client.timeout.read = _CHOICE_THINK_TIMEOUT
+            response = await client.post(provider._base_url + path, headers=headers, json=body)
+        if response.status_code != 200:
+            raise GenerativeProviderError(f"choice provider HTTP {response.status_code}")
+        try:
+            data = response.json()
+            if native:
+                message = data["message"]
+                reason = data.get("done_reason") if data.get("done") is True else ""
+                source, generated = data.get("prompt_eval_count"), data.get("eval_count")
+            else:
+                choice, = data["choices"]
+                message, reason = choice["message"], choice.get("finish_reason")
+                usage = data.get("usage") or {}
+                source, generated = usage.get("prompt_tokens"), usage.get("completion_tokens")
+            if not isinstance(message, dict) or any(
+                n is not None and (type(n) is not int or n < 0) for n in (source, generated)
+            ):
+                raise ValueError
+        except (KeyError, TypeError, AttributeError, ValueError):
+            raise GenerativeProviderError("malformed choice response") from None
+
+        option = ""
+        if (reason == "stop" and not message.get("tool_calls")
+                and message.get("role", "assistant") == "assistant"
+                and (generated is None or generated <= max_tokens)):
+            option = self._option(message)
+        if generated is None:
+            # The visible letter is not an estimate of the hidden work.
+            generated = max_tokens
+            turn = current_turn.get()
+            if turn is not None:
+                turn.usage_estimated = True
+        return CompletionResult(text=option, provider_id=self.provider_id, model=self.model,
+                                finish_reason=reason if reason in ("length", "max_tokens", "stop") else "",
+                                input_tokens=source, output_tokens=generated)
+
+
 class GatewayRoleClient:
     """Adapter to the legacy ``LLMClient`` calling convention.
 
@@ -695,6 +803,29 @@ class GenerativeModelGateway:
         return list(self._by_role)
 
     # ----------------------------------------------------------- generation
+
+    async def adaptive_choice(self, text: str) -> str | None:
+        """None preserves a legacy provider. Empty means the one attempt abstained."""
+        provider = self.provider_for(ModelRole.TUTOR_WRITER)
+        if not _ChoiceCall.supported(provider):
+            return None
+        from mathtutor.application.adaptive_reasoning import route
+        from mathtutor.application.reasoning_contract import FAST_TOKENS, TEMP, THINK_TOKENS, prompt_for
+        from mathtutor.application.tutor_runtime import complete_auxiliary, note_turn
+
+        # The independent choice dispatcher already attempted exact computation.
+        decision = route(text)
+        thinking = decision.mode == "think"
+        limit = THINK_TOKENS if thinking else FAST_TOKENS
+        note_turn(choice_reasoning=dict(mode=decision.mode, score=decision.score,
+                                       threshold=decision.threshold, max_tokens=limit))
+        # Reuse shared step/token accounting without prose previews or grace continuations.
+        result = await complete_auxiliary(
+            _ChoiceCall(provider, thinking), [{"role": "user", "content": prompt_for(text)}],
+            temperature=TEMP, max_tokens=limit, max_retries=0,
+            timeout_seconds=_CHOICE_THINK_TIMEOUT if thinking else 60,
+        )
+        return result.text
 
     async def complete(
         self,

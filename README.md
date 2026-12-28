@@ -4,6 +4,18 @@ MathTutor 是一款桌面数学学习软件。写下自己的一步推导，看�
 
 **[在线试一道方程](https://coscatld.github.io/MathTutor/zh/demo/)** · [产品官网](https://coscatld.github.io/MathTutor/zh/) · [第一次使用](https://coscatld.github.io/MathTutor/zh/docs/user/quick-start/) · [Try it in English](https://coscatld.github.io/MathTutor/en/demo/)
 
+<!-- mathtutor-v4:start -->
+## MathTutor Bench V4 · 自适应思考
+
+数学工具能唯一确定选项时直接作答。否则，题干特征预测的正确率净增益达到 **0.21** 时开启思考，低于该值时快答。测试中工具覆盖 41.67%，开启思考的题目占 41.67%。
+
+同一批 1,152 道留出题上，关闭思考、全量思考和自适应的正确率依次为 48.09%、80.38% 和 **76.91%**。自适应相对全量思考的正确率变化为 -3.47 个百分点（配对 95% 区间 [-14.50, 3.30]），每题平均输出为全量思考的 55.59%，实测吞吐量为其 1.21 倍。平均延迟从 25.61 秒降至 15.60 秒。50% 输出预算只约束开发集。
+
+[完整分析](docs/eval/V4.md) · [阈值曲线](docs/eval/v4/calibration.png) · [复现步骤](benchmarks/v4/README.md)
+
+![自适应思考与原生模型对照](docs/eval/v4/comparison.png)
+<!-- mathtutor-v4:end -->
+
 ## MathTutor Bench V3 · 中文数学评测集
 
 **[在 Hugging Face 浏览 4,608 题](https://huggingface.co/datasets/coscatld/mathtutor)** · [题库设计与质量检查](docs/eval/V3_BANK.md) · [生成器与复现实验](benchmarks/v3/) · [同底模对照与失败分析](docs/eval/V3.md) · [DeepTutor 评测范围](docs/eval/V3_DEEPTUTOR.md)

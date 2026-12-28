@@ -192,6 +192,10 @@ class TutorIntentDispatcher:
             review = review_steps(text)
             if review or is_choice_request(text):
                 reply = review.reply if review else solve_choice(text)
+                if not review and reply:
+                    from mathtutor.application.tutor_runtime import note_turn
+
+                    note_turn(choice_reasoning={"mode": "tool", "max_tokens": 0})
                 needs_model = review.model_step_limit > 0 if review else reply is None
                 if needs_model and self.chat_responder is not None:
                     from mathtutor.application.tutor_runtime import TutorResponseUnavailable, current_turn

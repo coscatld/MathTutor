@@ -31,3 +31,4 @@ test-results/
 *.tsbuildinfo
 artifacts/
 *.exe
+*.gguf

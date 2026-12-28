@@ -693,3 +693,15 @@ async def test_fts_sync_is_document_scoped_not_whole_table(sqlite_service):
             text(f"SELECT COUNT(*) FROM {FTS_TABLE} WHERE chunk_id = :cid").bindparams(cid=sentinel)
         )).scalar()
     assert rows == 1, "the FTS table was rebuilt wholesale instead of per document"
+
+
+async def test_long_document_path_survives_atomic_write_and_removal(tmp_path):
+    storage = DocumentStorage(tmp_path / ("folder" * 12))
+    ref = storage.ref_for(uuid4(), uuid4(), "x" * 110 + ".md")
+    assert len(str(storage.uploads_root() / ref)) > 260
+    path = await storage.store_bytes(ref, b"original")
+    assert path.is_file() and await storage.exists(ref)
+    await storage.store_bytes(ref, b"updated")
+    assert await storage.read_bytes(ref) == b"updated"
+    await storage.remove(ref)
+    assert not await storage.exists(ref)

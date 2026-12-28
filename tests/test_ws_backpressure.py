@@ -230,7 +230,7 @@ async def test_slow_socket_has_one_bounded_writer_and_closes_without_stalling_re
     assert not [t for t in asyncio.all_tasks() if t is not asyncio.current_task() and t.get_name().startswith("math-tutor-ws-")]
 
 
-def test_loopback_network_saturated_queue_cancels_within_two_seconds(tmp_path):
+def test_loopback_network_saturated_queue_cancels_within_two_seconds(tmp_path, monkeypatch):
     """Real TCP/WebSocket framing, local mock model; no browser or live model."""
     import socket
     import uvicorn
@@ -239,6 +239,9 @@ def test_loopback_network_saturated_queue_cancels_within_two_seconds(tmp_path):
     from mathtutor.api.product_state import reset_product_state
     from mathtutor.security.settings import MathTutorSecuritySettings
 
+    # This test exercises the bound socket directly, even on Windows hosts
+    # where the system HTTP proxy also intercepts WebSocket handshakes.
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost,::1")
     reset_product_state()
     db = tmp_path / "network.db"
     listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
