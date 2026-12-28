@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-from benchmarks.v4.data import PUBLIC
+from benchmarks.v4.data import PUBLIC, corpus, read_lines
 from benchmarks.v4.evidence import read, verify
 
 DOMAINS = {"high_school": "高中数学", "calculus": "微积分",
@@ -31,6 +31,8 @@ def overview(scores, calibration):
         f"自适应相对全量思考的正确率变化为 {pair['delta_pp']:+.2f} 个百分点"
         f"（配对 95% 区间 {interval(pair['ci95_pp'])}），"
         f"每题平均输出为全量思考的 {ratio:.2%}，实测吞吐量为其 {speed:.2f} 倍。"
+        f"平均延迟从 {think['mean_latency_ms']/1000:.2f} 秒降至 {live['mean_latency_ms']/1000:.2f} 秒。"
+        "50% 输出预算只约束开发集。"
     )
 
 
@@ -55,7 +57,54 @@ def metric_table(scores):
     return "\n".join(lines), "\n".join(timing)
 
 
-def render(scores, cal, dev, test):
+def diagnostics(scores, cal):
+    """Describe observed results after verification, without fitting or rerouting."""
+    fast, think, live = (scores["arms"][a] for a in ARMS)
+    ref = cal["references"]["think"]["output_tokens"]
+    cutoff = cal["selected"]["threshold"]
+    table = ["| 触发阈值 | 折外答对数 | 折外输出占比 | 重拟合输出占比 | 两项均符合预算 |",
+             "|---:|---:|---:|---:|---|"]
+    for pt in cal["sweep"]:
+        if abs(pt["threshold"] - cutoff) < .015:
+            table.append(f"| {pt['threshold']:.2f} | {pt['correct']:,} | {pt['output_tokens']/ref:.2%} | "
+                         f"{pt['refit_output_tokens']/ref:.2%} | {'是' if pt['feasible'] else '否'} |")
+    gold = {q["id"]: q["answer"] for q in corpus("test")}
+    by_family = {}
+    for row in read_lines(PUBLIC / "test_predictions.jsonl"):
+        group = by_family.setdefault(row["group"], {arm: [] for arm in ARMS})
+        group[row["arm"]].append(row)
+    delta = live["correct"] - think["correct"]
+    counts = []
+    for family, group in sorted(by_family.items()):
+        correct = [sum(r["prediction"] == gold[r["id"]] for r in group[a]) for a in ARMS]
+        modes = "、".join(MODES[m] for m in sorted({r["mode"] for r in group["adaptive"]}))
+        counts.append((family, modes, *correct, correct[2] - correct[1]))
+    worst = min(counts, key=lambda c: c[-1])
+    detail = ["| 测试题族 | C 组路线 | A 答对 | B 答对 | C 答对 | C − B |",
+              "|---|---|---:|---:|---:|---:|"]
+    for family, modes, a, b, c, diff in counts:
+        detail.append(f"| `{family}` | {modes} | {a} | {b} | {c} | {diff:+d} |")
+    lo, hi = scores["paired"]["adaptive_minus_think"]["ci95_pp"]
+    note = (
+        f"相对快答，自适应多答对 {live['correct']-fast['correct']} 题。相对全量思考，"
+        f"答对数变化 {delta:+d} 题，平均输出减少 {1-live['output_tokens']/think['output_tokens']:.2%}，"
+        f"平均延迟降低 {1-live['mean_latency_ms']/think['mean_latency_ms']:.2%}。"
+        f"中位延迟降低 {1-live['p50_latency_ms']/think['p50_latency_ms']:.2%}，"
+        f"P95 只降低 {1-live['p95_latency_ms']/think['p95_latency_ms']:.2%}。"
+        f"自适应仍有 {live['capped']} 题达到长度上限。")
+    if lo <= 0 <= hi:
+        note += "自适应与全量思考的配对正确率差区间包含零，现有样本不足以判定两者的优劣或等效性。"
+    label = "线性方程组（`linear_system`）" if worst[0] == "linear_system" else f"`{worst[0]}`"
+    loss = (f"每个测试题族有 96 道变式。C 组相对 B 组失分最多的是{label}，"
+            f"走{worst[1]}路线，答对数从 {worst[3]} 变为 {worst[4]}，净变化 {worst[5]:+d} 题。"
+            f"其余题族合计变化 {delta-worst[5]:+d} 题。题族内的变式可能共享同一条路线，"
+            "一类题的错误分流会集中影响总分。这是冻结后的误差分析，未据此调整阈值或系数。")
+    return ["## 如何理解这次取舍", note, "### 开发预算附近的三个候选阈值",
+            "输出占比均以开发集全量思考的输出总量为分母。", "\n".join(table),
+            "### 哪些题族影响了分数", loss, "\n".join(detail)]
+
+
+def render(scores, cal, dev, test, *, details=()):
     policy, sel, nested = cal["policy"], cal["selected"], cal["nested"]
     accuracy, timing = metric_table(scores)
     env = test["environment"]
@@ -64,6 +113,7 @@ def render(scores, cal, dev, test):
         "# MathTutor Bench V4 · 自适应思考实验",
         overview(scores, cal),
         "![三组独立作答对比](v4/comparison.png)",
+        *details,
         "## 开发集如何确定触发界限",
         f"开发集 {cal['n']:,} 题，{cal['families']} 个题族，每题分别快答和思考一次。"
         f"工具未覆盖的 {policy['fit_n']:,} 题用于最终拟合。目标为思考答对标记减去快答答对标记。"
@@ -157,7 +207,8 @@ def main():
     for name in ("comparison.png", "calibration.png"):
         if not (PUBLIC / name).is_file():
             raise ValueError(f"Missing {name}")
-    (PUBLIC.parent / "V4.md").write_text(render(scores, cal, dev, test), encoding="utf8", newline="\n")
+    report = render(scores, cal, dev, test, details=diagnostics(scores, cal))
+    (PUBLIC.parent / "V4.md").write_text(report, encoding="utf8", newline="\n")
     if args.update_readme:
         path = Path("README.md")
         text = update_readme(path.read_text(encoding="utf8"), overview(scores, cal))
