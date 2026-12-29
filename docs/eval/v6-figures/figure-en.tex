@@ -1,0 +1,35 @@
+% Requires graphicx and caption. Use full-width floats in two-column layouts.
+\begin{figure*}[htbp]
+  \captionsetup{position=top,labelfont=bf,textfont=it,labelsep=newline,
+                singlelinecheck=false,justification=raggedright,name=Figure}
+  \caption{Changes in accuracy across six tasks with Qwen3-4B held fixed}
+  \label{fig:mathtutor-v6-harness-en}
+  \centering
+  \includegraphics[width=\linewidth]{harness-en.pdf}
+  \par\smallskip
+  \begin{minipage}{\linewidth}
+    \small\raggedright
+    \textit{Note.} The same 186 problems yielded 222 inputs. Each step-diagnosis problem contributed a valid
+    and an erroneous solution. The correction task scored only the final value. Arrows run from V5 to V6.
+    Changes in percentage points (pp) use unrounded rates. Grey dots for the base model are offset
+    vertically for readability. All arms of the local MathTutor V6 evaluation used identical Q4\_K\_M weights.
+  \end{minipage}
+\end{figure*}
+
+\begin{figure*}[htbp]
+  \captionsetup{position=top,labelfont=bf,textfont=it,labelsep=newline,
+                singlelinecheck=false,justification=raggedright,name=Figure}
+  \caption{Uncertainty in paired differences, step diagnosis, tool coverage and inference costs}
+  \label{fig:mathtutor-v6-detail-en}
+  \centering
+  \includegraphics[width=\linewidth]{detail-en.pdf}
+  \par\smallskip
+  \begin{minipage}{\linewidth}
+    \small\raggedright
+    \textit{Note.} A shows V6 minus V5 with pointwise 95\% intervals from 10,000 paired bootstrap draws by
+    problem, without adjustment for multiple comparisons. Wins and losses count inputs that changed
+    from wrong to right or vice versa. B keeps both solutions to a problem together. C tests
+    deterministic tools on 991 separate MMLU math problems. D and E count all calls for the same
+    222 inputs. Latency is the mean per input under eight-way concurrency. Data are from the local MathTutor V6 evaluation.
+  \end{minipage}
+\end{figure*}
