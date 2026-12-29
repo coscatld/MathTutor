@@ -1,0 +1,35 @@
+% Requires graphicx and caption. Use full-width floats in two-column layouts.
+\begin{figure*}[htbp]
+  \captionsetup{position=top,labelfont=bf,textfont=it,labelsep=newline,
+                singlelinecheck=false,justification=raggedright,name=图}
+  \caption{固定 Qwen3-4B 底模时六项数学任务的正确率变化}
+  \label{fig:mathtutor-v6-harness-zh}
+  \centering
+  \includegraphics[width=\linewidth]{harness-zh.pdf}
+  \par\smallskip
+  \begin{minipage}{\linewidth}
+    \small\raggedright
+    \textit{注。} 同一批 186 道题产生 222 份输入。每道步骤诊断题对应一份正解和一份错解，
+    其余任务每题一份输入。纠错仅核对最终数值。箭头表示 V5 到 V6 的变化，
+    右侧差值按未舍入的正确率计算。灰点为原生快答，纵向错位仅用于避免重叠。
+    数据来自 MathTutor V6 本地抽样复测，所有组共用 Q4\_K\_M 权重。
+  \end{minipage}
+\end{figure*}
+
+\begin{figure*}[htbp]
+  \captionsetup{position=top,labelfont=bf,textfont=it,labelsep=newline,
+                singlelinecheck=false,justification=raggedright,name=图}
+  \caption{配对差值的不确定性、学生步骤诊断、工具覆盖与推理开销}
+  \label{fig:mathtutor-v6-detail-zh}
+  \centering
+  \includegraphics[width=\linewidth]{detail-zh.pdf}
+  \par\smallskip
+  \begin{minipage}{\linewidth}
+    \small\raggedright
+    \textit{注。} A 为 V6 减 V5 的差值。逐项 95\% 置信区间按题配对重采样 10,000 次，
+    未校正多重比较。改对和改错按输入统计。B 中正解与错解按同一题共同抽样。
+    C 在另 991 道 MMLU 数学题上单测确定性工具。
+    D 和 E 汇总相同 222 份输入的全部调用，延迟为八路并发下的每条均值。
+    数据来自 MathTutor V6 本地抽样复测。
+  \end{minipage}
+\end{figure*}

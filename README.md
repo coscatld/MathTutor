@@ -18,6 +18,14 @@ MathTutor 是一款桌面数学学习软件。写下自己的一步推导，看�
 ![自适应思考与原生模型对照](docs/eval/v4/comparison.png)
 <!-- mathtutor-v4:end -->
 
+## MathTutor Harness V6 · 同底模配对复测
+
+在相同的 Qwen3-4B Q4_K_M 底模上，V6 在 36 份错解中找准了 13 份的首错，V5 找准 3 份。对应的 36 份正解中，判对数由 29 降至 26。V6 的输入 token 减少 66.2%，输出 token 增加 0.3%。结果来自 186 道本地留出题，反映实验版本在这批题上的表现。
+
+![六项任务的正确率哑铃图。灰点为原生快答，箭头由 V5 指向 V6，MMLU 持平。](docs/eval/v6-figures/harness-zh.png)
+
+[置信区间、工具覆盖与预算](docs/eval/v6-figures/detail-zh.png) · [论文图 PDF](docs/eval/v6-figures/harness-zh.pdf) · [English PDF](docs/eval/v6-figures/harness-en.pdf) · [中英文图表、数据与复绘代码](docs/eval/v6-figures/README.md)
+
 ## MathTutor Bench V3 · 中文数学评测集
 
 **[在 Hugging Face 浏览 4,608 题](https://huggingface.co/datasets/coscatld/mathtutor)** · [题库设计与质量检查](docs/eval/V3_BANK.md) · [生成器与复现实验](benchmarks/v3/) · [同底模对照与失败分析](docs/eval/V3.md) · [DeepTutor 评测范围](docs/eval/V3_DEEPTUTOR.md)

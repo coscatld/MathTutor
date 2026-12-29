@@ -1,0 +1,14 @@
+% Compile with XeLaTeX. Each language version contains Figures 1 and 2.
+\documentclass[a4paper,11pt]{article}
+\usepackage[textwidth=175mm,top=19mm,bottom=19mm]{geometry}
+\usepackage{graphicx,caption,fontspec,xeCJK}
+\IfFontExistsTF{Microsoft YaHei}
+  {\setCJKmainfont[AutoFakeSlant=0.16]{Microsoft YaHei}}
+  {\setCJKmainfont[AutoFakeSlant=0.16]{Noto Sans CJK SC}}
+\pagestyle{empty}
+\begin{document}
+\input{figure-zh.tex}
+\clearpage
+\setcounter{figure}{0}
+\input{figure-en.tex}
+\end{document}
