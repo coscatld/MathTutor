@@ -134,3 +134,8 @@ def test_chinese_report_and_readme_are_derived_from_scores(example):
     summary = overview(scores, cal)
     doc = update_readme("## MathTutor Bench V3", summary)
     assert update_readme(doc, summary) == doc and doc.count("## MathTutor Bench V3") == 1
+    current = update_readme("## Hugging Face 数据集\n\n## 评测结果\n\n## 高中数学工作台", summary)
+    assert "MathTutor Bench" not in current
+    assert current.index("## 评测结果") < current.index("| 关闭思考 | 25.00% |") < current.index("## 高中数学工作台")
+    assert "| 全量思考 | 50.00% |" in current and "| 自适应推理 | 75.00% |" in current
+    assert update_readme(current, summary) == current
