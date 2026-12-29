@@ -16,7 +16,7 @@ def interval(bounds):
     return f"[{bounds[0]:.2f}, {bounds[1]:.2f}]"
 
 
-def overview(scores, calibration):
+def _report_overview(scores, calibration):
     arms = scores["arms"]
     fast, think, live = (arms[key] for key in ARMS)
     pair = scores["paired"]["adaptive_minus_think"]
@@ -111,7 +111,7 @@ def render(scores, cal, dev, test, *, details=()):
     pairs = scores["paired"]
     rows = [
         "# MathTutor Bench V4 · 自适应思考实验",
-        overview(scores, cal),
+        _report_overview(scores, cal),
         "![三组独立作答对比](v4/comparison.png)",
         *details,
         "## 开发集如何确定触发界限",
@@ -184,14 +184,43 @@ def render(scores, cal, dev, test, *, details=()):
     return "\n\n".join(rows) + "\n"
 
 
+def overview(scores, calibration):
+    """Render the README from the same measurements as the archived report."""
+    arms = scores["arms"]
+    live, think = arms["adaptive"], arms["think"]
+    pair = scores["paired"]["adaptive_minus_think"]
+    savings = 1 - live["output_tokens"] / think["output_tokens"]
+    rows = [
+        f"三种策略使用同一底模，在 Hugging Face 数据集的 **{scores['n']:,} 道测试题**上独立作答。"
+        "输出 token 数和延迟均按每题平均值计算。",
+        "",
+        "| 推理策略 | 正确率 | 输出 | 延迟 |",
+        "| --- | ---: | ---: | ---: |",
+    ]
+    for key, name in (("fast", "关闭思考"), ("think", "全量思考"), ("adaptive", "自适应推理")):
+        arm = arms[key]
+        rows.append(
+            f"| {name} | {arm['accuracy']:.2%} | {arm['mean_output_tokens']:.1f} "
+            f"| {arm['mean_latency_ms'] / 1000:.2f} 秒 |"
+        )
+    rows.extend([
+        "",
+        f"自适应推理用数学工具直接解答了 {live['tool_rate']:.2%} 的题目。"
+        f"其余题目中，预测正确率净增益达到 {calibration['policy']['threshold']:.2f} 时开启思考。"
+        f"与全量思考相比，平均输出减少 **{savings:.2%}**，"
+        f"正确率变化为 {pair['delta_pp']:+.2f} 个百分点"
+        f"（配对 95% 置信区间 {interval(pair['ci95_pp'])}）。",
+    ])
+    return "\n".join(rows)
+
+
 def update_readme(source, summary):
-    section = (BEGIN + "\n## MathTutor Bench V4 · 自适应思考\n\n" + summary +
-               "\n\n[完整分析](docs/eval/V4.md) · [阈值曲线](docs/eval/v4/calibration.png) · "
-               "[复现步骤](benchmarks/v4/README.md)\n\n"
-               "![自适应思考与原生模型对照](docs/eval/v4/comparison.png)\n" + END)
+    section = (BEGIN + "\n### 中文数学题的准确率与推理开销\n\n" + summary +
+               "\n\n[完整分析](docs/eval/V4.md) · [对比图](docs/eval/v4/comparison.png) · "
+               "[阈值曲线](docs/eval/v4/calibration.png) · [复现步骤](benchmarks/v4/README.md)\n" + END)
     if BEGIN in source and END in source:
         return source.split(BEGIN, 1)[0] + section + source.split(END, 1)[1]
-    marker = "## MathTutor Bench V3"
+    marker = "## 高中数学工作台" if "## 高中数学工作台" in source else "## MathTutor Bench V3"
     if marker not in source or BEGIN in source or END in source:
         raise ValueError("README headings changed")
     return source.replace(marker, section + "\n\n" + marker, 1)
