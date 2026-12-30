@@ -637,7 +637,20 @@ class TutorIntentDispatcher:
             if plugin_context is None and session and owner_id
             else None
         )
+        from mathtutor.application.argument_review import ArgumentAct, feedback, proposes_math_question, review_turn
+
         saved_discussion = model_context(notebook)
+        review = None
+        if (
+            notebook is None and not unstructured_math and not agent_discussion and not follow_up
+            and owner_id and client_session_id and not recovery and not images
+            and plugin_context is None and response_request is None
+            and (session is None or await self.sessions.load_verified(owner_id, session.cycle.cycle_id) is None)
+            and await proposes_math_question(self.chat_responder, text)
+        ):
+            # A text-only proposition can start a discussion, never a graded exercise.
+            unstructured_math = True
+            review = ArgumentAct.QUESTION
         if (
             unstructured_math
             and not follow_up
@@ -668,6 +681,15 @@ class TutorIntentDispatcher:
         mode = teaching_mode(request_text, follow_up=follow_up)
         local_message = None
         is_problem_turn = saved_discussion and (agent_discussion or unstructured_math or follow_up)
+        if (saved_discussion and not is_problem_turn and not images and not notebook.get("original_image_ids")
+                and not plugin_context and text.strip() != "继续"):
+            # A student's short answer may have no mathematical symbols at all.
+            review = await review_turn(responder, notebook["display_text"], request_text, initial=False)
+            if review in {ArgumentAct.BARE, ArgumentAct.GAP, ArgumentAct.REASONED}:
+                is_problem_turn = follow_up = unstructured_math = True
+                mode = "check"
+                notebook["student_focus"] = text
+                saved_discussion = model_context(notebook)
         if is_problem_turn and not images and not notebook.get("original_image_ids") and text.strip() != "继续":
             from mathtutor.application.highschool import teach
             from mathtutor.question_bank.highschool import check_answer, lookup
@@ -685,7 +707,15 @@ class TutorIntentDispatcher:
                 from mathtutor.application.v3_pedagogy import numeric_feedback
 
                 local_message = numeric_feedback(notebook, request_text, mode)
-            probe = correction_probe(notebook, request_text) if follow_up and mode not in {"solution", "explore"} else None
+            if not item and not local_message and mode in {"check", "explore"} and review is None:
+                review = await review_turn(responder, problem, request_text, initial=not follow_up)
+            if review is not None and not local_message and not item:
+                local_message = feedback(notebook, review, english=not re.search(r"[\u4e00-\u9fff]", problem + text))
+                if review in {ArgumentAct.GAP, ArgumentAct.BARE}:
+                    mode = "check"
+            probe = (correction_probe(notebook, request_text)
+                     if review is None and not notebook.get("argument_round") and follow_up
+                     and mode not in {"solution", "explore"} else None)
             if not local_message and probe:
                 from mathtutor.application.v3_pedagogy import misconception_followup
 

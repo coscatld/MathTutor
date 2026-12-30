@@ -32,6 +32,29 @@ class TutorChatResponder:
         """Deliver a tentative label with no history, tools or saved learner data."""
         return await self.respond(text, classification=instruction)
 
+    async def review_argument(
+        self, instruction: str, problem: str, utterance: str | dict[str, str]
+    ) -> str | None:
+        """A bounded, non-streaming review charged to the same tutor turn."""
+        from mathtutor.application.tutor_runtime import complete_auxiliary
+
+        provider = self._gateway.provider_for(ModelRole.TUTOR_WRITER)
+        if not provider or not provider.model:
+            return None
+        messages = [
+            {"role": "system", "content": instruction},
+            {"role": "user", "content": json.dumps(
+                {"original_problem": problem, "student_message": utterance}, ensure_ascii=False)},
+        ]
+        try:
+            result = await complete_auxiliary(provider, messages, temperature=0, max_tokens=156,
+                                              max_retries=0, timeout_seconds=15)
+        except (RuntimeError, TimeoutError):
+            return None
+        if result.tool_calls or result.finish_reason not in {"stop", "end_turn", "stop_sequence"}:
+            return None
+        return result.text.strip()
+
     async def respond(
         self,
         text: str,

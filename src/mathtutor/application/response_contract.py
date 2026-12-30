@@ -78,7 +78,9 @@ def _number(value: str) -> int:
 def _direct_limit(surface: str, start: int) -> bool:
     """Avoid reading a story's sentence/word quantities as caller commands."""
     before = re.split(r"[.!?。！？;；\n:：]", surface[:start])[-1].strip(" \t-*(（")
-    if not before:
+    if not before or re.fullmatch(
+        r"(?:能(?:不能)?|可以|可不可以|是否可以)(?:请)?你?|(?:can|could|would)\s+you(?:\s+please)?", before, re.I
+    ):
         return True  # e.g. an empty output heading's "maximum two sentences"
     return bool(re.match(
         r"(?:please\b|you\b|your\b|(?:the\s+)?(?:answer|response|reply)\b|"
@@ -168,7 +170,7 @@ def extract_response_contract(text: str) -> ResponseContract:
     maximum: dict[str, int] = {}
     exact_sentences = None
     for match in re.finditer(
-        rf"\b(?:at\s+most|no\s+more\s+than|maximum(?:\s+of)?|up\s+to|only|exactly)\s+({_NUMBER})\s+(sentences?|questions?|words?|characters?)\b",
+        rf"\b(?:at\s+most|no\s+more\s+than|maximum(?:\s+of)?|up\s+to|only(?:\s+(?:ask|write|use))?|exactly)\s+({_NUMBER})\s+(sentences?|questions?|words?|characters?)\b",
         surface, re.I,
     ):
         if not _direct_limit(surface, match.start()) or not _affirmative(surface, match.start()):
