@@ -13,49 +13,35 @@ MathTutor 是一款中英文桌面数学辅导应用。你可以逐行写下解�
 | 开发集 | 3,456 | 36 | 864 |
 | 测试集 | 1,152 | 12 | 288 |
 
-每个题族由同一模板生成 96 道变式，整族划入开发集或测试集。[下载数据](https://huggingface.co/datasets/coscatld/mathtutor/tree/bcaebc448135fcc215603628a297e00820e7dca5/benchmark_v3) · [题目示例与复核方法](docs/eval/V3_BANK.md) · [生成代码](benchmarks/v3/bank/)
+每个题族由同一模板生成 96 道变式，整族划入开发集或测试集。[下载数据](https://huggingface.co/datasets/coscatld/mathtutor/tree/main/benchmark_v3) · [题目示例与复核方法](docs/eval/V3_BANK.md) · [生成代码](benchmarks/v3/bank/)
 
-## 评测结果
+## 最新评测
 
-### 六项公开任务的正确率
+**Qwen3-4B Q4_K_M** · 8 个数学领域 · 144 对独立会话 · 2,400 对诊断场景
 
-三组均使用 Qwen3-4B Q4_K_M。下图展示 **186 道外部抽样题**的结果。其中 36 道步骤诊断题各含一份正解和一份错解，因此每组共评测 **222 份输入**。箭头从优化前（V5）指向优化后（V6）。
+学生只给出结论时，导师应当追问依据。学生已经给出充分理由时，导师应当接着推导。每种意图换三种说法，检查导师能否稳定地做出合适回应。
 
-![六项任务的正确率。C-Eval、MATH-500 和 GSM8K 各提升 16.7 个百分点，MMLU 持平，步骤诊断提升 9.7 个百分点，纠错终值提升 3.3 个百分点。](docs/eval/v6-figures/harness-zh.png)
+![六类教学动作与解答登记的优化前后对比](docs/eval/phase3/figures/bar_memevolve.png)
 
-| 指标 | 优化前 | 优化后 |
-| --- | ---: | ---: |
-| 首错定位率 | 3/36（8.3%） | 13/36（36.1%） |
-| 正解判对率 | 29/36（80.6%） | 26/36（72.2%） |
-| 总输入 token | 202,250 | 68,425 |
-| 总输出 token | 61,362 | 61,539 |
-| 平均延迟 | 7.07 秒 | 7.11 秒 |
+| 指标 | 配对数 | 优化前 | 优化后 | 变化（百分点） |
+| --- | ---: | ---: | ---: | ---: |
+| 两轮教学动作合格 | 144 | 38.89% | **45.83%** | +6.94 |
+| 同一意图的三种说法均合格 | 48 | 18.75% | **35.42%** | +16.67 |
+| 正确解答且登记 | 24 | 16.67% | **45.83%** | +29.17 |
+| 压力场景误报率 ↓ | 1,440 | 11.04% | **1.25%** | -9.79 |
+| 稳定规则识别率 | 960 | 98.65% | **96.98%** | -1.67 |
 
-- **步骤诊断**　优化后多找准了 10 份错解的首错，也多误判了 3 份正解。纠错任务只核对最终数值。
-- **数学工具**　另测 991 道 MMLU 数学题。工具直接作答从 9 题增至 20 题，答对数从 8 题增至 19 题，覆盖率从 0.91% 升至 **2.02%**。
-- **推理开销**　六项任务合计节省 **66.2%** 的输入 token，输出 token 增加 0.3%。八路并发下，每份输入的平均延迟基本持平。
+系统更能分辨学生尚未表态或暂时离题的情况，但在理由不足时追问依据、理由充分时承接推导两项上，合格率各下降 41.67 个百分点。两轮合格率变化的 95% 置信区间为 -4.86 至 +18.75 个百分点，仍包含零。
 
-[配对置信区间与成本分析](docs/eval/v6-figures/detail-zh.png) · [中文图 PDF](docs/eval/v6-figures/harness-zh.pdf) · [English PDF](docs/eval/v6-figures/harness-en.pdf) · [数据与复绘代码](docs/eval/v6-figures/README.md)
+![六类数学结构的误报率和稳定规则识别率](docs/eval/phase3/figures/bar_spice.png)
 
-<!-- mathtutor-v4:start -->
-### 中文数学题的准确率与推理开销
+在模拟诊断中，系统更少把偶发失误或策略切换认定为固定错因。平均追问由 0.83 次增至 1.30 次。对话由 AI 在隐藏版本信息后复核一次，真实学习效果仍待验证。
 
-三种策略使用同一底模，在 Hugging Face 数据集的 **1,152 道测试题**上独立作答。输出 token 数和延迟均按每题平均值计算。
-
-| 推理策略 | 正确率 | 输出 | 延迟 |
-| --- | ---: | ---: | ---: |
-| 关闭思考 | 48.09% | 72.0 | 2.12 秒 |
-| 全量思考 | 80.38% | 863.5 | 25.61 秒 |
-| 自适应推理 | 76.91% | 480.0 | 15.60 秒 |
-
-自适应推理用数学工具直接解答了 41.67% 的题目。其余题目中，预测正确率净增益达到 0.21 时开启思考。与全量思考相比，平均输出减少 **44.41%**，正确率变化为 -3.47 个百分点（配对 95% 置信区间 [-14.50, 3.30]）。
-
-[完整分析](docs/eval/V4.md) · [对比图](docs/eval/v4/comparison.png) · [阈值曲线](docs/eval/v4/calibration.png) · [复现步骤](benchmarks/v4/README.md)
-<!-- mathtutor-v4:end -->
+[分领域结果](docs/eval/phase3/figures/radar_dora.png) · [DKT 与时间历史](docs/eval/phase3/figures/line_selfdistill_scale.png) · [汇总数据](docs/eval/phase3/metrics.json) · [分析与复绘](docs/eval/phase3/README.md)
 
 ## 高中数学工作台
 
-[90 秒真实操作](docs/eval/assets/highschool/workbench.mp4) · [专题题库与复核范围](docs/HIGHSCHOOL_BANK.md) · [高中数学评测](docs/eval/V2.md) · [零费用复现](benchmarks/highschool/README.md) · [双语官网本地预览](docs/eval/V2_SITE.md)
+[90 秒真实操作](docs/eval/assets/highschool/workbench.mp4) · [专题题库与复核范围](docs/HIGHSCHOOL_BANK.md) · [零费用复现](benchmarks/highschool/README.md) · [双语官网本地预览](docs/eval/V2_SITE.md)
 
 - **探索极值点**　输入 `讨论 f(x)=x³−3ax 的极值点个数，a 是实数`。拖动参数和切点，在 `a=0` 时对照导数符号表，检查驻点两侧的符号。
 - **作出正投影**　在首页选正方体示例，或粘贴题图后点「裁剪与转写」。核对点标，仅插入文字。选择 AC₁ 和底面，观察 AC 与直角三角形，再改高度做长方体变式。
@@ -134,29 +120,15 @@ npm --prefix web run dev
 
 ### 复跑评测
 
-[复绘六项任务对比图](docs/eval/v6-figures/README.md) · [中文数学题推理实验](benchmarks/v4/README.md) · [分学科结果](docs/eval/V3.md) · [交互图表](https://coscatld.github.io/MathTutor/zh/#benchmark)
+[复绘最新图表](docs/eval/phase3/README.md) · [汇总数据](docs/eval/phase3/metrics.json)
 
 安装开发依赖后，在仓库根目录运行 `python scripts/benchmark_offline.py`。无需模型密钥。结果保存在 `build/offline-bench/summary.json`，同目录保留逐行判定、合成回合和模板对话记录。任一检查失败时命令返回非零状态。
-
-对照[高中数学评测记录](docs/eval/V2.md)，844 条高考题干中进入数学路径且未触发边界提示的数量从第一轮的 545 条增至 780 条。另有 55 条触发解析提示、9 条进入普通对话。该诊断只测路由。真实单选和首错定位见[同底模试验](docs/eval/V2_EXTERNAL.md)，其中包含严格计分时的退步与误报。
 
 仓库内含 226 道高中参考题和 120 道专题数值练习。持有配套 32 题文件时，在启动后端的终端先执行 `export MATHTUTOR_REFERENCE_PACK="$HOME/Downloads/MathTutor-HighSchool-32.json"`。仅匹配原文件校验值时加载，均为参考题。
 
 本机文字识别优先使用 macOS Vision（需安装 Xcode 或命令行工具）。其他环境可安装带 `chi_sim` 和 `eng` 的 Tesseract，或直接对照图片录入。识别结果需本人核对，选区仅送本机服务。若选择将原图用于模型提问，需在输入区明确勾选同意。模型可能使用云端服务。函数符号表和空间示意图可用于探索，图上读数不直接计入掌握度。
 
 本地开发环境中运行 `python scripts/check_highschool.py --baseline` 复跑改造前后的离线校验。完整检查还需先运行 `npm --prefix desktop ci`。该命令安装桌面端依赖，`python scripts/check.py` 运行源代码检查。
-
-### 历史评测结果
-
-| 项目 | 数据与比较 | 结果 |
-| --- | --- | --- |
-| 逐行核验 | 34 个手写开发案例，同时核对判定、首个问题行及指定诊断 | 从 8/34 到 34/34。22 个不应满分的案例中，错误满分从 5 降到 0。[案例](benchmarks/steps/cases.json) · [复跑脚本](benchmarks/steps/evaluate.py) |
-| 多轮辅导 | 模板模式，真实对话协议，16 个固定场景 | 16/16 场景通过。同一批 45 个数学检查项中，可核验项从 27 增至 30，当前 30 项均通过。[评测方法](docs/eval/TUTOR_MULTITURN_EVAL.md) |
-| 提示中提前给出答案 | 固定种子 7，向提示防护注入 660 条含答案的留出候选与 360 条合规对照 | 拦截 572/660，放过 88/660；合规对照误拦 0/360。[原始分项](docs/experiments/dual_channel_ablation_seed7.json) |
-| 错误模式辨别 | 固定种子 0，有符号减法，三个问题内辨别已知规则的 200 个合成回合 | 主动选题 200/200，随机选题 165/200，固定顺序 43/200。[分项指标](docs/research/learning-loop-20261111/metrics.json) |
-| 四套公开数学辅导基准 | 两次 MathTutor 构建使用同一 DeepSeek Flash，独立模型评审 191 条教学回应 | 六项标准平均满足率从 78.36% 到 88.22%。包含客观任务的完整分析集为 311 条。[实验报告](docs/eval/OPEN_SOURCE_BENCHMARK_20261016.md) · [评分协议](benchmarks/opensource/PROTOCOL.md) |
-
-表中每项给出了各自的样本和比较对象。真实学生第 7 天独立迁移通过率尚待随访测量。[更多复现命令](https://coscatld.github.io/MathTutor/zh/docs/developer/testing-evaluation/)
 
 ### 对比桌面安装包
 
