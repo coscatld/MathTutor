@@ -9,13 +9,12 @@ answer disclosure, language, mathematical authority, or curriculum coverage.
 from __future__ import annotations
 
 import logging
-import math
 import re
 
-from mathtutor.learning.knowledge_tracing.events import valid_events
+from mathtutor.application.evidence_projection import teaching_evidence
 from mathtutor.learning.knowledge_tracing.mapped_dkt import COARSE_TO_PRODUCT, forecast_for
 from mathtutor.learning.skill_graph import SKILLS, skills_for_problem
-from mathtutor.pedagogy.dkt_policy import dkt_may_adjust
+from mathtutor.pedagogy.dkt_policy import dkt_may_adjust, teaching_probability
 
 logger = logging.getLogger(__name__)
 
@@ -139,54 +138,6 @@ def resolve_dialogue_skills(text: str, *, problem=None, original_question: str =
     return ()
 
 
-def _evidence(history, student_id: str, skills: tuple[str, ...]) -> dict:
-    selected = set(skills)
-    rows = {skill: {"correct": set(), "incorrect": set()} for skill in skills}
-    extra = {kind: set() for kind in ("assisted", "post_solution", "joint", "ungradable", "diagnostic", "repeat")}
-    timeline = {skill: [] for skill in skills}
-    # Owner filtering precedes correction/replay: one student's event ID or
-    # invalidation cannot influence another student's summary.
-    accepted = valid_events([event for event in history if event.student_id == str(student_id)])
-    for event in accepted:
-        if event.event_type != "attempt_assessed" or event.duplicate_response:
-            continue
-        bound = _known_skills(event.skill_ids)
-        targets = selected.intersection(bound)
-        if not targets:
-            continue
-        identity = event.problem_revision
-        if event.provenance_uncertain or event.correctness in {None, "unknown"} or event.evidence_kind == "unknown":
-            extra["ungradable"].add(identity)
-        elif event.task_purpose in {"diagnostic", "error_analysis"} or event.completion_scope != "full_problem" or event.correctness == "partial":
-            extra["diagnostic"].add(identity)
-        elif event.evidence_kind in {"assisted", "post_solution"}:
-            extra[event.evidence_kind].add(identity)
-        elif event.prior_task_attempt:
-            extra["repeat"].add(identity)
-        elif event.independent_target:
-            if len(event.skill_ids) != 1:
-                extra["joint"].add(identity)
-                # A joint whole-task outcome does not attribute proficiency
-                # or an error to each skill, even when the DKT can encode it.
-                continue
-            for skill in targets:
-                if identity not in rows[skill][event.correctness]:
-                    rows[skill][event.correctness].add(identity)
-                    timeline[skill].append(event.correctness)
-    correct = set().union(*(row["correct"] for row in rows.values())) if rows else set()
-    incorrect = set().union(*(row["incorrect"] for row in rows.values())) if rows else set()
-    return {
-        "independent_correct": len(correct), "independent_incorrect": len(incorrect),
-        "independent_items": len(correct | incorrect),
-        **{f"{kind}_items": len(values) for kind, values in extra.items()},
-        "by_skill": {skill: {"independent_correct": len(row["correct"]),
-                              "independent_incorrect": len(row["incorrect"]),
-                              "independent_items": len(row["correct"] | row["incorrect"]),
-                              "recent_independent": timeline[skill][-3:]}
-                     for skill, row in rows.items()},
-    }
-
-
 def _base_context(skills: tuple[str, ...], evidence: dict) -> dict:
     n = evidence["independent_items"]
     return {"schema": "adaptive_dialogue_v1", "skill_ids": list(skills),
@@ -204,14 +155,14 @@ async def build_adaptive_context(student_state, owner_id: str, skill_ids) -> dic
     are exposed. Missing/corrupt model state leaves ordinary chat available.
     """
     skills = _known_skills(skill_ids)
-    empty = _base_context(skills, _evidence([], str(owner_id), skills))
+    empty = _base_context(skills, teaching_evidence([], skills))
     if student_state is None or not owner_id:
         empty["reason_codes"] = ["STUDENT_STATE_UNAVAILABLE"]
         return empty
     try:
         history = await student_state.events(str(owner_id))
         history = [event for event in history if event.student_id == str(owner_id)]
-        context = _base_context(skills, _evidence(history, str(owner_id), skills))
+        context = _base_context(skills, teaching_evidence(history, skills))
     except Exception:
         logger.warning("Adaptive dialogue evidence unavailable")
         empty["reason_codes"] = ["EVIDENCE_UNAVAILABLE"]
@@ -230,16 +181,15 @@ async def build_adaptive_context(student_state, owner_id: str, skill_ids) -> dic
             "probability", "probability_source", "coverage_status", "controls_teaching", "mapping_version",
             "target_skill_ids", "target_history_updates", "target_history_by_skill", "history_updates",
             "mapped_product_skills", "unmapped_skill_ids", "partial_coverage", "learning_effect_verified")}
+        if "timed_probability" in forecast:
+            context["forecast"].update(timed_probability=forecast["timed_probability"],
+                                       temporal_model=forecast["temporal_model"])
         context["forecast"]["source_model"] = {key: package.identity.get(key) for key in ("package_id", "model_sha256", "format")}
         context["forecast"]["status"] = ("available" if forecast.get("probability") is not None else "unsupported_target")
         if not dkt_may_adjust(forecast, skill_ids=skills):
             context["reason_codes"] = ["FORECAST_NOT_ELIGIBLE"]
             return context
-        probability = forecast["probability"]
-        if not isinstance(probability, (int, float)) or isinstance(probability, bool) or not math.isfinite(probability) or not 0 <= probability <= 1:
-            context["forecast"]["status"] = "invalid"
-            context["reason_codes"] = ["FORECAST_INVALID"]
-            return context
+        probability = teaching_probability(forecast)
         per_skill = context["evidence_counts"]["by_skill"]
         target_counts = forecast.get("target_history_by_skill") or {}
         eligible = [skill for skill in skills if target_counts.get(skill, 0) >= 1]
@@ -268,10 +218,30 @@ async def build_adaptive_context(student_state, owner_id: str, skill_ids) -> dic
         return context
 
 
+def trace_decision(context, action, *, strategy=None, reasons=None, **limits):
+    """One audit entry per decision. No student text or model completions."""
+    from mathtutor.application.tutor_runtime import note_turn
+
+    counts, forecast = context["evidence_counts"], context["forecast"]
+    note_turn(adaptation={
+        "action": action, "strategy": strategy or context["strategy"],
+        "as_of_seq": counts["as_of_seq"], "evidence_ids": counts["evidence_ids"],
+        "skill_ids": context["skill_ids"], "evidence_count": context["evidence_count"],
+        "reason_codes": reasons or context["reason_codes"],
+        "model_sha256": forecast.get("source_model", {}).get("model_sha256"),
+        "forecast_status": forecast["status"], **limits,
+    })
+
+
 def adaptive_instruction(context: dict | None, learner: dict | None = None) -> str:
     """Translate a bounded strategy into style advice, not student labels."""
     if not context or context.get("schema") != "adaptive_dialogue_v1":
         return ""
+    if "REASON_OFFERED" in context.get("reason_codes", ()):
+        return "\n核对学生已经提出的理由，指出哪一步支持结论。有效就直接承接，不要让学生重复证明。若有漏洞，只指出未被支持的那一步。"
+    if "UNCERTAIN_INTERPRETATION" in context.get("reason_codes", ()):
+        return ("\n本次未能确认学生的论证。只评价学生实际写出的步骤，不可笼统肯定整份作答。"
+                "区分结论和理由，不能把你补充的推导算作学生给出的理由。")
     strategy = context.get("strategy")
     if strategy not in {"smaller_step", "lighter_scaffold"}:
         return ""

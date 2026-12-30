@@ -563,6 +563,10 @@ async def _process_request(state, owner, session_id, user_message, event_key,
                         continuation_context=getattr(turn, "continuation_context", ""))
                 await publish(frame)
                 if is_content:
+                    exposure = (event.metadata or {}).get("discussion_exposure")
+                    if exposure:
+                        from mathtutor.application.discussion_notebook import record_solution
+                        await record_solution(state.store.teaching, owner.student_id, *exposure, event_key)
                     await publish(StudentPublicEvent(event_type="assistant_delta", payload={
                         **payload, "action": display_action, "effective_assistance_level": display_level,
                     }).wire_dict())

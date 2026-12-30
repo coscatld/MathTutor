@@ -23,13 +23,17 @@ def dkt_enabled() -> bool:
     return os.environ.get("MATHTUTOR_DKT_TEACHING", "on").strip().lower() not in {"off", "0", "false", "no"}
 
 
+def teaching_probability(forecast):
+    return forecast.get("timed_probability", forecast.get("probability"))
+
+
 def dkt_may_adjust(forecast: dict | None, *, skill_ids=None) -> bool:
     if not forecast or not dkt_enabled() or not forecast.get("controls_teaching"):
         return False
-    probability = forecast.get("probability")
-    if not (isinstance(probability, (int, float)) and not isinstance(probability, bool)
-            and 0 <= probability <= 1 and math.isfinite(probability)):
-        return False
+    for probability in (forecast.get("probability"), teaching_probability(forecast)):
+        if not (isinstance(probability, (int, float)) and not isinstance(probability, bool)
+                and 0 <= probability <= 1 and math.isfinite(probability)):
+            return False
     total = forecast.get("target_history_updates")
     if not isinstance(total, int) or isinstance(total, bool) or total < 1:
         return False
@@ -57,4 +61,4 @@ def note_dkt(kind: str, direction: str) -> None:
     note_turn(dkt={f"{kind}_{direction}": 1})
 
 
-__all__ = ["dkt_enabled", "dkt_may_adjust", "note_dkt"]
+__all__ = ["dkt_enabled", "dkt_may_adjust", "teaching_probability", "note_dkt"]

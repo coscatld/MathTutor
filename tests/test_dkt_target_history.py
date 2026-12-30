@@ -92,3 +92,35 @@ def test_high_school_unmapped_topic_never_acquires_a_fake_probability(package):
     assert forecast["target_skill_ids"] == []
     assert forecast["probability"] is None
     assert not dkt_may_adjust(forecast)
+
+
+def test_temporal_stack_respects_cutoff_and_preserves_raw_probability(package):
+    item = observation(correctness="correct", occurred_at="2026-01-01T00:00:00+00:00")
+    skills = item.skill_ids
+    late = observation("later", event_seq=2, occurred_at="2026-01-10T00:00:00+00:00")
+    now = "2026-01-01T00:40:00+00:00"
+    forecast = forecast_for(package, [item], skills, as_of=now)
+    assert forecast == forecast_for(package, [item, late], skills, as_of=now)
+    far = forecast_for(package, [item], skills, as_of="2026-04-01T00:00:00+00:00")
+    assert forecast["probability"] == far["probability"]
+    assert 0 < far["timed_probability"] < forecast["timed_probability"] < 1
+    assert dkt_may_adjust(forecast)
+    assert not dkt_may_adjust(dict(forecast, timed_probability=float("nan")))
+
+
+@pytest.mark.parametrize("changes", [
+    {"occurred_at": "unspecified"}, {"occurred_at": "2024-08-08"},
+    {"skill_ids": ("linear_isolation", "signed_operations")},
+    {"prior_help_event_ids": ("h",)}, {"evidence_kind": "post_solution"}, {"options_exposed": True},
+])
+def test_ineligible_or_undated_attempt_is_not_a_time_signal(package, changes):
+    forecast = forecast_for(package, [observation(**changes)], ("linear_isolation",))
+    assert "timed_probability" not in forecast
+
+
+def test_time_adjustment_is_actually_used_and_bounded(package):
+    from mathtutor.application.practice_policy import apply_dkt_difficulty
+    forecast = forecast_for(package, [observation()], ("linear_isolation",))
+    for timed, expected in ((.03, 2), (.5, 3), (.92, 4)):
+        changed = dict(forecast, probability=.6, timed_probability=timed)
+        assert apply_dkt_difficulty(3, changed)[0] == expected

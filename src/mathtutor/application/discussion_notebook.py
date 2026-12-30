@@ -33,6 +33,16 @@ def public_discussion(context):
             "current_subgoal": {"id": "discussion-focus", "prompt_target": context.get("student_focus", ""), "status": "discussion"}}
 
 
+async def record_solution(teaching, owner_id, cycle_id, problem_id, turn_id):
+    """Record a published answer once, on the original discussion only."""
+    context = await teaching.load(owner_id, cycle_id)
+    if not public_discussion(context) or context["problem_id"] != problem_id or context.get("solution_seen"):
+        return
+    context.update(solution_seen=True, solution_turn_id=turn_id)
+    context.pop("diagnostic_probe", None)
+    await teaching.save(owner_id, cycle_id, context)
+
+
 def model_context(context):
     if not public_discussion(context):
         return None
@@ -94,6 +104,11 @@ def school_task(text: str) -> bool:
     )
 
 
+def probe_count(context: dict) -> int:
+    """Include both counters from notebooks saved before the shared budget."""
+    return context.get("probe_count", 0) + context.get("argument_round", 0)
+
+
 def correction_probe(context: dict, text: str) -> str | None:
     """A reversible hypothesis for the current problem, never a grade."""
     problem = context["display_text"]
@@ -103,7 +118,8 @@ def correction_probe(context: dict, text: str) -> str | None:
         if re.fullmatch(r"跳过[。！!]?", text.strip()):
             return "已跳过这次追问。可以继续写你的推导。"
         return None
-    if context.get("probe_count", 0) >= 3:
+    from mathtutor.learning.diagnostic_probes import MAX_DIAGNOSTIC_QUESTIONS
+    if probe_count(context) >= MAX_DIAGNOSTIC_QUESTIONS:
         return None
     if re.search(r"导数|极值|驻点|[fgh]\(x\)", problem) and re.search(
         r"(?:导数(?:为|等于|是|=)零|导数(?:为|等于|是|=)0|驻点|[fgh][′'’]\([^)]*\)\s*=\s*0)"

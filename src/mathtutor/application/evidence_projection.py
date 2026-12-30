@@ -1,5 +1,11 @@
 """Public item evidence counts; no internal prior is displayed as mastery."""
-from mathtutor.learning.knowledge_tracing.events import attributed_skill_ids, evidence_category, valid_events
+from collections import Counter
+
+from mathtutor.learning.knowledge_tracing.mapped_dkt import COARSE_TO_PRODUCT
+from mathtutor.learning.knowledge_tracing.events import (
+    attributed_skill_ids, evidence_category, independent_skill_success_ids, valid_events,
+)
+from mathtutor.learning.skill_graph import SKILLS
 
 
 def public_evidence(events):
@@ -14,29 +20,84 @@ def public_evidence(events):
 
 
 def teaching_evidence(events, skills):
-    requested = set(skills)
-    # Joint observations can inform the whole task, but a mere overlap cannot
-    # turn them into evidence about one requested component skill.
-    rows = [e for e in valid_events(events) if (set(attributed_skill_ids(e)) & requested
-            or (e.skill_ids and set(e.skill_ids).issubset(requested)))]
-    independent = {e.problem_revision for e in rows if e.independent_target and e.correctness == "correct"}
-    errors = {e.problem_revision for e in rows if e.independent_target and e.correctness == "incorrect"}
-    # Count distinct first, independently attempted items, not retries, help,
-    # self reports or an unverified explanation. A signal is an observed error
-    # class; it does not establish the student's private reasoning.
-    error_items = {}
-    for event in rows:
+    """Project one owner history for both the lesson planner and free dialogue.
+
+    A joint observation can inform the whole lesson. Only a localized outcome
+    can change an individual skill's history or corroborate a DKT suggestion.
+    """
+    withdrawn = {e.invalidates_event_id for e in events if e.event_type == "evidence_invalidated"}
+    timeline = {skill: [] for skill in skills}
+    outcomes, errors, references = Counter(), {}, []
+    prerequisites = {p: [] for skill in timeline if skill in SKILLS for p in SKILLS[skill].prerequisites}
+    extras = {key: set() for key in ("assisted", "post_solution", "joint", "ungradable",
+                                      "diagnostic", "choice", "repeat")}
+    individual = Counter()
+    for event in valid_events(events):
+        if event.event_type != "attempt_assessed" or event.duplicate_response:
+            continue
+        # A new independent success retires only the matching candidate.
+        for resolved in independent_skill_success_ids(event):
+            errors.pop(frozenset([resolved]), None)
+            if resolved in prerequisites:
+                prerequisites[resolved].clear()
+        attributed = {COARSE_TO_PRODUCT.get(k, k) for k in attributed_skill_ids(event)}
         if event.independent_target and event.correctness == "incorrect":
-            for code in event.misconception_codes:
-                error_items.setdefault(code, set()).add(event.problem_revision)
-    return {"independent_correct_items": len(independent), "independent_incorrect_items": len(errors),
-            "verified_error_counts": {code: len(items) for code, items in error_items.items()},
-            "evidence_ids": [e.assessment_id for e in rows if e.independent_target][-8:]}
+            for skill in attributed & prerequisites.keys():
+                prerequisites[skill].append(event.assessment_id)
+        bound = {COARSE_TO_PRODUCT.get(k, k) for k in event.skill_ids}
+        if bound.isdisjoint(timeline):
+            continue
+        category = evidence_category(event)
+        if category != "independent":
+            if category == "diagnostic" and event.response_format == "single_choice":
+                category = "choice"
+            extras["ungradable" if category == "unknown" else category or "repeat"].add(event.problem_revision)
+            continue
+        targets = attributed & timeline.keys()
+        if not targets:
+            extras["joint"].add(event.problem_revision)
+            if not bound.issubset(timeline):
+                continue
+        else:
+            individual[event.correctness] += 1
+            for skill in targets:
+                timeline[skill].append(event.correctness)
+        outcomes[event.correctness] += 1
+        references.append(event.assessment_id)
+        if event.correctness == "incorrect":
+            errors.setdefault(frozenset(attributed or bound), Counter()).update(set(event.misconception_codes))
+
+    # Repetitions on different skills do not corroborate each other.
+    active = Counter()
+    for counts in errors.values():
+        active |= counts
+    candidate = max((p for p, ids in prerequisites.items() if len(ids) >= 2),
+                    key=lambda p: len(prerequisites[p]), default=None)
+    return {
+        "as_of_seq": max((e.event_seq for e in events), default=0),
+        "withdrawn": [e.assessment_id for e in events if e.event_id in withdrawn and e.assessment_id],
+        "evidence_ids": references[-8:], "verified_error_counts": dict(active),
+        "prerequisite": candidate, "prerequisite_ids": prerequisites[candidate][-2:] if candidate else [],
+        "independent_correct_items": outcomes["correct"], "independent_incorrect_items": outcomes["incorrect"],
+        "independent_correct": individual["correct"], "independent_incorrect": individual["incorrect"],
+        "independent_items": sum(individual.values()),
+        **{f"{kind}_items": len(items) for kind, items in extras.items()},
+        "by_skill": {skill: {"independent_correct": values.count("correct"),
+                             "independent_incorrect": values.count("incorrect"),
+                             "independent_items": len(values), "recent_independent": values[-3:]}
+                     for skill, values in timeline.items()},
+    }
+
+
+def current_records(context, key="assessments"):
+    """Filter the teaching view without erasing the original submissions."""
+    withdrawn = set(context.get("learner_evidence", {}).get("withdrawn", ()))
+    return [row for row in context.get(key, ()) if row.get("assessment_id") not in withdrawn]
 
 
 def prerequisite_gap(context):
     """Only verified local signals (or a failed prerequisite diagnostic) qualify."""
-    records = context.get("assessments", [])
+    records = current_records(context)
     if records:
         signals = set(records[-1].get("misconception_candidates", []))
         if "sign_flip" in signals:
@@ -77,7 +138,7 @@ def teaching_practice_focus(context):
     """Only independently verified error classes can constrain a new item."""
     counts = context.get("learner_evidence", {}).get("verified_error_counts", {})
     codes = {code for code, count in counts.items() if count >= 2}
-    records = context.get("assessments", [])
+    records = current_records(context)
     if records and records[-1].get("math_validity") == "invalid":
         codes.update(records[-1].get("misconception_candidates", []))
     family = context.get("problem_type")

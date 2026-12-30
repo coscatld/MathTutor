@@ -124,6 +124,20 @@ def independent_opportunity(event: LearningEvent) -> bool:
     )
 
 
+def exposure_facts(events):
+    """One owner's same-revision history, strictly before submission."""
+    helps = [x for x in events if x.event_type in {"help_possibly_exposed", "help_presented"}]
+    confirmed = {x.delivery_id for x in helps if x.event_type == "help_presented" and x.delivery_id}
+    uncertain = any(x.event_type == "help_possibly_exposed" and x.delivery_id not in confirmed for x in helps)
+    return {
+        "prior_help_event_ids": tuple(x.event_id for x in helps),
+        "target_answer_exposed_before_attempt": any(x.target_answer_exposed for x in helps),
+        "options_exposed": any(x.event_type == "options_exposed" for x in events),
+        "provenance_uncertain": uncertain or any(x.provenance_uncertain and x.graph_version == "legacy_unmapped"
+                                                 for x in events),
+    }
+
+
 def ordered_attempts(events: Sequence[LearningEvent]) -> list[LearningEvent]:
     """Derive first-task eligibility BEFORE exclusions, including old exports.
 
@@ -132,28 +146,33 @@ def ordered_attempts(events: Sequence[LearningEvent]) -> list[LearningEvent]:
     """
     # A raw submission and its assessment occupy ONE position, not two.
     # Unassessed submissions (including judge failures) still reserve a slot.
-    seen, assessed_submissions, unique, result, options_seen = {}, set(), set(), [], set()
+    first, submissions, exposures, unique, result = {}, {}, {}, set(), []
     for event in sorted(events, key=lambda e: (e.event_seq, e.occurred_at, e.event_id)):
         identity = (event.student_id, event.event_id)
         if identity in unique:
             continue
         unique.add(identity)
-        if event.event_type == "options_exposed":
-            options_seen.add((event.student_id, event.problem_revision))
-        if event.event_type == "attempt_submitted":
-            key = (event.student_id, event.problem_revision)
-            seen.setdefault(key, ("submission", event.event_id))
+        key = (event.student_id, event.problem_revision)
+        prior = exposures.setdefault(key, [])
+        if event.event_type in {"options_exposed", "help_possibly_exposed", "help_presented"}:
+            prior.append(event)
+        elif event.event_type == "attempt_submitted":
+            first.setdefault(key, event.event_id)
+            submissions[key, event.event_id] = len(prior)
         elif event.event_type == "attempt_assessed":
-            key = (event.student_id, event.problem_revision)
-            slot = ("submission", event.submission_event_id) if event.submission_event_id else ("assessment", event.event_id)
-            binding = (event.student_id, event.submission_event_id)
-            repeated_binding = bool(event.submission_event_id) and binding in assessed_submissions
-            event = event.model_copy(update={"prior_task_attempt": event.prior_task_attempt
-                or (key in seen and seen[key] != slot) or repeated_binding,
-                "options_exposed": event.options_exposed or key in options_seen})
-            seen.setdefault(key, slot)
-            if event.submission_event_id:
-                assessed_submissions.add(binding)
+            # Consume a submission only once. A delayed verdict cannot see
+            # disclosures made after the student committed their answer.
+            source = event.submission_event_id
+            cutoff = submissions.pop((key, source), None)
+            missing = bool(source) and cutoff is None
+            slot = source or event.event_id
+            facts = exposure_facts(prior[:cutoff])
+            for field in facts:
+                facts[field] = getattr(event, field) or facts[field]
+            facts["prior_task_attempt"] = event.prior_task_attempt or first.setdefault(key, slot) != slot or missing
+            event = event.model_copy(update=facts)
+            if event.graph_version == "legacy_unmapped" and event.provenance_uncertain:
+                prior.append(event)
         result.append(event)
     return result
 
@@ -186,6 +205,8 @@ def evidence_category(event: LearningEvent) -> str | None:
         return "post_solution"
     if event.evidence_kind in {"assisted", "post_solution"}:
         return event.evidence_kind
+    if event.prior_help_event_ids:
+        return "assisted"
     if event.independent_target:
         return "independent"
     if event.evidence_kind == "independent" and event.prior_task_attempt:
@@ -228,6 +249,7 @@ def independent_skill_success_ids(event: LearningEvent) -> tuple[str, ...]:
     targets = attributed_skill_ids(event)
     if (len(targets) == 1 and has_verified_outcome(event) and event.correctness == "correct"
             and event.evidence_kind == "independent" and not event.prior_task_attempt
+            and not event.options_exposed and not event.prior_help_event_ids
             and not event.target_answer_exposed_before_attempt and event.response_format == "free_response"
             and event.task_purpose not in {"diagnostic", "error_analysis"}
             and (event.completion_scope == "full_problem"
@@ -313,7 +335,7 @@ def evidence_summary(events: Sequence[LearningEvent]) -> dict:
         "totals": {kind: sum(evidence_category(x) == kind for x in accepted)
                    for kind in ("independent", "assisted", "post_solution", "unknown", "diagnostic")} | {
                        "duplicate_responses": sum(x.duplicate_response for x in accepted),
-                       "repeat_attempts": sum(x.prior_task_attempt for x in accepted)},
+                       "repeat_attempts": sum(x.event_type == "attempt_assessed" and x.prior_task_attempt for x in accepted)},
     }
 
 
