@@ -29,7 +29,7 @@ def test_release_config_freezes_authoritative_runtime_contracts() -> None:
     from alembic.script import ScriptDirectory
     from mathtutor.infrastructure.migrate import alembic_config
     assert ScriptDirectory.from_config(alembic_config()).get_current_head() == MIGRATION_HEAD
-    assert RELEASE_CONFIG.app_version == "1.0.0"
+    assert RELEASE_CONFIG.app_version == "1.1.0"
     assert RELEASE_CONFIG.schema_version == SCHEMA_VERSION
     assert RELEASE_CONFIG.migration_head == MIGRATION_HEAD == "028"
     assert RELEASE_CONFIG.curriculum_active_version == StaticCurriculumProvider.VERSION_CODE

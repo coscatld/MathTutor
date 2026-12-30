@@ -72,10 +72,10 @@ export default async function FeaturesPage({ params }: { params: Promise<{ lang:
       <h1 className="text-4xl font-semibold tracking-tight">{copy.title}</h1>
       <p className="mt-4 max-w-3xl text-lg leading-8 text-[var(--mt-muted)]">{copy.intro}</p>
       <section className="mt-8 border-y border-[var(--mt-border)] py-6">
-        <h2 className="text-xl font-semibold">{locale === 'zh' ? 'v1.0.0 源码版 · 高中数学' : 'v1.0.0 source · High school math'}</h2>
-        <p className="my-3 leading-7">{locale === 'zh' ? '探索参数变化对极值的影响，或作出空间对角线的投影。在线示例在浏览器里运行，旧版桌面安装包尚未包含这些功能。' : 'Explore turning points or project a space diagonal. These examples run in your browser. The earlier desktop installers do not include these features.'}</p>
+        <h2 className="text-xl font-semibold">{locale === 'zh' ? '桌面版 · 高中数学' : 'Desktop · High school math'}</h2>
+        <p className="my-3 leading-7">{locale === 'zh' ? '探索参数变化对极值的影响，或作出空间对角线的投影。在线示例可以直接在浏览器里试。' : 'Explore turning points or project a space diagonal. These examples run in your browser.'}</p>
         <p className="mb-4 max-w-3xl text-sm leading-6 text-[var(--mt-muted)]">
-          {locale === 'zh' ? '源码版还可编辑公式、对照题图核对本机转写，并在解题纸上逐行订正。专题练习可核验指定中间量与最终数值，图中读数和未经核验的证明不会记为掌握。' : 'The source release also lets you edit formulas, check local transcriptions against images and revise individual steps. Topic exercises check specific intermediate values and numeric answers. Graph readings and unverified proofs do not count toward mastery.'}
+          {locale === 'zh' ? '桌面版还可编辑公式、对照题图核对本机转写，并在解题纸上逐行订正。专题练习可核验指定中间量与最终数值，图中读数和未经核验的证明不会记为掌握。' : 'The desktop app also lets you edit formulas, check local transcriptions against images and revise individual steps. Topic exercises check specific intermediate values and numeric answers. Graph readings and unverified proofs do not count toward mastery.'}
         </p>
         <div className="flex flex-wrap gap-x-8 gap-y-3 font-medium text-[var(--mt-blue)]">
           <Link href={`/${locale}/demo/#calculus`} className="hover:underline">{locale === 'zh' ? '拖动导数图' : 'Explore derivatives'} →</Link>

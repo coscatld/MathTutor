@@ -2,7 +2,7 @@
 
 MathTutor 是一款中英文桌面数学辅导应用。你可以逐行写下解题过程，定位第一处错误，按需获取提示，再用一道变式题检验自己能否独立完成。
 
-**[在线体验](https://coscatld.github.io/MathTutor/zh/demo/)** · [产品官网](https://coscatld.github.io/MathTutor/zh/) · [使用指南](https://coscatld.github.io/MathTutor/zh/docs/user/quick-start/) · [本地运行](#在本地运行) · [v1.0.0 源码与附件](https://github.com/coscatld/MathTutor/releases/tag/v1.0.0) · [English demo](https://coscatld.github.io/MathTutor/en/demo/)
+**[在线体验](https://coscatld.github.io/MathTutor/zh/demo/)** · [产品官网](https://coscatld.github.io/MathTutor/zh/) · [使用指南](https://coscatld.github.io/MathTutor/zh/docs/user/quick-start/) · [本地运行](#在本地运行) · [下载 v1.1.0](https://github.com/coscatld/MathTutor/releases/tag/v1.1.0) · [English demo](https://coscatld.github.io/MathTutor/en/demo/)
 
 ## Hugging Face 数据集
 
@@ -52,20 +52,14 @@ MathTutor 是一款中英文桌面数学辅导应用。你可以逐行写下解�
 
 ## 下载与安装
 
-[发布说明](docs/RELEASE_1.0.0.md) · **[v1.0.0 源码 ZIP](https://github.com/coscatld/MathTutor/archive/refs/tags/v1.0.0.zip)** 按[本地运行指南](#在本地运行)启动。此版本未发行桌面安装包。
+**[MathTutor v1.1.0](https://github.com/coscatld/MathTutor/releases/tag/v1.1.0)** 在受支持的技能上结合 DKT、答题结果和时间间隔调整练习难度。看过解答和独立作答分开记录。使用已有学习档案时，请先创建并验证备份。
 
-### 历史桌面安装包
-
-以下文件对应 `desktop-20261125`，不包含 v1.0.0 新增的高中工作台和自适应推理。
-
-| 平台 | 安装包 | 首次使用 |
+| 平台 | 安装包 | 签名状态 |
 | --- | --- | --- |
-| macOS · Apple Silicon | [下载 DMG · 186.5 MB](https://github.com/coscatld/MathTutor/releases/download/desktop-20261125/MathTutor-mac-arm64.dmg) | 打开磁盘映像，将 MathTutor 拖入“应用程序”。 |
-| Windows 10/11 · x64 | [下载 EXE · 143.2 MB](https://github.com/coscatld/MathTutor/releases/download/desktop-20261125/MathTutor-windows-x64.exe) | 打开安装程序，按向导完成安装。 |
+| Windows 10/11 · x64 | [下载 EXE](https://github.com/coscatld/MathTutor/releases/download/v1.1.0/MathTutor-1.1.0-win-x64.exe) | 未签名 |
+| macOS · Apple Silicon | [下载 DMG](https://github.com/coscatld/MathTutor/releases/download/v1.1.0/MathTutor-1.1.0-mac-arm64.dmg) | 本地签名，未经 Apple 公证，Gatekeeper 默认拒绝打开 |
 
-表中为 `desktop-20261125` 的单个安装包下载大小（1 MB = 1,000,000 字节）。只需选择当前平台。
-
-打开应用即可离线练习。设置里可以切换语言、连接模型或启用知乎。安装步骤和文件校验值见[安装指南](https://coscatld.github.io/MathTutor/zh/docs/user/installation/)与[发布记录](https://github.com/coscatld/MathTutor/releases/tag/desktop-20261125)。
+[安装与升级](https://coscatld.github.io/MathTutor/zh/docs/user/installation/) · [SHA-256 校验值](https://github.com/coscatld/MathTutor/releases/download/v1.1.0/SHA256SUMS.txt) · [版本说明](docs/RELEASE_1.1.0.md) · [源码 ZIP](https://github.com/coscatld/MathTutor/archive/refs/tags/v1.1.0.zip)
 
 ## 学一道题
 
@@ -132,7 +126,7 @@ npm --prefix web run dev
 
 ### 对比桌面安装包
 
-[安装包实测](docs/eval/V2_PACKAGING.md)区分上游裁剪、进一步精简和加入高中功能后的净变化，正式下载链接不变。
+[安装包实测](docs/eval/V2_PACKAGING.md)区分上游裁剪、进一步精简和加入高中功能后的净变化，下载当前版本请使用上方安装包。
 
 打包配置只保留中英文 Chromium 语言资源，过滤前端源码映射、部分 Python 构建产物和 NumPy 测试文件。构建时会检查复制后的离线环境。请在同一系统和架构上使用相同依赖、签名方式和构建参数生成两版安装包，再用实际文件路径运行以下命令。
 

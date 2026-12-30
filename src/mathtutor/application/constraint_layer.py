@@ -226,6 +226,11 @@ def boundary_discussion_allowed(constraint: ConstraintResult) -> bool:
     if any(grouped.count(left) != grouped.count(right) for left, right in (("(", ")"), ("[", "]"), ("{", "}"))):
         return False
     from mathtutor.application.discussion_notebook import school_task
+    from mathtutor.application.message_intent import is_judgment_question
+    # A prose proposition can be discussed without a parseable expression.
+    if (constraint.reason == "unsupported_operation" and not re.search(r"[=+*/^<>≤≥−-]", text)
+            and is_judgment_question(constraint.raw_text)):
+        return True
     return bool(spatial or school_task(text) or (constraint.parse and constraint.parse.kind == "unsupported")
                 or (len(re.findall(r"\d+", text)) >= 2 and re.search("长方形|正方形|求面积|求体积", text))
                 or (constraint.reason == "unsupported_operation" and re.search(r"\d|[xyz]|\\frac", text))

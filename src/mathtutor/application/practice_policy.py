@@ -62,10 +62,10 @@ def apply_dkt_difficulty(difficulty: int, forecast: dict | None) -> tuple[int, s
     A foreign prior with no personal attempt does not move the level.
     The returned reason does not contain the probability.
     """
-    from mathtutor.pedagogy.dkt_policy import dkt_may_adjust, note_dkt
+    from mathtutor.pedagogy.dkt_policy import dkt_may_adjust, teaching_probability, note_dkt
     if not dkt_may_adjust(forecast):
         return difficulty, "已训练的知识追踪不满足调节条件（需映射技能和本人作答），难度保持不变"
-    probability = forecast["probability"]
+    probability = teaching_probability(forecast)
     if probability < 0.45:
         note_dkt("difficulty", "down")
         return max(1, difficulty - 1), "映射技能上的已训练追踪偏低，练习降一级"

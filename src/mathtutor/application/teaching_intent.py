@@ -60,7 +60,7 @@ _HINT_ONLY = re.compile(
     re.I,
 )
 _HINT_REQUEST = re.compile(r"(?:提示|引导|一点帮助)|\b(?:hints?|nudge|clue)\b", re.I)
-_EXAMPLE_REQUEST = re.compile(r"(?:例子|例题|示例)|\b(?:an?\s+|another\s+|worked\s+)example\b", re.I)
+_EXAMPLE_REQUEST = re.compile(r"(?:例子|例题|示例|举(?:一?个)?例)|\b(?:an?\s+|another\s+|worked\s+)example\b", re.I)
 _PRACTICE_REQUEST = re.compile(r"(?:练习|出道题|来一道|换一道)|\b(?:practice|another\s+(?:question|problem))\b", re.I)
 _EXPLANATION_REQUEST = re.compile(
     r"(?:解释|讲解|讲一下|讲讲|为什么|什么意思|换.*角度|是不是先|是否先|能不能先)"

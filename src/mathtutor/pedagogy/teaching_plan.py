@@ -195,6 +195,10 @@ def choose_plan(context, action, student_request=""):
         if request_key:
             context["language_signal_consumed_request"] = request_key
     goal = current_subgoal(context)
+    from mathtutor.application.evidence_projection import current_records
+    records = current_records(context)
+    evidence = context.get("learner_evidence", {})
+    references = evidence.get("evidence_ids", [])
     stuck = context["stuck_count"]
     no_progress = context["help_without_progress"]
     strategy, mode, reason = "focused_question", "guided", ["CURRENT_SUBGOAL"]
@@ -219,27 +223,32 @@ def choose_plan(context, action, student_request=""):
         level = min(4, max(level, 3))
     elif action.action == "EXPLAIN_CONCEPT":
         strategy, mode = "definition_to_problem", "explanation"
-    elif context["assessments"] and context["assessments"][-1]["invalid_claims"]:
+    elif records and records[-1]["invalid_claims"]:
         strategy, mode = "locate_verified_error", "scaffold"
         reason.append("VERIFIED_ERROR")
-        codes = context["assessments"][-1].get("misconception_candidates", [])
-        repeated = any(context.get("learner_evidence", {}).get("verified_error_counts", {}).get(code, 0) >= 2 for code in codes)
-        guidance = context["assessments"][-1].get("working_feedback") or error_guidance(codes, repeated=repeated)
+        codes = records[-1].get("misconception_candidates", [])
+        repeated = any(evidence.get("verified_error_counts", {}).get(code, 0) >= 2 for code in codes)
+        guidance = records[-1].get("working_feedback") or error_guidance(codes, repeated=repeated)
         if repeated:
             reason.append("REPEATED_VERIFIED_ERROR")
             level = min(4, max(level, 2))
-    elif any(context.get("learner_evidence", {}).get("verified_error_counts", {}).get(code, 0) >= 2
+    elif any(evidence.get("verified_error_counts", {}).get(code, 0) >= 2
              for code in GUIDED_ERROR_CODES):
         strategy, mode = "repeated_error_step", "scaffold"
         reason.append("REPEATED_VERIFIED_ERROR")
-        codes = [code for code, count in context["learner_evidence"]["verified_error_counts"].items() if count >= 2]
+        codes = [code for code, count in evidence["verified_error_counts"].items() if count >= 2]
         guidance = error_guidance(codes, repeated=True)
         level = min(4, max(level, 2))
-    elif context.get("learner_evidence", {}).get("independent_correct_items", 0) >= 3:
+    elif evidence.get("prerequisite") and evidence.get("independent_incorrect_items"):
+        strategy, mode = "prerequisite_check", "scaffold"
+        reason.append("CHECK_RELATED_PREREQUISITE")
+        references = [*references, *evidence["prerequisite_ids"]]
+        guidance = f"先单独检查这一步用到的{SKILLS[evidence['prerequisite']].label}，再代回原题。"
+    elif evidence.get("independent_correct_items", 0) >= 3:
         strategy, mode = "compare_methods", "light_scaffold"
         reason.append("MULTIPLE_INDEPENDENT_ITEMS")
         level = min(level, 2)
-    elif context.get("learner_evidence", {}).get("independent_incorrect_items", 0) >= 2:
+    elif evidence.get("independent_incorrect_items", 0) >= 2:
         strategy, mode = "prerequisite_check", "scaffold"
         reason.append("REPEATED_INDEPENDENT_DIFFICULTY")
     exits = ("request_example", "request_solution", "request_practice", "end_problem") if stuck >= 2 or no_progress >= 2 else ("request_solution", "end_problem")
@@ -247,8 +256,8 @@ def choose_plan(context, action, student_request=""):
                         tuple(goal.get("skill_ids") or context["skill_ids"]), tuple(reason), mode, exits,
                         "demonstration" if mode == "demonstration" else "question",
                         level, action.action == "SHOW_SOLUTION",
-                        evidence_refs=tuple(dict.fromkeys([*(p["assessment_id"] for p in context["progress"][-3:]),
-                                                         *context.get("learner_evidence", {}).get("evidence_ids", [])])),
+                        evidence_refs=tuple(dict.fromkeys([*(p["assessment_id"] for p in current_records(context, "progress")[-3:]),
+                                                         *references])),
                         student_guidance=guidance)
     if plan.fingerprint in context["help_fingerprints"] and action.action != "SHOW_SOLUTION":
         plan = TeachingPlan(**{**asdict(plan), "strategy": "offer_alternative", "support_mode": "choice",
@@ -276,12 +285,12 @@ def apply_trained_dkt(plan: TeachingPlan, forecast: dict, *, context=None, stude
     Only with a product skill mapping and the student's own attempts (see
     ``dkt_policy``); a foreign prior alone changes nothing. Never print the number.
     """
-    from mathtutor.pedagogy.dkt_policy import dkt_may_adjust, note_dkt
+    from mathtutor.pedagogy.dkt_policy import dkt_may_adjust, teaching_probability, note_dkt
     from mathtutor.application.teaching_intent import explicit_solution_request, rule_teaching_intent
     if (plan.action == "SHOW_SOLUTION" or explicit_solution_request(student_request)
             or not dkt_may_adjust(forecast, skill_ids=plan.target_skill_ids)):
         return plan
-    probability = forecast["probability"]
+    probability = teaching_probability(forecast)
     from mathtutor.learning.knowledge_tracing.mapped_dkt import expand
     _sources, current, _unmapped = expand(plan.target_skill_ids)
     skills = [skill for skill in current if forecast["target_history_by_skill"].get(skill, 0) > 0]
@@ -318,7 +327,8 @@ def apply_trained_dkt(plan: TeachingPlan, forecast: dict, *, context=None, stude
                       or context.get("help_without_progress", 0) >= 2
                       or bool(set(plan.reason_codes).intersection({
                           "LANGUAGE_CONFUSION", "REPEATED_EXPLICIT_STUCK", "HELP_WITHOUT_VERIFIED_PROGRESS",
-                          "VERIFIED_ERROR", "REPEATED_VERIFIED_ERROR", "REPEATED_INDEPENDENT_DIFFICULTY"}))
+                          "VERIFIED_ERROR", "REPEATED_VERIFIED_ERROR", "REPEATED_INDEPENDENT_DIFFICULTY",
+                          "CHECK_RELATED_PREREQUISITE"}))
                       or bool(signal and (signal.confusion != "none" or signal.intent in {"explanation", "example", "hint"})))
         if needs_help:
             return plan

@@ -1503,19 +1503,19 @@ class MathTutorController:
         from mathtutor.pedagogy.teaching_plan import choose_plan, current_subgoal
         teaching_context = await self._teaching_context(owner_id, session, verified) if owner_id and verified else None
         plan = None
+        snapshot = None
         if teaching_context:
-            tracking = getattr(self.sessions, "student_state", None)
-            if tracking is not None:
-                from mathtutor.application.evidence_projection import teaching_evidence
-                teaching_context["learner_evidence"] = teaching_evidence(await tracking.events(owner_id), teaching_context["skill_ids"])
-                presentation = await tracking.presentation(owner_id, session.cycle.cycle_id)
-                forecast = presentation.get("frozen_forecast") if presentation else None
-                if forecast:
-                    teaching_context["dkt_forecast"] = forecast
             if continuing and teaching_context.get("last_plan"):
                 from mathtutor.pedagogy.teaching_plan import TeachingPlan
                 plan = TeachingPlan(**teaching_context["last_plan"])
             else:
+                from mathtutor.pedagogy.adaptive_dialogue import build_adaptive_context, trace_decision
+                # Frozen presentation forecasts remain for evaluation. The next
+                # teaching action must reflect later corrections and help.
+                snapshot = await build_adaptive_context(
+                    getattr(self.sessions, "student_state", None), owner_id, teaching_context["skill_ids"])
+                teaching_context["learner_evidence"] = snapshot["evidence_counts"]
+                teaching_context["dkt_forecast"] = snapshot["forecast"]
                 teaching_context, plan = choose_plan(teaching_context, action, student_request)
             action = action.model_copy(update={"effective_assistance_level": plan.max_assistance_level,
                 "target_step_index": min(teaching_context["current_subgoal_index"], max(0, len(candidate.steps) - 1))})
@@ -1542,6 +1542,7 @@ class MathTutorController:
                 style = stage.get("preferences", {}).get("style", "default")
                 problem_view = problem_view.model_copy(update={"review_style": STYLES.get(style, STYLES["default"])})
             if plan:
+                from mathtutor.application.evidence_projection import current_records
                 from mathtutor.pedagogy.student_evidence_view import progress_view, assessment_view
                 example = await self._verified_example(problem) if action.action == "SHOW_EXAMPLE" else None
                 if action.action == "SHOW_EXAMPLE" and ("错" in student_request or teaching_context.get("stuck_count", 0) >= 2):
@@ -1557,6 +1558,9 @@ class MathTutorController:
                         plan = replace(plan, strategy="teacher_error_example", question_goal="指出教师故意设置的错误，并写出修正步骤", response_kind="error_analysis")
                     except TeacherErrorExampleUnavailable:
                         pass
+                if snapshot is not None:
+                    trace_decision(snapshot, plan.action, strategy=plan.strategy, reasons=plan.reason_codes,
+                                   max_assistance_level=plan.max_assistance_level, evidence_ids=list(plan.evidence_refs))
                 problem_view = problem_view.model_copy(update={"teaching_plan": plan.public(),
                     "task_context": {key: teaching_context.get("task_context", {}).get(key, "unknown") for key in
                         ("full_statement", "task_kind", "task_objective", "domain", "units", "precision", "expected_answer_shape", "verification_capability")},
@@ -1564,8 +1568,8 @@ class MathTutorController:
                         ("intent", "confusion", "resolved", "scope", "source")} if student_request and
                         teaching_context.get("language_input_hash") == content_hash({"text": student_request}) else {}),
                     "current_subgoal": current_subgoal(teaching_context),
-                    "verified_progress": progress_view(teaching_context["progress"][-4:]),
-                    "recent_assessments": assessment_view(teaching_context["assessments"][-3:]), "approved_example": example})
+                    "verified_progress": progress_view(current_records(teaching_context, "progress")[-4:]),
+                    "recent_assessments": assessment_view(current_records(teaching_context)[-3:]), "approved_example": example})
         document_context = await self._document_context_for_action(
             session, action, problem
         )

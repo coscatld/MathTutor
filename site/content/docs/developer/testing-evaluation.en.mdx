@@ -3,18 +3,13 @@ title: Testing and Evaluation
 description: Run offline checks, interpret the reports and reproduce evaluations on public tutoring benchmarks.
 ---
 
-## Adaptive reasoning in v1.0.0
+## v1.1.0 evaluation
 
-The router was fitted on 3,456 MathTutor questions using six folds separated by problem family. It tries exact tools first and enables thinking at a predicted gain of 0.21. The 50% output budget applies to development only.
+The same Qwen3-4B Q4_K_M model handled 144 pairs of fresh two-turn conversations across eight domains. Both turns passed in 56 of 144 baseline sessions and 66 of 144 updated sessions. The paired 95% interval for this change includes zero. The tutor handled uncertainty and digressions better but often overlooked a reason the student had already supplied.
 
-After freezing the policy, three independent Qwen3-4B Q4_K_M runs on 1,152 held-out questions yielded 554 correct with thinking off, 926 with thinking on and 886 with adaptive routing. Adaptive output averaged 55.59% of full thinking. The comparison covers four-choice problems.
+For 1,440 paired stress scenarios with scripted students, false attribution fell from 11.04% to 1.25%. Average follow-ups rose from 0.83 to 1.30 across 2,400 pairs. The 864 timing pairs check the forecast calculation. Learning gains need a separate study.
 
-Install development dependencies and verify offline from the repository root. See the [reproduction guide](https://github.com/coscatld/MathTutor/tree/v1.0.0/benchmarks/v4) and [results by subject](https://github.com/coscatld/MathTutor/blob/v1.0.0/docs/eval/V4.md).
-
-```sh
-python -m benchmarks.v4.evidence verify
-python -m benchmarks.v4.report --check
-```
+[Report, figures and aggregate data](https://github.com/coscatld/MathTutor/tree/v1.1.0/docs/eval/phase3) · [Hugging Face](https://huggingface.co/datasets/coscatld/mathtutor)
 
 ## Engineering checks
 
@@ -72,7 +67,7 @@ python scripts/audit_highschool.py
 node --test site/scripts/practice.test.mjs
 ```
 
-The added bank covers 24 families and 120 problems. Each problem checks one specified intermediate value and a final numeric answer. The two checks share the same problems. Report routing on previously seen references, external answer accuracy, simulated corrections and real learning outcomes separately. See the [V2 evaluation report](https://github.com/coscatld/MathTutor/blob/v1.0.0/docs/eval/V2.md) for comparisons, candidate data and pending reviews.
+The added bank covers 24 families and 120 problems. Each problem checks one specified intermediate value and a final numeric answer. The two checks share the same problems. Report routing on previously seen references, external answer accuracy, simulated corrections and real learning outcomes separately. See the [V2 evaluation report](https://github.com/coscatld/MathTutor/blob/v1.1.0/docs/eval/V2.md) for comparisons, candidate data and pending reviews.
 
 ### Routing regression on high school exam prompts
 

@@ -14,7 +14,7 @@ import './launch.css';
 export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   // Read the published summary at export time, outside the site's bundler root.
-  const scores = JSON.parse(readFileSync(resolve('..', 'docs/eval/v4/test_scores.json'), 'utf8'));
+  const scores = JSON.parse(readFileSync(resolve('..', 'docs/eval/phase3/metrics.json'), 'utf8'));
   const locale = isLocale(lang) ? lang : 'zh';
   const zh = locale === 'zh';
   const path = (suffix: string) => localePath(locale, suffix);
@@ -29,11 +29,14 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <h1 id="launch-title">MathTutor</h1>
         <p>{zh ? '从看懂一道题，到独立解出下一题。' : 'Understand each step. Solve the next one on your own.'}</p>
         <div className="launch-actions">
-          <Link className="launch-button" href={path('/demo/')}>
-            {zh ? '在线体验' : 'Try the math lab'} <ArrowRight size={17} />
+          <Link className="launch-button" href={path('/download/')}>
+            {zh ? '下载桌面版' : 'Download'} <ArrowDown size={17} />
+          </Link>
+          <Link className="launch-link" href={path('/demo/')}>
+            {zh ? '在线体验' : 'Try online'} <ArrowRight size={17} />
           </Link>
           <a className="launch-link" href="#benchmark">
-            {zh ? '查看评测' : 'Results'} <ArrowDown size={16} />
+            {zh ? '评测' : 'Results'}
           </a>
         </div>
       </div>

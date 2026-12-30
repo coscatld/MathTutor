@@ -3,22 +3,26 @@ title: 安装
 description: 在 Apple Silicon Mac 或 Windows x64 上安装、升级和首次打开 MathTutor。
 ---
 
-## v1.0.0 源码版
+## 安装 v1.1.0
 
-[获取源码与评测证据](https://github.com/coscatld/MathTutor/releases/tag/v1.0.0)，按[开发环境指南](../developer/development-setup.mdx)启动。也可以直接打开[在线数学实验室](/zh/demo/)。
-
-## 历史桌面版 desktop-20261125
-
-以下安装包早于 v1.0.0，不包含高中数学工作台和自适应推理。
+[发布页](https://github.com/coscatld/MathTutor/releases/tag/v1.1.0)提供安装包、校验值和源码。也可以[从源码启动](../developer/development-setup.mdx)或使用[在线数学实验室](/zh/demo/)。
 
 | 系统 | 下载 | 安装 |
 | --- | --- | --- |
-| macOS · Apple Silicon | [MathTutor DMG](https://github.com/coscatld/MathTutor/releases/download/desktop-20261125/MathTutor-mac-arm64.dmg) | 打开磁盘映像，将 MathTutor 拖入“应用程序”，从那里启动。 |
-| Windows 10/11 · x64 | [MathTutor EXE](https://github.com/coscatld/MathTutor/releases/download/desktop-20261125/MathTutor-windows-x64.exe) | 双击文件，跟随安装向导，从开始菜单打开 MathTutor。 |
+| macOS · Apple Silicon | [MathTutor DMG](https://github.com/coscatld/MathTutor/releases/download/v1.1.0/MathTutor-1.1.0-mac-arm64.dmg) | 打开磁盘映像，将 MathTutor 拖入“应用程序”，从那里启动。 |
+| Windows 10/11 · x64 | [MathTutor EXE](https://github.com/coscatld/MathTutor/releases/download/v1.1.0/MathTutor-1.1.0-win-x64.exe) | 双击文件，跟随安装向导，从开始菜单打开 MathTutor。 |
 
 ## 首次打开
 
-macOS 包使用本地签名，未经过 Apple 公证。Windows 包没有发行者证书。若系统提示来源未知，请先在[官方发布页](https://github.com/coscatld/MathTutor/releases/tag/desktop-20261125)核对文件名、平台和 SHA-256 摘要。在 Mac 上可通过“系统设置 → 隐私与安全性”允许本次打开。
+macOS 包使用本地签名，未经过 Apple 公证，Gatekeeper 默认拒绝打开。测试机单独信任应用后才通过启动验证。Windows 包没有发行者证书。若系统提示来源未知，请先在[官方发布页](https://github.com/coscatld/MathTutor/releases/tag/v1.1.0)核对文件名、平台和 SHA-256 摘要。若摘要不一致，请停止安装并重新下载。在下载目录打开终端，按系统运行对应命令。
+
+```powershell
+Get-FileHash .\MathTutor-1.1.0-win-x64.exe -Algorithm SHA256
+```
+
+```sh
+shasum -a 256 MathTutor-1.1.0-mac-arm64.dmg
+```
 
 ## 升级
 

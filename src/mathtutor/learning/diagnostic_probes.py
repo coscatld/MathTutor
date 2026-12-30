@@ -193,11 +193,22 @@ def assess_response(probe_id: str, text: str) -> dict:
         "feedback": feedback_for(probe)}
 
 
+def supported_pattern(candidates, families, admitted, errors, budget=MAX_DIAGNOSTIC_QUESTIONS):
+    """Confirm an error only after repeated disagreement and a final opportunity to refute it."""
+    if len(candidates) != 1 or len(families) < 2:
+        return None
+    rule = next(iter(candidates))
+    if rule == "correct" or (admitted >= budget and errors >= 2):
+        return rule
+    return None
+
+
 def diagnostic_state(domain: str, observations: Sequence[Mapping]) -> dict:
     if domain not in DOMAINS or len(observations) > MAX_DIAGNOSTIC_QUESTIONS:
         raise ValueError("Invalid diagnostic scope or question budget")
     candidates = set(RULES[domain])
-    admitted = 0
+    admitted = errors = 0
+    families = set()
     seen: set[str] = set()
     contradiction = False
     for observation in observations:
@@ -209,32 +220,52 @@ def diagnostic_state(domain: str, observations: Sequence[Mapping]) -> dict:
         if observation.get("independent") is not True or value is None:
             continue
         admitted += 1
+        errors += value != probe.answer
+        families.add(probe.family)
         matching = {rule for rule,predicted in probe.predictions if value == predicted}
         candidates &= matching
         contradiction |= not candidates
-    supported = next(iter(candidates)) if admitted >= 2 and len(candidates) == 1 and not contradiction else None
+    supported = supported_pattern(candidates, families, admitted, errors)
     status = "pattern_supported" if supported else "uncertain" if contradiction or len(observations) == MAX_DIAGNOSTIC_QUESTIONS else "collecting"
     return {"status": status, "candidates": [r for r in RULES[domain] if r in candidates],
         "supported_rule": supported, "answered": len(observations), "independent_observations": admitted,
         "contradiction": contradiction, "inference": "provisional_response_pattern"}
 
 
-def choose_probe(domain: str, observations: Sequence[Mapping], excluded_ids: Sequence[str] = ()) -> Probe | None:
+def choose_probe(domain: str, observations: Sequence[Mapping], excluded_ids: Sequence[str] = (),
+                 *, adaptive: bool = True) -> Probe | None:
     state = diagnostic_state(domain, observations)
     if state["status"] != "collecting":
         return None
     excluded = set(excluded_ids) | {o["probe_id"] for o in observations}
     eligible = [p for p in catalog(domain) if p.purpose == "diagnostic" and p.probe_id not in excluded]
-    if not eligible:
-        return None
-    candidates = state["candidates"]
-    families = {get_probe(o["probe_id"]).family for o in observations}
+    families = {get_probe(o["probe_id"]).family for o in observations
+                if o.get("independent") is True and parse_response(o.get("answer")) is not None}
+    if not adaptive:
+        # Ordinary practice stays independent of the inferred error pattern.
+        return max(eligible, key=lambda p: p.family not in families, default=None)
+    return select_probe(eligible, state["candidates"], families)
+
+
+def select_probe(eligible: Sequence[Probe], candidates: Sequence[str], families: set[str]) -> Probe | None:
+    """Choose from a preverified pool using only the remaining rules and seen families."""
     def score(probe):
         predictions = dict(probe.predictions)
         counts = Counter(predictions[r] for r in candidates)
         separation = len(candidates)**2 - sum(n*n for n in counts.values())
         return separation, probe.family not in families, len(set(predictions.values()))
-    return max(eligible, key=score)
+    if len(candidates) == 1:
+        rule = candidates[0]
+        if len(families) < 2 or rule == "correct":
+            eligible = [p for p in eligible if p.family not in families]
+        if rule != "correct":
+            # A coincidence with the correct answer cannot falsify the suspected error.
+            separating = [p for p in eligible if dict(p.predictions)[rule] != dict(p.predictions)["correct"]]
+            eligible = separating or eligible
+    best = max(eligible, key=score, default=None)
+    if best and (len(candidates) == 1 or score(best)[0] > 0):
+        return best
+    return None
 
 
 def choose_followup(domain: str, purpose: str, excluded_ids: Sequence[str] = ()) -> Probe | None:

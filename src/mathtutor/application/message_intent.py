@@ -158,6 +158,13 @@ def is_open_math_question(text: str) -> bool:
     return bool(_OPEN_MATH.search(text) and not _EXPLICIT_COMPUTATION.search(text))
 
 
+def is_judgment_question(text: str) -> bool:
+    """Only a judgment question warrants a proposition check before the writer."""
+    if is_open_math_question(text) or re.search(r"什么|哪|如何|怎|\b(?:what|which|who|how|where|why|when)\b", text, re.I):
+        return False
+    return bool(re.search(r"[?？]|(?:吗|么|呢)[。！!.\s]*$", text))
+
+
 def _looks_like_math_problem(text: str) -> bool:
     source = str(text or "").strip()
     if source.count("=") >= 2:
