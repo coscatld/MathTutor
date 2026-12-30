@@ -1,5 +1,11 @@
 # Changelog
 
+## [v1.1.0](docs/RELEASE_1.1.0.md)
+
+- Combine DKT with time since practice for supported skills. Keep help and solution exposure separate from independent first attempts.
+- Track the student's claim and reasoning in free discussion. Require stronger evidence before assigning a recurring error in offline diagnostic probes.
+- Publish Windows x64 and Apple Silicon installers with checksums. Explore paired results and limitations on the bilingual site.
+
 ## [v1.0.0](docs/RELEASE_1.0.0.md) · 2026-12-28
 
 - Publish the source and evaluation evidence. The previous desktop installers retain their original tag, `desktop-20261125`.

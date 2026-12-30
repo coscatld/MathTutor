@@ -3,18 +3,13 @@ title: 测试与评测
 description: 运行离线检查，解读测试报告，复现公开数学辅导基准。
 ---
 
-## v1.0.0 自适应推理评测
+## v1.1.0 最新评测
 
-在自建题库的 3,456 道开发题上按题族做六折交叉验证。精确工具优先，其他题在预测净增益达到 0.21 时开启思考。50% 的输出预算只约束开发集。
+同一 Qwen3-4B Q4_K_M 在八个领域的新题上完成 144 对两轮会话。两轮都合格的会话从 56 个增至 66 个，差值的 95% 置信区间包含零。学生犹豫或暂时离题时，系统的回应更合适，但更容易漏掉已有理由。
 
-冻结策略后，同一 Qwen3-4B Q4_K_M 对 1,152 道留出题分三组独立作答。快答、全量思考、自适应依次答对 554、926、886 题。自适应平均输出为全量思考的 55.59%。这些结果只衡量四选一任务。
+在 1,440 对模拟压力场景里，误把短暂错误归为稳定错因的比例从 11.04% 降至 1.25%。全部 2,400 对场景的平均追问从 0.83 次增至 1.30 次。另有 864 对时序记录用于核对预测公式。真实学习效果仍待验证。
 
-安装开发依赖后可在仓库根目录离线复核。详见[复现步骤](https://github.com/coscatld/MathTutor/tree/v1.0.0/benchmarks/v4)与[分学科结果和误差分析](https://github.com/coscatld/MathTutor/blob/v1.0.0/docs/eval/V4.md)。
-
-```sh
-python -m benchmarks.v4.evidence verify
-python -m benchmarks.v4.report --check
-```
+[报告、图表和汇总数据](https://github.com/coscatld/MathTutor/tree/v1.1.0/docs/eval/phase3) · [Hugging Face](https://huggingface.co/datasets/coscatld/mathtutor)
 
 ## 工程检查
 
@@ -72,7 +67,7 @@ python scripts/audit_highschool.py
 node --test site/scripts/practice.test.mjs
 ```
 
-题库扩展了 24 个题族、120 道练习，每道可以核对一个指定中间量和最终数值。两种检查覆盖同一批题。已见参考题的路由、外部题的解题准确率、模拟学生的纠错与真实学习效果分开报告。对照版本、候选数据和待复核项见[V2 评测卡](https://github.com/coscatld/MathTutor/blob/v1.0.0/docs/eval/V2.md)。
+题库扩展了 24 个题族、120 道练习，每道可以核对一个指定中间量和最终数值。两种检查覆盖同一批题。已见参考题的路由、外部题的解题准确率、模拟学生的纠错与真实学习效果分开报告。对照版本、候选数据和待复核项见[V2 评测卡](https://github.com/coscatld/MathTutor/blob/v1.1.0/docs/eval/V2.md)。
 
 ### V2 高考题干复测
 

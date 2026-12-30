@@ -19,7 +19,7 @@ class PagesHandler(SimpleHTTPRequestHandler):
     def copyfile(self, source, outputfile):
         try:
             super().copyfile(source, outputfile)
-        except (BrokenPipeError, ConnectionResetError):
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             # Switching pages cancels in-flight Next.js link prefetches.
             pass
 
@@ -53,7 +53,7 @@ def exercise(browser: Browser, base: str, lang: str, width: int):
     page.emulate_media(reduced_motion="reduce")
     page.goto(f"{base}/{lang}/")
     expect(page.locator(".launch-release")).to_have_attribute(
-        "href", "https://github.com/coscatld/MathTutor/releases/tag/v1.0.0"
+        "href", "https://github.com/coscatld/MathTutor/releases/tag/v1.1.0"
     )
     wave = page.locator(".wave-canvas")
     expect(page.locator(".wave-controls button")).to_have_attribute(
@@ -70,16 +70,26 @@ def exercise(browser: Browser, base: str, lang: str, width: int):
     page.locator(".step-top button").click()
     expect(page.locator(".step-math input")).to_have_value("10")
     page.locator('a[href="#benchmark"]').click()
-    adaptive = page.locator(".bench-row.adaptive")
-    expect(adaptive).to_contain_text("76.91%")
-    page.locator(".bench-head select").select_option("linear_algebra")
-    expect(adaptive).to_contain_text("221 / 288")
+    active = page.locator(".bench-row[aria-pressed=true]")
+    expect(active).to_contain_text("45.83%")
+    page.locator(".bench-row").nth(2).click()
+    expect(page.locator(".bench-note")).to_contain_text("12 / 24 → 2 / 24")
     fit()
-    page.locator(".bench-head select").select_option("all")
-    button("平均输出" if zh else "Output tokens")
-    expect(adaptive).to_contain_text("480.03")
-    button("平均延迟" if zh else "Mean latency")
-    expect(adaptive).to_contain_text("15.60")
+    button("证据登记" if zh else "Records")
+    expect(page.locator(".bench-note")).to_contain_text("4 / 24 → 11 / 24")
+    button("主动诊断" if zh else "Diagnosis")
+    expect(active).to_contain_text("1.25%")
+    expect(page.locator(".bench-note")).to_contain_text("18 / 1,440")
+    fit()
+    page.locator(".launch-hero .launch-button").click()
+    for ext in ("exe","dmg"):
+        expect(page.locator(f'a[href*="/download/v1.1.0/"][href$=".{ext}"]')).to_be_visible()
+    expect(page.locator("article details")).to_have_count(2)
+    for details in page.locator("article details").all():
+        details.locator("summary").click()
+        checksum = details.locator("code")
+        expect(checksum).to_be_visible()
+        assert len(checksum.inner_text().strip()) == 64
     fit()
     page.goto(f"{base}/{lang}/demo/#solid")
     # Matching the fragment requires the exported client to have hydrated.
@@ -145,11 +155,6 @@ def exercise(browser: Browser, base: str, lang: str, width: int):
     fit()
     page.locator('a[href*="/demo/#solid"]').first.click()
     expect(result).to_contain_text("AC₁")
-    page.goto(f"{base}/{lang}/download/")
-    expect(page.locator("article details")).to_have_count(2)
-    for summary in page.locator("article summary").all():
-        summary.click()
-    fit()
     page.goto(f"{base}/{lang}/docs/developer/testing-evaluation/")
     expect(page.locator(f'article a[href="/MathTutor/{lang}/demo/"]').first).to_be_visible()
     fit()
