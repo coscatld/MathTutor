@@ -503,10 +503,11 @@ try {
                     await page.screenshot({path: path.join(output, `L01-${locale}-${width}-home.png`), fullPage: true, animations: 'disabled'});
                     await goto('/math-tutor/profile');
                     const profileSection = page.getByRole('region', {name: /^(下一步学习资料|Resources for your next step)$/});
+                    await page.waitForLoadState('networkidle');
                     await profileSection.waitFor();
                     const profile = await page.locator('body').innerText();
                     await page.screenshot({path: path.join(output, `L01-${locale}-${width}-profile-overview.png`), fullPage: true, animations: 'disabled'});
-                    await profileSection.scrollIntoViewIfNeeded();
+                    await profileSection.evaluate(section => section.scrollIntoView({block: 'center', behavior: 'instant'}));
                     await page.screenshot({path: path.join(output, `L01-${locale}-${width}-profile.png`), fullPage: true, animations: 'disabled'});
                     layouts.push({locale, native_window_width: width, viewport: await page.evaluate(() => ({width: innerWidth, height: innerHeight})),
                         empty_home_has_recommendations: /下一步学习资料|Resources for your next step/.test(home),
@@ -1019,6 +1020,10 @@ try {
             const {items: finalEvidence} = await evidenceForCycle();
             assert(finalEvidence.some(row => row.student_response === fixedAnswer && row.correctness === 'correct'
                 && row.completion_scope === 'full_problem' && !row.first_target));
+            // The reference image stays in the local draft until the student removes it.
+            const remove = page.getByRole('button', {name: '删除图片：' + filename, exact: true});
+            await remove.click();
+            await remove.waitFor({state: 'hidden'});
             return {cycle, partial, first_error: wrong.text, observation, corrected: finalEvidence,
                 image_upload_requests: uploads.length, saved_images: resources.images.length,
                 blocked_external_renderer_origins: external, configured_model: false};
