@@ -4,7 +4,7 @@
   "weights_fitted": false,
   "baseline_commit": "f6f928b7c3de0e9d98b8c303ad66c4cba20ca74d",
   "policy_version": "diagnostic_probes_v1",
-  "core_sha256": "59e82910698c55a4d39294e89fcf733f5991f35816cd4a130542beab676228a2",
+  "core_sha256": "41f569adf3dc051b7524b3ff3931c62f673f7cf20ddfbca057fa11dc281c1a53",
   "fixtures_sha256": "db27104e605abbd3d0b4bc69c36147748324ac5b94dcc5daf0c8fb2d0ece42ac",
   "development_domain": "fraction_addition",
   "heldout_domain": "signed_subtraction",
@@ -38,5 +38,6 @@
   "development_compile_seconds": 0.0046990840000944445,
   "full_runtime_seconds": 0.008670125000207918,
   "gpu": "N/A; deterministic CPU policy, no training",
-  "post_eval_copy_edit": "Chinese rule label corrected; policy/formulas/fixtures unchanged; verification rerun on identical fixtures"
+  "post_eval_copy_edit": "Chinese rule label corrected; policy/formulas/fixtures unchanged; verification rerun on identical fixtures",
+  "post_eval_refactor": "Cross-family evidence in c9e5ec1, shared selector in 2d76310. Same fixtures and scoring. Historical metrics remain pinned to their original source."
 }
