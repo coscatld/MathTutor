@@ -215,6 +215,9 @@ def overview(scores, calibration):
 
 
 def update_readme(source, summary):
+    # Leave the current evaluation intact after the v4 section has been retired.
+    if BEGIN not in source and "## 最新评测" in source.splitlines():
+        return source
     section = (BEGIN + "\n### 中文数学题的准确率与推理开销\n\n" + summary +
                "\n\n[完整分析](docs/eval/V4.md) · [对比图](docs/eval/v4/comparison.png) · "
                "[阈值曲线](docs/eval/v4/calibration.png) · [复现步骤](benchmarks/v4/README.md)\n" + END)

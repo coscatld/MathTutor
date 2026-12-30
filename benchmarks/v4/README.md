@@ -95,7 +95,7 @@ build/v4/llm/bin/python -u -m benchmarks.v4.run test --backend mlx
 .venv/bin/python -m benchmarks.v4.report
 .venv/bin/python -m benchmarks.v4.evidence verify
 build/v4/llm/bin/python -m benchmarks.v4.plot
-.venv/bin/python -m benchmarks.v4.analysis --update-readme
+.venv/bin/python -m benchmarks.v4.analysis
 ```
 
 测试集保留 12 个完整题族共 1,152 题，每组各答一次。原生快速组和全量思考组关闭数学工具，自适应组先核验数学工具的唯一选项，未命中时按冻结阈值切换模式。自适应组实际调用模型生成自己的答案，未复用基线回答。另做三个离线对照，分别把数学工具与快答、思考、同一阈值的基线记录组合，分析工具、门槛及采样差异。离线组合不推算延迟。
