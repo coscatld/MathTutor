@@ -178,7 +178,7 @@ class LearningLoopService:
                     "review_round": 0, "evidence": {"independent_practice": 0, "delayed_review": 0, "structural_transfer": 0}}
                 seen = await self._seen_revisions(conn, sid)
                 excluded = [p.probe_id for p in probes.catalog(domain) if review_items.seen_in_tutoring(p, seen)]
-                self._issue(payload, "diagnose", probes.choose_probe(domain, (), excluded))
+                self._issue(payload, "diagnose", probes.choose_probe(domain, (), excluded, adaptive=False))
                 await asyncio.sleep(0)
                 await conn.execute(insert(episodes).values(student_id=str(sid), domain=domain, payload=payload)
                     .on_conflict_do_nothing())
@@ -262,7 +262,8 @@ class LearningLoopService:
                     if phase == "diagnose":
                         updated["diagnosis"].append({"probe_id": probe_id, "answer": assessed["normalized_answer"], "independent": independent})
                         excluded = [p.probe_id for p in probes.catalog(domain) if review_items.seen_in_tutoring(p, seen_revisions)]
-                        next_probe = probes.choose_probe(domain, updated["diagnosis"], [*updated["served_ids"], *excluded])
+                        next_probe = probes.choose_probe(domain, updated["diagnosis"],
+                                                         [*updated["served_ids"], *excluded], adaptive=False)
                         if next_probe is not None:
                             self._issue(updated, "diagnose", next_probe)
                             updated["feedback"] = {"kind": "recorded", "probe_id": probe_id, "statement": probe.statement}

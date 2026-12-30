@@ -14,7 +14,7 @@ import re
 from mathtutor.application.evidence_projection import teaching_evidence
 from mathtutor.learning.knowledge_tracing.mapped_dkt import COARSE_TO_PRODUCT, forecast_for
 from mathtutor.learning.skill_graph import SKILLS, skills_for_problem
-from mathtutor.pedagogy.dkt_policy import dkt_may_adjust
+from mathtutor.pedagogy.dkt_policy import dkt_may_adjust, teaching_probability
 
 logger = logging.getLogger(__name__)
 
@@ -181,12 +181,15 @@ async def build_adaptive_context(student_state, owner_id: str, skill_ids) -> dic
             "probability", "probability_source", "coverage_status", "controls_teaching", "mapping_version",
             "target_skill_ids", "target_history_updates", "target_history_by_skill", "history_updates",
             "mapped_product_skills", "unmapped_skill_ids", "partial_coverage", "learning_effect_verified")}
+        if "timed_probability" in forecast:
+            context["forecast"].update(timed_probability=forecast["timed_probability"],
+                                       temporal_model=forecast["temporal_model"])
         context["forecast"]["source_model"] = {key: package.identity.get(key) for key in ("package_id", "model_sha256", "format")}
         context["forecast"]["status"] = ("available" if forecast.get("probability") is not None else "unsupported_target")
         if not dkt_may_adjust(forecast, skill_ids=skills):
             context["reason_codes"] = ["FORECAST_NOT_ELIGIBLE"]
             return context
-        probability = forecast["probability"]
+        probability = teaching_probability(forecast)
         per_skill = context["evidence_counts"]["by_skill"]
         target_counts = forecast.get("target_history_by_skill") or {}
         eligible = [skill for skill in skills if target_counts.get(skill, 0) >= 1]
@@ -234,6 +237,8 @@ def adaptive_instruction(context: dict | None, learner: dict | None = None) -> s
     """Translate a bounded strategy into style advice, not student labels."""
     if not context or context.get("schema") != "adaptive_dialogue_v1":
         return ""
+    if "REASON_OFFERED" in context.get("reason_codes", ()):
+        return "\n核对学生已经提出的理由，指出哪一步支持结论。有效就直接承接，不要让学生重复证明。若有漏洞，只指出未被支持的那一步。"
     if "UNCERTAIN_INTERPRETATION" in context.get("reason_codes", ()):
         return ("\n本次未能确认学生的论证。只评价学生实际写出的步骤，不可笼统肯定整份作答。"
                 "区分结论和理由，不能把你补充的推导算作学生给出的理由。")

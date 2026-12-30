@@ -33,6 +33,16 @@ def public_discussion(context):
             "current_subgoal": {"id": "discussion-focus", "prompt_target": context.get("student_focus", ""), "status": "discussion"}}
 
 
+async def record_solution(teaching, owner_id, cycle_id, problem_id, turn_id):
+    """Record a published answer once, on the original discussion only."""
+    context = await teaching.load(owner_id, cycle_id)
+    if not public_discussion(context) or context["problem_id"] != problem_id or context.get("solution_seen"):
+        return
+    context.update(solution_seen=True, solution_turn_id=turn_id)
+    context.pop("diagnostic_probe", None)
+    await teaching.save(owner_id, cycle_id, context)
+
+
 def model_context(context):
     if not public_discussion(context):
         return None

@@ -8,6 +8,7 @@ the package: ``controls_teaching`` on a forecast is a product-policy flag.
 from __future__ import annotations
 
 import math
+from datetime import datetime, timezone
 
 import numpy as np
 
@@ -107,6 +108,53 @@ def event_vector(package, source_ids, *, correct: bool, prior_problem_seen: bool
     return values
 
 
+# Logistic calibration on the ASSISTments 2012 validation fold, with one intercept
+# per mapped topic. History is limited to eligible, single-skill prior items.
+_TIME_MODEL = "assist2009-dkt-time2012-v1"
+_CHECKPOINT = "d30fb23c69ce995874ad6466d7a32ec41accca2f6afcebe2e62dd3603a3c03a4"
+_INTERCEPT = {
+    "distributive_law": -0.218288727938,
+    "fraction_operations": 0.332007088575,
+    "linear_isolation": 0.478761497833,
+    "quadratic_roots": 0.504876700757,
+    "signed_operations": 0.549029406591,
+    "system_completeness": 0.557364888517,
+}
+_WINDOWS = (  # minutes, log1p(success count), log1p(failure count)
+    (60, .223439419488, -.263764006429),
+    (1440, .0369707751725, -.0641022877039),
+    (10080, .036235861196, .0191602589935),
+    (43200, .00931331710672, -.112236138636),
+)
+
+
+def _timestamp(text):
+    try:
+        value = datetime.fromisoformat(text)
+        return value if value.tzinfo is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _timed_probability(skill, history, probability, now):
+    if skill not in _INTERCEPT or not history or not 0 < probability < 1:
+        return None
+    times = [_timestamp(e.occurred_at) for e in history]
+    if now is None or None in times or any(a > b for a, b in zip(times, times[1:])):
+        return None
+    ages = [(now - t).total_seconds() / 60 for t in times]
+    success = [e.correctness == "correct" for e in history]
+    right = sum(success)
+    z = (_INTERCEPT[skill] + .530746798770 * math.log(probability / (1 - probability))
+         + .234389225093 * math.log((1 + right) / (1 + len(history) - right))
+         - .028637457229 * math.log1p(ages[-1]))
+    for minutes, positive, negative in _WINDOWS:
+        recent = [y for age, y in zip(ages, success) if age <= minutes]
+        wins = sum(recent)
+        z += positive * math.log1p(wins) + negative * math.log1p(len(recent) - wins)
+    return 1 / (1 + math.exp(-z))
+
+
 def _replay(package, history, products):
     """Count exactly the items encoded by the model, once per revision.
 
@@ -115,6 +163,7 @@ def _replay(package, history, products):
     state = package.initial_state()
     seen = set()
     by_skill = dict.fromkeys(products, 0)
+    single = []
     updates = relevant = 0
     for event in valid_events(history):
         if not event.independent_target or not event.problem_revision:
@@ -132,12 +181,14 @@ def _replay(package, history, products):
         overlap = by_skill.keys() & set(observed)
         if overlap:
             relevant += 1
+            if len(products) == len(event.skill_ids) == len(observed) == 1:
+                single.append(event)
             for skill in overlap:
                 by_skill[skill] += 1
-    return state, updates, relevant, by_skill
+    return state, updates, relevant, by_skill, single
 
 
-def forecast_for(package, history, skill_ids) -> dict:
+def forecast_for(package, history, skill_ids, *, as_of=None) -> dict:
     """Calibrated source-domain probability for the mapped subset of ``skill_ids``."""
     sources, products, unmapped = expand(skill_ids)
     result = {
@@ -164,11 +215,19 @@ def forecast_for(package, history, skill_ids) -> dict:
     if query is None:
         result["reason"] = "trained checkpoint feature layout does not match this package"
         return result
-    state, updates, target_updates, target_by_skill = _replay(package, history, products)
+    now = _timestamp(as_of) if as_of is not None else datetime.now(timezone.utc)
+    if now is not None:
+        # Filter before replay so future corrections cannot invalidate earlier observations.
+        history = [e for e in history if (_timestamp(e.occurred_at) or now) <= now]
+    state, updates, target_updates, target_by_skill, single = _replay(package, history, products)
     probability = float(package.predict_proba(state, query))
     if not math.isfinite(probability):
         result["reason"] = "trained model returned a non-finite probability"
         return result
+    if single and not unmapped and getattr(package, "identity", {}).get("model_sha256") == _CHECKPOINT:
+        timed = _timed_probability(products[0], single, probability, now)
+        if timed is not None:
+            result.update(timed_probability=timed, temporal_model=_TIME_MODEL)
     result.update(
         probability=probability,
         probability_source="assist2009_trained_dkt",

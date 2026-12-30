@@ -285,12 +285,12 @@ def apply_trained_dkt(plan: TeachingPlan, forecast: dict, *, context=None, stude
     Only with a product skill mapping and the student's own attempts (see
     ``dkt_policy``); a foreign prior alone changes nothing. Never print the number.
     """
-    from mathtutor.pedagogy.dkt_policy import dkt_may_adjust, note_dkt
+    from mathtutor.pedagogy.dkt_policy import dkt_may_adjust, teaching_probability, note_dkt
     from mathtutor.application.teaching_intent import explicit_solution_request, rule_teaching_intent
     if (plan.action == "SHOW_SOLUTION" or explicit_solution_request(student_request)
             or not dkt_may_adjust(forecast, skill_ids=plan.target_skill_ids)):
         return plan
-    probability = forecast["probability"]
+    probability = teaching_probability(forecast)
     from mathtutor.learning.knowledge_tracing.mapped_dkt import expand
     _sources, current, _unmapped = expand(plan.target_skill_ids)
     skills = [skill for skill in current if forecast["target_history_by_skill"].get(skill, 0) > 0]

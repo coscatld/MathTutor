@@ -201,7 +201,7 @@ class StudentStateService:
                 if self.source_model is not None:
                     from .mapped_dkt import forecast_for
                     try:
-                        forecast.update(forecast_for(self.source_model, history, skill_ids))
+                        forecast.update(forecast_for(self.source_model, history, skill_ids, as_of=result["predicted_at"]))
                     except (ValueError, KeyError, TypeError, ArithmeticError, RuntimeError):
                         forecast["reason"] = "predictor_unavailable"
                 result["bkt_shadow"] = shadow_bkt(history, skill_ids, self.bkt_parameters)

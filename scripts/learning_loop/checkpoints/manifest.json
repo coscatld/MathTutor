@@ -4,7 +4,7 @@
   "weights_fitted": false,
   "baseline_commit": "f6f928b7c3de0e9d98b8c303ad66c4cba20ca74d",
   "policy_version": "diagnostic_probes_v1",
-  "core_sha256": "41f569adf3dc051b7524b3ff3931c62f673f7cf20ddfbca057fa11dc281c1a53",
+  "core_sha256": "2a7d4d2e89fd38b5366975843c99433e1595eb4790318b88b3cd3fd9730fa6d3",
   "fixtures_sha256": "db27104e605abbd3d0b4bc69c36147748324ac5b94dcc5daf0c8fb2d0ece42ac",
   "development_domain": "fraction_addition",
   "heldout_domain": "signed_subtraction",

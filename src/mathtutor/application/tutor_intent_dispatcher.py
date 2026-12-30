@@ -638,7 +638,7 @@ class TutorIntentDispatcher:
             else None
         )
         from mathtutor.application.argument_review import (
-            ArgumentAct, feedback, guide_turn, proposes_math_question, requested_help, review_turn,
+            ArgumentAct, disclosed_answer, feedback, guide_turn, proposes_math_question, requested_help, review_turn,
         )
 
         saved_discussion = model_context(notebook)
@@ -689,12 +689,14 @@ class TutorIntentDispatcher:
             mode, review = "check", ArgumentAct.PAUSE
         if (saved_discussion and not is_problem_turn and not images and not notebook.get("original_image_ids")
                 and not plugin_context and text.strip() != "继续"):
-            # A student's short answer may have no mathematical symbols at all.
-            review = await review_turn(responder, notebook["display_text"], request_text, initial=False)
-            if (review in {ArgumentAct.BARE, ArgumentAct.GAP, ArgumentAct.REASONED, ArgumentAct.UNSURE}
-                    or (review is ArgumentAct.OTHER and notebook.get("pending_argument"))):
+            # Explicit help can refer to the open problem without any maths symbols.
+            help_requested = mode in {"solution", "hint"} and notebook.get("pending_argument")
+            if not help_requested:
+                review = await review_turn(responder, notebook["display_text"], request_text, initial=False)
+            if help_requested or (review and (review is not ArgumentAct.OTHER or notebook.get("pending_argument"))):
                 is_problem_turn = follow_up = unstructured_math = True
-                mode = "check"
+                if not help_requested:
+                    mode = "check"
                 notebook["student_focus"] = text
                 saved_discussion = model_context(notebook)
         if is_problem_turn and not images and not notebook.get("original_image_ids") and text.strip() != "继续":
@@ -719,7 +721,10 @@ class TutorIntentDispatcher:
                 local_message = numeric_feedback(notebook, request_text, mode)
             if not item and not local_message and mode in {"check", "explore"} and review is None:
                 review = await review_turn(responder, problem, request_text, initial=not follow_up)
-            if review is not None and not local_message and not item:
+            if review is ArgumentAct.REQUEST and not item and mode != "hint":
+                mode = "solution"
+                local_message = requested_help(notebook, mode, english=english)
+            elif review is not None and not local_message and not item:
                 local_message = feedback(notebook, review, english=english)
                 if review in {ArgumentAct.GAP, ArgumentAct.BARE}:
                     mode = "check"
@@ -1115,6 +1120,7 @@ class TutorIntentDispatcher:
             note_turn(figures={"delivered": len(figures)})
         if recovery and using_fallback:
             visible += f"\n\n原题还保留在对话里。可以先练一道相关基础题：\\( {recovery['text']} \\)。{recovery['relation']}"
+        exposure = None
         if is_problem_turn and session is not None:
             from mathtutor.application.discussion_notebook import retain_checks
             from mathtutor.question_bank.progress import note_exposure
@@ -1126,9 +1132,11 @@ class TutorIntentDispatcher:
                 notebook["discussed"] = [*notebook.get("discussed", []), raw_visible[:1200]][-6:]
                 if mode == "hint":
                     notebook["hint_count"] = notebook.get("hint_count", 0) + 1
-                if mode == "solution" and "尚无离线解答" not in raw_visible:
-                    notebook["solution_seen"] = True
-                    notebook.pop("diagnostic_probe", None)
+                check_reply = not local_message and review is None and mode != "hint" and callable(
+                    getattr(responder, "review_argument", None))
+                if (mode == "solution" or check_reply) and not notebook.get("solution_seen") and await disclosed_answer(
+                        responder, notebook["display_text"], raw_visible, turn, local=bool(local_message)):
+                    exposure = (session.cycle.cycle_id, notebook["problem_id"])
                 await note_exposure(getattr(getattr(self.sessions, "uow", None), "engine", None),
                                     owner_id, notebook["display_text"])
             await self.sessions.teaching.save(
@@ -1163,6 +1171,7 @@ class TutorIntentDispatcher:
                 metadata={
                     "event_type": "tutor_message",
                     "action": action,
+                    "discussion_exposure": exposure,
                     "verification_notice": verification_notice,
                     "cycle_state": session.state.value if session is not None else "",
                     "cycle_state_version": session.version
