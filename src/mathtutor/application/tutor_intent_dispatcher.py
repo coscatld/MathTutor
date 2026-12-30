@@ -1132,9 +1132,7 @@ class TutorIntentDispatcher:
                 notebook["discussed"] = [*notebook.get("discussed", []), raw_visible[:1200]][-6:]
                 if mode == "hint":
                     notebook["hint_count"] = notebook.get("hint_count", 0) + 1
-                check_reply = not local_message and review is None and mode != "hint" and callable(
-                    getattr(responder, "review_argument", None))
-                if (mode == "solution" or check_reply) and not notebook.get("solution_seen") and await disclosed_answer(
+                if mode == "solution" and not notebook.get("solution_seen") and await disclosed_answer(
                         responder, notebook["display_text"], raw_visible, turn, local=bool(local_message)):
                     exposure = (session.cycle.cycle_id, notebook["problem_id"])
                 await note_exposure(getattr(getattr(self.sessions, "uow", None), "engine", None),
