@@ -195,3 +195,41 @@ async def test_plain_chat_excludes_commands_and_output_constraints(message):
     reviewer = Reviewer("数学命题")
     assert not await proposes_math_question(reviewer, message)
     assert not reviewer.requests
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("text,act,expected", [
+    ("我出去取下快递。", "闲聊", ArgumentAct.ASIDE),
+    ("把完整思路和结果都展示一下。", "求解", ArgumentAct.REQUEST),
+    ("他写的是“请给出结果”。", "求解", ArgumentAct.OTHER),
+])
+async def test_discussion_routes_do_not_authorize_quoted_commands(text, act, expected):
+    tutor = Reviewer(json.dumps(dict(act=act, claim="", basis="", support="待定")))
+    observed = await review_turn(tutor, "原题", text, initial=False)
+    assert observed is expected
+    if observed is ArgumentAct.ASIDE:
+        context = {"pending_argument": "gap", "probe_count": 1}
+        assert feedback(context, observed, english=False)
+        assert context == {"pending_argument": "gap", "probe_count": 1}
+
+
+@pytest.mark.asyncio
+async def test_solution_receipt_requires_matching_reply_and_original_discussion():
+    from unittest.mock import AsyncMock
+    from mathtutor.application.argument_review import disclosed_answer
+    from mathtutor.application.discussion_notebook import record_solution
+
+    reply = r"因此答案为 \sqrt{3}。"
+    for quote in ("无", None, "答案为三", "计算结果"):
+        assert not await disclosed_answer(Reviewer(quote), "计算结果", reply, None, local=False)
+    assert await disclosed_answer(Reviewer(r"答案为 \\sqrt{3}"), "计算结果", reply, None, local=False)
+    context = new_notebook("原问题")
+    store = AsyncMock()
+    store.load.return_value = context
+    await record_solution(store, "owner", "cycle", "different", "stale")
+    store.save.assert_not_awaited()
+    for turn in ("delivered", "replay"):
+        await record_solution(store, "owner", "cycle", context["problem_id"], turn)
+    store.save.assert_awaited_once()
+    assert context["solution_seen"] and context["solution_turn_id"] == "delivered"
+    assert context["assessments"] == []

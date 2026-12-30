@@ -124,3 +124,21 @@ def test_selection_only_needs_candidate_predictions_and_families():
     assert dp.select_probe(pool, ["correct"], {second.family}) == first
     assert dp.select_probe([second], ["correct"], {second.family}) is None
     assert dp.select_probe(pool, [], set()) is None
+
+
+def test_unique_candidate_needs_repeated_errors_and_independent_confirmation():
+    families = {"different", "same"}
+    assert dp.supported_pattern(["wrong"], families, 2, 2) is None
+    assert dp.supported_pattern(["wrong"], families, 3, 1) is None
+    assert dp.supported_pattern(["wrong"], families, 3, 2) == "wrong"
+    assert dp.supported_pattern(["wrong"], {"same"}, 3, 3) is None
+    assert dp.supported_pattern(["wrong", "alternative"], families, 3, 3) is None
+
+
+def test_ordinary_practice_does_not_choose_a_followup_from_an_inferred_error():
+    domain = dp.DOMAINS[0]
+    first = dp.choose_probe(domain, [], adaptive=False)
+    picks = {dp.choose_probe(domain, [{"probe_id": first.probe_id, "answer": str(value),
+                                      "independent": True}], adaptive=False).probe_id
+             for _, value in first.predictions}
+    assert len(picks) == 1 and first.probe_id not in picks
