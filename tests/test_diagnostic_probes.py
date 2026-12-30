@@ -115,3 +115,12 @@ def test_catalog_gate_refuses_wrong_answer_even_if_expression_itself_is_valid():
     probe = dp.catalog("fraction_addition")[0]
     with pytest.raises(ValueError,match="disagrees"):
         dp._verified(replace(probe, answer=probe.answer+1))
+
+
+def test_selection_only_needs_candidate_predictions_and_families():
+    first, second = dp.catalog("fraction_addition")[:2]
+    pool = [first, second]
+    assert dp.select_probe(pool, ["add_across", "multiply_denominators"], set()) == second
+    assert dp.select_probe(pool, ["correct"], {second.family}) == first
+    assert dp.select_probe([second], ["correct"], {second.family}) is None
+    assert dp.select_probe(pool, [], set()) is None

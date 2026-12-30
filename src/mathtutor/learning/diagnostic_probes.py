@@ -227,10 +227,12 @@ def choose_probe(domain: str, observations: Sequence[Mapping], excluded_ids: Seq
         return None
     excluded = set(excluded_ids) | {o["probe_id"] for o in observations}
     eligible = [p for p in catalog(domain) if p.purpose == "diagnostic" and p.probe_id not in excluded]
-    if not eligible:
-        return None
-    candidates = state["candidates"]
     families = {get_probe(o["probe_id"]).family for o in observations}
+    return select_probe(eligible, state["candidates"], families)
+
+
+def select_probe(eligible: Sequence[Probe], candidates: Sequence[str], families: set[str]) -> Probe | None:
+    """Choose from a preverified pool using only the remaining rules and seen families."""
     def score(probe):
         predictions = dict(probe.predictions)
         counts = Counter(predictions[r] for r in candidates)
