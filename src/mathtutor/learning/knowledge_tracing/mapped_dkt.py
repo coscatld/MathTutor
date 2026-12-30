@@ -107,63 +107,34 @@ def event_vector(package, source_ids, *, correct: bool, prior_problem_seen: bool
     return values
 
 
-def _eligible(event) -> bool:
-    return (
-        event.event_type == "attempt_assessed"
-        and event.evidence_kind == "independent"
-        and event.correctness in {"correct", "incorrect"}
-        and event.completion_scope == "full_problem"
-        and event.response_format == "free_response"
-        and event.task_purpose not in {"diagnostic", "error_analysis"}
-        and not event.prior_task_attempt
-        and not event.target_answer_exposed_before_attempt
-        and not event.provenance_uncertain
-        and not event.duplicate_response
-    )
+def _replay(package, history, products):
+    """Count exactly the items encoded by the model, once per revision.
 
-
-def replay_state(package, history):
-    if not _layout_ok(package):
-        return None, 0
+    A joint item provides context for a prediction, not a skill grade.
+    """
     state = package.initial_state()
-    seen: set[str] = set()
-    updates = 0
+    seen = set()
+    by_skill = dict.fromkeys(products, 0)
+    updates = relevant = 0
     for event in valid_events(history):
-        if not _eligible(event):
+        if not event.independent_target or not event.problem_revision:
             continue
-        sources, _products, _unmapped = expand(event.skill_ids)
+        sources, observed, _ = expand(event.skill_ids)
         if not sources:
             continue
-        vector = event_vector(package, sources, correct=event.correctness == "correct", prior_problem_seen=event.problem_id in seen)
+        vector = event_vector(package, sources, correct=event.correctness == "correct",
+                              prior_problem_seen=event.problem_id in seen)
         if vector is None:
             continue
         state = package.update(state, vector)
         seen.add(event.problem_id)
         updates += 1
-    return state, updates
-
-
-def _target_history(package, history, products):
-    """Counts of relevant independent items, not per-skill mastery labels.
-
-    A joint task can provide an observation concerning a mapped skill without
-    proving that skill was the cause of an error. Keep the item deduplicated;
-    assisted/answer-exposed/invalidated observations never open the policy gate.
-    """
-    by_skill = {skill: set() for skill in products}
-    items = set()
-    for event in valid_events(history):
-        if not _eligible(event) or not event.problem_revision:
-            continue
-        sources, observed, _unmapped = expand(event.skill_ids)
-        relevant = set(observed).intersection(by_skill)
-        if not relevant or query_vector(package, sources) is None:
-            continue
-        identity = (event.student_id, event.problem_revision)
-        items.add(identity)
-        for skill in relevant:
-            by_skill[skill].add(identity)
-    return len(items), {skill: len(identities) for skill, identities in by_skill.items()}
+        overlap = by_skill.keys() & set(observed)
+        if overlap:
+            relevant += 1
+            for skill in overlap:
+                by_skill[skill] += 1
+    return state, updates, relevant, by_skill
 
 
 def forecast_for(package, history, skill_ids) -> dict:
@@ -190,15 +161,14 @@ def forecast_for(package, history, skill_ids) -> dict:
     if package is None or not sources:
         return result
     query = query_vector(package, sources)
-    state, updates = replay_state(package, history)
-    if query is None or state is None:
+    if query is None:
         result["reason"] = "trained checkpoint feature layout does not match this package"
         return result
+    state, updates, target_updates, target_by_skill = _replay(package, history, products)
     probability = float(package.predict_proba(state, query))
     if not math.isfinite(probability):
         result["reason"] = "trained model returned a non-finite probability"
         return result
-    target_updates, target_by_skill = _target_history(package, history, products)
     result.update(
         probability=probability,
         probability_source="assist2009_trained_dkt",

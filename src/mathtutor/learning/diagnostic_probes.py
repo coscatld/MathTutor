@@ -198,6 +198,7 @@ def diagnostic_state(domain: str, observations: Sequence[Mapping]) -> dict:
         raise ValueError("Invalid diagnostic scope or question budget")
     candidates = set(RULES[domain])
     admitted = 0
+    families = set()
     seen: set[str] = set()
     contradiction = False
     for observation in observations:
@@ -209,10 +210,11 @@ def diagnostic_state(domain: str, observations: Sequence[Mapping]) -> dict:
         if observation.get("independent") is not True or value is None:
             continue
         admitted += 1
+        families.add(probe.family)
         matching = {rule for rule,predicted in probe.predictions if value == predicted}
         candidates &= matching
         contradiction |= not candidates
-    supported = next(iter(candidates)) if admitted >= 2 and len(candidates) == 1 and not contradiction else None
+    supported = next(iter(candidates)) if len(families) >= 2 and len(candidates) == 1 else None
     status = "pattern_supported" if supported else "uncertain" if contradiction or len(observations) == MAX_DIAGNOSTIC_QUESTIONS else "collecting"
     return {"status": status, "candidates": [r for r in RULES[domain] if r in candidates],
         "supported_rule": supported, "answered": len(observations), "independent_observations": admitted,
@@ -234,7 +236,13 @@ def choose_probe(domain: str, observations: Sequence[Mapping], excluded_ids: Seq
         counts = Counter(predictions[r] for r in candidates)
         separation = len(candidates)**2 - sum(n*n for n in counts.values())
         return separation, probe.family not in families, len(set(predictions.values()))
-    return max(eligible, key=score)
+    # A single remaining hypothesis needs an independent cross-family check.
+    if len(candidates) == 1:
+        eligible = [p for p in eligible if p.family not in families]
+    best = max(eligible, key=score, default=None)
+    if best and (len(candidates) == 1 or score(best)[0] > 0):
+        return best
+    return None
 
 
 def choose_followup(domain: str, purpose: str, excluded_ids: Sequence[str] = ()) -> Probe | None:

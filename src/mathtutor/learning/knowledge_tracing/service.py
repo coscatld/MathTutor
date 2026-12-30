@@ -10,17 +10,19 @@ from contextlib import asynccontextmanager
 import hashlib
 import json
 from pathlib import Path
-from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.sqlite import insert
 
-from .events import FEATURE_SCHEMA, GRAPH_VERSION, LABEL_POLICY, BASELINE_POLICY, LearningEvent, baseline_prediction, evidence_summary, ordered_attempts, utcnow, valid_events
+from .bkt import BKTParameters, shadow_bkt
+from .events import FEATURE_SCHEMA, GRAPH_VERSION, LABEL_POLICY, BASELINE_POLICY, LearningEvent, baseline_prediction, evidence_summary, exposure_facts, ordered_attempts, utcnow, valid_events
 from .schema import learning_events, learning_predictions, student_state_snapshots, learning_generations
 
 
 class StudentStateService:
-    def __init__(self, engine, model_path: str | Path | None = None, source_package: str | Path | None = None):
+    def __init__(self, engine, model_path: str | Path | None = None, source_package: str | Path | None = None,
+                 *, bkt_parameters: dict[str, BKTParameters] | None = None):
+        self.bkt_parameters = dict(bkt_parameters or {})
         self.engine = engine
         self.tracker = None
         self.model_status = "not_trained"
@@ -88,28 +90,15 @@ class StudentStateService:
                 learning_events.c.student_id == str(student_id)).order_by(learning_events.c.event_seq))).scalars().all()
             return ordered_attempts([LearningEvent.model_validate(x) for x in rows])
 
-    @staticmethod
-    def _exposure_facts(history, problem_revision):
-        helps = [x for x in valid_events(history) if x.problem_revision == str(problem_revision)
-                 and x.event_type in {"help_possibly_exposed", "help_presented"}]
-        presented_ids = {x.delivery_id for x in helps if x.event_type == "help_presented" and x.delivery_id}
-        uncertain = any(x.event_type == "help_possibly_exposed"
-            and (not x.delivery_id or x.delivery_id not in presented_ids) for x in helps)
-        uncertain = uncertain or any(x.event_type == "attempt_assessed" and x.provenance_uncertain
-            and x.graph_version == "legacy_unmapped" and x.problem_revision == str(problem_revision)
-            for x in valid_events(history))
-        return helps, uncertain, any(x.target_answer_exposed for x in helps)
-
     async def exposure_context(self, student_id, problem_revision, *, conn=None):
         """One canonical-task source for controller/Planner and label policy."""
         history = await self.events(str(student_id), conn=conn)
-        helps, uncertain, exposed = self._exposure_facts(history, problem_revision)
-        return {"problem_revision": str(problem_revision), "target_answer_exposed": exposed,
-                "options_exposed": any(x.event_type == "options_exposed" and x.problem_revision == str(problem_revision)
-                                       for x in history),
-                "help_exposed": bool(helps), "provenance_uncertain": uncertain,
-                "assistance_level": 5 if exposed else 1 if helps else 0,
-                "prior_help_event_ids": [x.event_id for x in helps]}
+        facts = exposure_facts([x for x in history if x.problem_revision == str(problem_revision)])
+        exposed = facts.pop("target_answer_exposed_before_attempt")
+        helps = list(facts.pop("prior_help_event_ids"))
+        return {**facts, "problem_revision": str(problem_revision), "target_answer_exposed": exposed,
+                "help_exposed": bool(helps), "assistance_level": 5 if exposed else 1 if helps else 0,
+                "prior_help_event_ids": helps}
 
     async def _existing(self, db, student_id, event_id):
         row = (await db.execute(select(learning_events.c.payload).where(
@@ -211,8 +200,11 @@ class StudentStateService:
                 }
                 if self.source_model is not None:
                     from .mapped_dkt import forecast_for
-                    forecast.update(forecast_for(self.source_model, history, skill_ids))
-                    forecast["shadow_model"] = self.source_model_summary()
+                    try:
+                        forecast.update(forecast_for(self.source_model, history, skill_ids))
+                    except (ValueError, KeyError, TypeError, ArithmeticError, RuntimeError):
+                        forecast["reason"] = "predictor_unavailable"
+                result["bkt_shadow"] = shadow_bkt(history, skill_ids, self.bkt_parameters)
                 result["frozen_forecast"] = forecast
             await db.execute(learning_predictions.insert().values(
                 student_id=student_id, prediction_id=prediction_id,
@@ -226,6 +218,23 @@ class StudentStateService:
                 learning_predictions.c.student_id == str(student_id),
                 learning_predictions.c.prediction_id == f"presentation:{cycle_id}"))).scalar_one_or_none()
 
+    @staticmethod
+    async def _review_exposure(db, student_id, revision, submission):
+        """Reuse the submission boundary, even if a review was opened later."""
+        if submission:
+            return submission.prior_task_attempt, submission.target_answer_exposed_before_attempt
+        from mathtutor.learning import diagnostic_probes, review_items
+        from .schema import learning_loop_episodes as episodes
+
+        rows = await db.execute(select(episodes.c.payload).where(episodes.c.student_id == str(student_id)))
+        for row in rows.scalars():
+            if row.get("probe_policy") != diagnostic_probes.POLICY_VERSION:
+                continue
+            for pid in row["served_ids"]:
+                if review_items.seen_in_tutoring(review_items.get_probe(pid), {revision}):
+                    return True, pid in row["exposed_ids"]
+        return False, False
+
     async def record_submission(self, student_id, *, event_id, session_id, cycle_id, problem_id,
                                 problem_revision, item_family_id, skill_ids, response_fingerprint,
                                 prediction_id="", task_purpose="practice", conn=None):
@@ -235,7 +244,10 @@ class StudentStateService:
         binds its request identity and digest, and survives a judge failure.
         """
         async with self._transaction(conn) as db:
+            existing = await self._existing(db, str(student_id), event_id)
+            seen, revealed = await self._review_exposure(db, student_id, problem_revision, existing)
             event = LearningEvent(event_id=event_id, student_id=str(student_id), session_id=str(session_id),
+                prior_task_attempt=seen, target_answer_exposed_before_attempt=revealed,
                 cycle_id=str(cycle_id), event_type="attempt_submitted", problem_id=str(problem_id),
                 problem_revision=str(problem_revision), item_family_id=item_family_id, skill_ids=tuple(skill_ids),
                 response_fingerprint=response_fingerprint, prediction_id=prediction_id, task_purpose=task_purpose,
@@ -268,24 +280,25 @@ class StudentStateService:
                 submission = next((x for x in history if x.event_id == submission_event_id), None)
                 if (submission is None or submission.event_type != "attempt_submitted"
                         or submission.problem_revision != str(problem_revision) or submission.cycle_id != cycle_id
-                        or submission.problem_id != str(problem_id)):
+                        or submission.problem_id != str(problem_id) or submission.session_id != str(session_id)
+                        or submission.item_family_id != item_family_id or submission.skill_ids != tuple(skill_ids)
+                        or submission.task_purpose != task_purpose):
                     raise ValueError("submission binding mismatch")
                 if any(x.event_type == "attempt_assessed" and x.submission_event_id == submission_event_id for x in history):
                     raise ValueError("submission already assessed")
-            # Invalidating an assessment cannot erase the fact of its submission.
-            prior_task_attempt = any(x.problem_revision == str(problem_revision)
-                and x.event_type in {"attempt_submitted", "attempt_assessed"}
-                and (submission is None or x.event_seq < submission.event_seq) for x in history)
+            prior = [x for x in history if x.problem_revision == str(problem_revision)
+                     and (submission is None or x.event_seq < submission.event_seq)]
+            seen, revealed = await self._review_exposure(db, student_id, problem_revision, submission)
+            prior_task_attempt = seen or any(x.event_type in {"attempt_submitted", "attempt_assessed"} for x in prior)
             repeated = bool(response_fingerprint) and any(
-                x.event_type == "attempt_assessed" and x.problem_revision == str(problem_revision)
-                and x.response_fingerprint == response_fingerprint and x.completion_scope == completion_scope
-                for x in valid_events(history))
-            # A new tab/conversation/cycle cannot erase exposure to the SAME
-            # canonical task. A genuinely new problem revision starts clean;
-            # sharing a topic/family alone never transfers answer exposure.
-            helps, uncertain, answer_exposed = self._exposure_facts(history, problem_revision)
-            uncertain = provenance_uncertain or uncertain
-            kind = "post_solution" if answer_exposed else "unknown" if uncertain or normalized == "unknown" else "assisted" if helps else "independent"
+                x.event_type == "attempt_assessed" and x.response_fingerprint == response_fingerprint
+                and x.completion_scope == completion_scope for x in valid_events(prior))
+            facts = exposure_facts(prior)
+            facts["provenance_uncertain"] |= provenance_uncertain
+            facts["target_answer_exposed_before_attempt"] |= revealed
+            kind = ("post_solution" if facts["target_answer_exposed_before_attempt"] else
+                    "unknown" if facts["provenance_uncertain"] or normalized == "unknown" else
+                    "assisted" if facts["prior_help_event_ids"] else "independent")
             prediction_id = prediction_id or f"prediction:{attempt_id}"
             prediction = await self.prepare_prediction(student_id, prediction_id=prediction_id,
                 session_id=session_id, cycle_id=cycle_id, problem_id=problem_id,
@@ -301,14 +314,10 @@ class StudentStateService:
                 prior_task_attempt=prior_task_attempt, submission_event_id=submission_event_id,
                 supervision_policy_version=LABEL_POLICY,
                 completion_scope=completion_scope, subgoal_id=subgoal_id, evidence_kind=kind,
-                target_answer_exposed_before_attempt=answer_exposed,
-                prior_help_event_ids=tuple(x.event_id for x in helps), provenance_uncertain=uncertain,
                 active_response_ms=active_response_ms, difficulty=difficulty,
                 misconception_codes=tuple(misconception_codes), verified_error_skill_ids=tuple(verified_error_skill_ids),
                 task_purpose=task_purpose, graph_version=graph_version,
-                response_format=response_format,
-                options_exposed=any(x.event_type == "options_exposed" and x.problem_revision == str(problem_revision)
-                                    for x in history),
+                response_format=response_format, **facts,
             ))
             # Label is associated only after the immutable pre-outcome forecast.
             presentation_id = f"presentation:{cycle_id}"

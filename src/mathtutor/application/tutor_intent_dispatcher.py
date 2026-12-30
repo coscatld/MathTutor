@@ -637,7 +637,9 @@ class TutorIntentDispatcher:
             if plugin_context is None and session and owner_id
             else None
         )
-        from mathtutor.application.argument_review import ArgumentAct, feedback, proposes_math_question, review_turn
+        from mathtutor.application.argument_review import (
+            ArgumentAct, feedback, guide_turn, proposes_math_question, requested_help, review_turn,
+        )
 
         saved_discussion = model_context(notebook)
         review = None
@@ -681,11 +683,16 @@ class TutorIntentDispatcher:
         mode = teaching_mode(request_text, follow_up=follow_up)
         local_message = None
         is_problem_turn = saved_discussion and (agent_discussion or unstructured_math or follow_up)
+        if (saved_discussion and notebook.get("pending_argument") and not images
+                and re.fullmatch(r"(?:跳过|暂停|停止|不再追问|别再问了|stop|skip|pause)[。.!！]?", request_text.strip(), re.I)):
+            is_problem_turn = follow_up = True
+            mode, review = "check", ArgumentAct.PAUSE
         if (saved_discussion and not is_problem_turn and not images and not notebook.get("original_image_ids")
                 and not plugin_context and text.strip() != "继续"):
             # A student's short answer may have no mathematical symbols at all.
             review = await review_turn(responder, notebook["display_text"], request_text, initial=False)
-            if review in {ArgumentAct.BARE, ArgumentAct.GAP, ArgumentAct.REASONED}:
+            if (review in {ArgumentAct.BARE, ArgumentAct.GAP, ArgumentAct.REASONED, ArgumentAct.UNSURE}
+                    or (review is ArgumentAct.OTHER and notebook.get("pending_argument"))):
                 is_problem_turn = follow_up = unstructured_math = True
                 mode = "check"
                 notebook["student_focus"] = text
@@ -695,6 +702,9 @@ class TutorIntentDispatcher:
             from mathtutor.question_bank.highschool import check_answer, lookup
 
             problem = notebook["display_text"]
+            english = not re.search(r"[\u4e00-\u9fff]", problem + text)
+            if mode in {"solution", "hint"}:
+                local_message = requested_help(notebook, mode, english=english)
             item = lookup(problem)
             if not follow_up and item and item["scope"] == "numeric" and mode == "explore":
                 local_message = "可以直接提交数值答案，或写出你的思路。需要帮助时，可以随时要提示或查看解答。"
@@ -710,12 +720,15 @@ class TutorIntentDispatcher:
             if not item and not local_message and mode in {"check", "explore"} and review is None:
                 review = await review_turn(responder, problem, request_text, initial=not follow_up)
             if review is not None and not local_message and not item:
-                local_message = feedback(notebook, review, english=not re.search(r"[\u4e00-\u9fff]", problem + text))
+                local_message = feedback(notebook, review, english=english)
                 if review in {ArgumentAct.GAP, ArgumentAct.BARE}:
                     mode = "check"
+                    if not local_message:
+                        local_message = ("Let's pause here. You can ask for a hint or explanation." if english else
+                                         "先停在这里。现有依据还不足以确认结论，可以随时请求提示或讲解。")
             probe = (correction_probe(notebook, request_text)
-                     if review is None and not notebook.get("argument_round") and follow_up
-                     and mode not in {"solution", "explore"} else None)
+                     if review is None and not notebook.get("pending_argument") and follow_up
+                     and mode == "check" and not local_message else None)
             if not local_message and probe:
                 from mathtutor.application.v3_pedagogy import misconception_followup
 
@@ -789,17 +802,22 @@ class TutorIntentDispatcher:
         problem_context = ""
         if saved_discussion:
             problem_context = json.dumps(saved_discussion, ensure_ascii=False)
-        if follow_up and session is not None and owner_id:
-            verified = await self.sessions.load_verified(
-                owner_id, session.cycle.cycle_id
-            )
-            if verified is not None:
-                problem_context = getattr(verified[0], "display_latex", "") or ""
+        bound = await self.sessions.load_verified(owner_id, session.cycle.cycle_id) if session and owner_id else None
+        if follow_up and bound:
+            problem_context = getattr(bound[0], "display_latex", "") or ""
+        from mathtutor.pedagogy.adaptive_dialogue import build_adaptive_context, resolve_dialogue_skills
+
+        skills = resolve_dialogue_skills(
+            request_text, problem=bound[0] if bound and follow_up else None,
+            original_question=saved_discussion["original_question"] if saved_discussion else "",
+        )
+        learner_context = await build_adaptive_context(getattr(self.sessions, "student_state", None), owner_id or "", skills)
+        guide_turn(learner_context, act=review, mode=mode, notebook=notebook if is_problem_turn else {},
+                   local=bool(local_message))
         provider_result = "fallback"
         math_verify = None
         draw_offered = False
         verification_notice = ""
-        learner_context = None
         personal_memory = None
         execution_context = None
         if local_message:
@@ -828,12 +846,6 @@ class TutorIntentDispatcher:
                 )
                 from mathtutor.application.tutor_runtime import stream_preview
 
-                bound_for_preview = (
-                    await self.sessions.load_verified(owner_id, session.cycle.cycle_id)
-                    if session and owner_id
-                    else None
-                )
-
                 async def emit_preview(verified_text):
                     # The preview never shows a figure: those come only with the final message.
                     from mathtutor.skills.canvas_drawing.enforce import sanitize_figures
@@ -850,9 +862,7 @@ class TutorIntentDispatcher:
                     VerifiedPreview(
                         self.service.verification_backend,
                         emit_preview,
-                        anchor=anchor_for(bound_for_preview[0])
-                        if bound_for_preview
-                        else None,
+                        anchor=anchor_for(bound[0]) if bound else None,
                     )
                 )
                 import inspect
@@ -885,48 +895,7 @@ class TutorIntentDispatcher:
                 if response_request is not None and "response_request" in accepts:
                     extra["response_request"] = request_text
                 if "learner_context" in accepts:
-                    from mathtutor.pedagogy.adaptive_dialogue import (
-                        build_adaptive_context,
-                        resolve_dialogue_skills,
-                    )
-
-                    # One owner-scoped, read-only snapshot per answer. Repairs
-                    # reuse it; generating advice never manufactures a student
-                    # observation or rewrites a presentation-time prediction.
-                    skills = resolve_dialogue_skills(
-                        request_text,
-                        problem=bound_for_preview[0]
-                        if bound_for_preview and follow_up
-                        else None,
-                        original_question=saved_discussion["original_question"]
-                        if saved_discussion
-                        else "",
-                    )
-                    learner_context = await build_adaptive_context(
-                        getattr(self.sessions, "student_state", None),
-                        owner_id or "",
-                        skills,
-                    )
                     extra["learner_context"] = learner_context
-                    from mathtutor.application.tutor_runtime import note_turn
-
-                    strategy = learner_context["strategy"]
-                    note_turn(
-                        adaptation={
-                            "strategy": strategy,
-                            "evidence_count": learner_context["evidence_count"],
-                            "skill_ids": learner_context["skill_ids"],
-                            "reason_codes": learner_context["reason_codes"],
-                            "model_sha256": learner_context["forecast"]
-                            .get("source_model", {})
-                            .get("model_sha256"),
-                            "forecast_status": learner_context["forecast"]["status"],
-                        }
-                    )
-                    if strategy != "neutral":
-                        from mathtutor.pedagogy.dkt_policy import note_dkt
-
-                        note_dkt("dialogue", strategy)
                 takes_tools = "math_verify" in accepts or any(
                     p.kind is p.VAR_KEYWORD for p in accepts.values()
                 )
@@ -1048,11 +1017,6 @@ class TutorIntentDispatcher:
                 certify_and_annotate,
             )
 
-            bound = (
-                await self.sessions.load_verified(owner_id, session.cycle.cycle_id)
-                if session and owner_id
-                else None
-            )
             regenerate = None
             if responder is not None and provider_result == "success" and not recovery:
                 first_answer = raw_visible

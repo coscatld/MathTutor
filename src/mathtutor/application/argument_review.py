@@ -5,8 +5,11 @@ import json
 import re
 from enum import Enum
 
+from mathtutor.learning.diagnostic_probes import MAX_DIAGNOSTIC_QUESTIONS
+from .discussion_notebook import probe_count
+from .message_intent import is_judgment_question
 from .response_contract import extract_response_contract
-from .teaching_intent import rule_teaching_intent
+from .teaching_intent import contains_student_work, rule_teaching_intent
 
 
 class ArgumentAct(Enum):
@@ -15,6 +18,8 @@ class ArgumentAct(Enum):
     GAP = "gap"
     REASONED = "reasoned"
     OTHER = "other"
+    PAUSE = "pause"
+    UNSURE = "unsure"
 
 
 IDENTIFY = """辨别当前消息的用途。只有同时符合以下条件，才只输出“数学命题”：
@@ -69,10 +74,6 @@ def _read_observation(raw: str | None, utterance: str) -> tuple[str, str, str, s
     return act, claim.strip(" 。"), basis.strip(" 。"), item["support"]
 
 
-def _question(text: str) -> bool:
-    return bool(re.search(r"[?？]|(?:吗|么|呢)[。！!.\s]*$", text))
-
-
 def _eligible(responder, problem: str, utterance: str) -> bool:
     if not callable(getattr(responder, "review_argument", None)) or not getattr(responder, "is_configured", False):
         return False
@@ -87,7 +88,7 @@ def _eligible(responder, problem: str, utterance: str) -> bool:
 
 async def proposes_math_question(responder, text: str) -> bool:
     """Admit a standalone proposition from plain chat without requiring symbols."""
-    if not _question(text) or text.lstrip().startswith((">", "/", "```")) or not _eligible(responder, "", text):
+    if not is_judgment_question(text) or text.lstrip().startswith((">", "/", "```")) or not _eligible(responder, "", text):
         return False
     result = await responder.review_argument(IDENTIFY, "", text)
     return result == "数学命题"
@@ -97,7 +98,7 @@ async def review_turn(responder, problem: str, utterance: str, *, initial: bool)
     """None preserves normal routing. A model's uncertainty never establishes a gap."""
     if not _eligible(responder, problem, utterance):
         return None
-    if initial and not _question(utterance):
+    if initial and not is_judgment_question(utterance):
         from .discussion_notebook import teaching_mode
 
         # Keep direct computation and other first-contact requests on the writer path.
@@ -107,9 +108,14 @@ async def review_turn(responder, problem: str, utterance: str, *, initial: bool)
     original = "" if initial else problem
     parsed = _read_observation(await review(EXTRACT, original, utterance), utterance)
     if parsed is None:
+        from .tutor_runtime import note_turn
+        note_turn(argument={"status": "extraction_failed"})
         return ArgumentAct.OTHER
     act, claim, basis, initial_support = parsed
-    if act == "题目" and initial:
+    if act == "存疑":
+        return ArgumentAct.UNSURE
+    if initial and (act == "题目" or (act == "其他" and is_judgment_question(utterance)
+                                    and not contains_student_work(utterance))):
         return ArgumentAct.QUESTION
     if act != "作答":
         return ArgumentAct.OTHER
@@ -133,15 +139,22 @@ async def review_turn(responder, problem: str, utterance: str, *, initial: bool)
 
 def feedback(context: dict, act: ArgumentAct, *, english: bool) -> str | None:
     """Prompts are reversible, bounded and cannot assert that the conclusion is right."""
+    context.pop("diagnostic_probe", None)
+    if act is ArgumentAct.PAUSE:
+        context.pop("pending_argument", None)
+        return "We'll stop here." if english else "已停止追问，保留你原来的作答。"
+    # A failed extraction does not turn an open argument into a solution request.
+    if act is not ArgumentAct.OTHER or "pending_argument" in context:
+        context["pending_argument"] = act.value
+    if act is ArgumentAct.UNSURE:
+        return ("Would you like a hint or some time to try?" if english else "想先要一个提示，还是自己再试一会儿？")
     if act is ArgumentAct.QUESTION:
         return ("What is your initial judgment, and what supports it?" if english
                 else "你会怎样判断？先说说你的想法和依据。")
     if act not in {ArgumentAct.GAP, ArgumentAct.BARE}:
-        context.pop("diagnostic_probe", None)
         return None
-    count = context.get("argument_round", 0)
-    if count >= 3:
-        context.pop("diagnostic_probe", None)
+    count = probe_count(context)
+    if count >= MAX_DIAGNOSTIC_QUESTIONS:
         return None
     prompts = (
         ("Does your reason alone guarantee that conclusion?", "只凭你给出的理由，这个结论一定成立吗？"),
@@ -153,5 +166,59 @@ def feedback(context: dict, act: ArgumentAct, *, english: bool) -> str | None:
     else:
         prompt = prompts[count][0 if english else 1]
     context["diagnostic_probe"] = prompt
-    context["argument_round"] = count + 1
+    context.pop("argument_round", None)
+    context["probe_count"] = count + 1
     return prompt
+
+
+def requested_help(context, mode, *, english):
+    """A pending argument permits a process hint, never a generated solution."""
+    context.pop("diagnostic_probe", None)
+    if mode == "solution":
+        context.pop("pending_argument", None)
+        return None
+    pending = context.get("pending_argument")
+    if mode != "hint" or not pending:
+        return None
+    if pending == ArgumentAct.GAP.value:
+        return ("Set the conclusion aside. Try to find a case where your reason holds but the conclusion fails."
+                if english else "先遮住结论，只保留你写的理由。试着构造一个满足这个理由、却不符合结论的例子。")
+    return ("Pick one given condition and write down what it implies directly."
+            if english else "先选题目里的一个已知条件，写出从它能直接推出的一步。")
+
+
+def guide_turn(snapshot, *, act, mode, notebook, local):
+    """Current work and explicit requests outrank a predicted support level."""
+    from mathtutor.pedagogy.adaptive_dialogue import trace_decision
+    from mathtutor.pedagogy.dkt_policy import note_dkt
+
+    used = probe_count(notebook)
+    action = mode
+    reason = None
+    if mode in {"hint", "solution"}:
+        reason = "EXPLICIT_HELP"
+    elif local and notebook.get("diagnostic_probe"):
+        action, reason = "probe", "NEED_JUSTIFICATION"
+    elif act is ArgumentAct.QUESTION:
+        action, reason = "invite", "FIRST_ATTEMPT"
+    elif act is ArgumentAct.PAUSE:
+        action, reason = "pause", "STUDENT_DECLINED"
+    elif act is ArgumentAct.UNSURE:
+        action, reason = "offer_help", "NO_COMMITTED_CLAIM"
+    elif act is ArgumentAct.REASONED:
+        action, reason = "review", "REASON_OFFERED"
+    elif act is ArgumentAct.OTHER and notebook.get("pending_argument"):
+        reason = "UNCERTAIN_INTERPRETATION"
+    elif used >= MAX_DIAGNOSTIC_QUESTIONS and act in {ArgumentAct.GAP, ArgumentAct.BARE}:
+        action, reason = "pause", "PROBE_LIMIT"
+    elif local:
+        reason = "LOCAL_FEEDBACK"
+    rejected = []
+    if reason:
+        if snapshot["strategy"] != "neutral":
+            rejected.append(snapshot["strategy"])
+        snapshot.update(strategy="neutral", strategy_skill_ids=[], reason_codes=[reason])
+    elif snapshot["strategy"] != "neutral":
+        note_dkt("dialogue", snapshot["strategy"])
+    trace_decision(snapshot, action, rejected_actions=rejected, argument=act.value if act else None,
+                   probes_remaining=max(0, MAX_DIAGNOSTIC_QUESTIONS - used))
